@@ -426,7 +426,7 @@
         { day: "Day 2 — Family Celebration", text: "Spend the main celebration period with a host family where appropriate, observe or participate respectfully in tika, blessings, shared meals, and family gatherings." },
         { day: "Day 3 — Community Traditions & Farewell", text: "Explore local Dashain activities such as swings, visits, or community gatherings, then finish with a farewell meal or cultural reflection." }
       ],
-      goodToKnow: ["Dashain follows the lunar calendar, so dates change each year", "Family participation depends on the host community and exact festival day", "The experience is designed to be respectful rather than staged", "Some businesses and transport operate on reduced schedules during the festival"]
+      goodToKnow: ["Dashain follows the lunar calendar, so dates change each year.", "Receiving tika and sharing a family meal depend on a confirmed host invitation.", "Some businesses and transport operate on reduced schedules during the festival."]
     },
 
     "everest-helicopter-tour": {
@@ -601,6 +601,10 @@
   };
 
   const quoteByExperience = {
+    "tihar-festival-of-lights": ["Which evening is planned and where the guide will meet you", "Whether tea, snacks or return transport are covered"],
+    "mha-puja-nepal-sambat": ["Whether a household visit is confirmed or the quote covers a public cultural walk", "Guide, refreshments and any transfer arrangements"],
+    "bhai-tika-experience": ["Host invitation, the ceremony time and what the family has agreed to share", "Guide, refreshments and transport"],
+    "indra-jatra-kathmandu": ["Which dates match the public programme you want to see", "Guide, any applicable entry fees and the meeting point away from road closures"],
     "women-guided-trek": ["Which route and dates are available with a woman guide", "Guide and porter arrangements, trail transfers, lodge nights, meals and route permits"],
     "bird-watching-nepal": ["Which habitats and sites are planned for your dates", "Naturalist guide, transport, entry fees and whether binoculars are available"],
     "breakfast-at-everest-basecamp": ["Shared or private flight, planned landing and breakfast location", "Transfers, operator charges and what happens if the flight is delayed, rerouted or cancelled"],

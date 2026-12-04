@@ -721,15 +721,105 @@ exp({
         bestFor: ["Visitors whose travel dates overlap Dashain and who want to understand family traditions"],
         name: "Dashain Experience",
         subtitle: "Blessings, tika, bamboo swings, family food, and Nepal’s biggest festival.",
-        overview: "Celebrate Dashain with local families and understand Nepal’s biggest family festival.",
+        overview: "Plan a three-day visit around Dashain, with market or neighbourhood walks and the option to meet a family that has agreed to host visitors. On Tika day, learn what tika and jamara mean and observe family traditions when invited.",
         duration: "3 Days",
-        price: "From US$280",
+        price: "Request Quote",
         location: "Kathmandu / Local Communities",
         season: "Dashain festival dates vary each year",
         style: "Festival Experience",
         image: "https://ik.imagekit.io/hl26wgmok/tr:w-1100,q-82,f-auto,fo-auto/rigan/culture/dashian.jpg.jpg",
         gallery: ["https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/dashian.jpg.jpg", "https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/Traditional-dress.jpg.jpg", "https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/cultural%20activities%20.jpg.jpg"],
-        badge: "Biggest Festival"
+        searchTerms: ["Dasain", "Vijaya Dashami", "Tika", "Jamara", "bamboo swing"]
+      }),
+      exp({
+        id: "tihar-festival-of-lights",
+        name: "Tihar · Festival of Lights",
+        subtitle: "Take an evening walk through lamplit neighbourhoods and learn how families celebrate Tihar.",
+        overview: "Spend a festival evening in the Kathmandu Valley with a local guide. On the evening of Laxmi Puja, look for oil lamps, garlands and rangoli as homes and streets light up. Other evenings follow the traditions of that day, with a chance to hear Deusi or Bhailo songs when groups are out.",
+        duration: "One evening",
+        location: "Kathmandu Valley",
+        season: "During Tihar · dates vary each year",
+        style: "Guided festival walk",
+        groupSize: "Private or small group by enquiry",
+        bestFor: ["Travellers who enjoy evening walks, local traditions and festival lights"],
+        highlights: ["Oil lamps, decorations and neighbourhood streets", "Context for the customs of the festival day", "Deusi or Bhailo performances when they occur along the route"],
+        itinerary: [
+          ["Meet your guide", "Meet at an agreed landmark and go over the evening’s route, local customs and photography etiquette."],
+          ["Walk through the lights", "Explore decorated streets and public spaces. On Laxmi Puja evening, look for lamps and rangoli from public walking areas."],
+          ["Finish with tea or a snack", "Make a stop if a suitable place is open. Confirm refreshments and your return arrangements when booking."]
+        ],
+        packing: ["Comfortable walking shoes", "A light layer and a charged phone for the evening"],
+        goodToKnow: ["This walk covers one evening of the five-day festival.", "Private visits and participation are arranged only with a host’s invitation.", "Ask about adding Mha Puja or Bhai Tika on their scheduled dates."],
+        searchTerms: ["Deepawali", "Diwali", "Laxmi Puja", "Deusi Bhailo"],
+        image: "/assets/images/culture/cultural-journey.jpg",
+        imageAlt: "Oil lamps and offerings at a ceremony in Nepal"
+      }),
+      exp({
+        id: "mha-puja-nepal-sambat",
+        name: "Mha Puja · Newar New Year",
+        subtitle: "Learn about Nepal Sambat and the Newar tradition of Mha Puja during Tihar.",
+        overview: "Mha Puja is a Newar ritual centred on honouring oneself. It coincides with the Nepal Sambat New Year. Meet a local guide to learn what the mandala and offerings mean. A household visit is possible when a family has agreed to host visitors.",
+        duration: "Half Day",
+        location: "Kathmandu Valley · host location confirmed on booking",
+        season: "Mha Puja during Tihar · dates vary each year",
+        style: "Newar cultural experience",
+        groupSize: "Based on host capacity",
+        bestFor: ["Travellers interested in Newar traditions and small-group visits"],
+        highlights: ["Learn how Mha Puja and Nepal Sambat fit into the festival calendar", "Discuss the meaning of the mandala, lamps and offerings", "Spend time with a host household if invited"],
+        itinerary: [
+          ["Orientation in the neighbourhood", "Meet your guide for an introduction to Nepal Sambat and the customs observed that day."],
+          ["Host visit or guided walk", "If a household has confirmed an invitation, follow its guidance on observing the ritual. A public cultural walk can be arranged when a household visit is unavailable."]
+        ],
+        packing: ["Clothing suitable for a household visit", "Shoes that are easy to remove"],
+        goodToKnow: ["The host decides where guests may sit, whether to participate and whether photography is welcome.", "Confirm whether the quote is for a household visit or a public cultural walk."],
+        searchTerms: ["Maha Puja", "Mha Pooja", "Nepal Sambat", "Newari New Year", "Tihar"],
+        image: "/assets/images/regions/kathmandu-valley.jpg",
+        imageAlt: "Traditional temple roofs in the Kathmandu Valley"
+      }),
+      exp({
+        id: "bhai-tika-experience",
+        name: "Bhai Tika · Tihar Family Traditions",
+        subtitle: "Discover the final day of Tihar and the blessings shared between siblings.",
+        overview: "On Bhai Tika, sisters traditionally mark their brothers’ foreheads with tika and offer blessings. This visit is arranged around a willing host household and its own schedule. Guests may learn about the ceremony, and watch or share refreshments when the family invites them to do so.",
+        duration: "Half Day",
+        location: "Kathmandu Valley · host location confirmed on booking",
+        season: "Final day of Tihar · dates vary each year",
+        style: "Hosted family visit",
+        groupSize: "Based on host capacity",
+        bestFor: ["Couples, solo travellers and small groups interested in family traditions"],
+        highlights: ["Learn what the tika and offerings mean to your host", "Observe the family’s ceremony if invited", "Talk with the host about how Tihar is celebrated in their home"],
+        itinerary: [
+          ["Meet your guide and host", "Go over the visit timing and what the family is comfortable sharing before entering the home."],
+          ["Spend time with the household", "Observe the parts of the celebration the family chooses to share. Refreshments and personal participation depend on the host’s invitation."]
+        ],
+        packing: ["Clothing suitable for a household visit", "Shoes that are easy to remove"],
+        goodToKnow: ["This experience is offered only with a confirmed host invitation.", "Receiving tika, taking photos and sharing a meal depend on the family’s wishes and the confirmed arrangements."],
+        searchTerms: ["Bhai Tikka", "Bhai Dooj", "siblings day", "Tihar"],
+        image: "/assets/images/signature/live-like-a-nepali.jpg",
+        imageAlt: "A person in traditional dress in a Nepali courtyard"
+      }),
+      exp({
+        id: "indra-jatra-kathmandu",
+        name: "Indra Jatra · Kathmandu Procession Walk",
+        subtitle: "Follow a local guide through old Kathmandu on a day of public festival events.",
+        overview: "Indra Jatra, also called Yenya Punhi, brings chariots, masked dancers and music into the streets of old Kathmandu. Choose a date based on the public programme. Your guide will explain the festival and choose viewing points around Basantapur according to the day’s route and access.",
+        duration: "Half Day",
+        location: "Basantapur and old Kathmandu",
+        season: "During Indra Jatra · dates vary each year",
+        style: "Guided public festival walk",
+        groupSize: "Private or small group by enquiry",
+        bestFor: ["Travellers comfortable walking and standing in busy streets"],
+        highlights: ["Explore Kathmandu Durbar Square and nearby lanes", "Learn about the Kumari chariot and Lakhey masked dancers", "Watch the public events scheduled for your chosen day"],
+        itinerary: [
+          ["Meet near the old city", "Agree on a meeting point outside the busiest lanes and review the day’s public programme with your guide."],
+          ["Watch the scheduled events", "Walk between accessible public viewing areas. Look for the chariot procession or masked dancing when they are part of the day’s programme."],
+          ["Leave by an agreed route", "Finish at a meeting point away from the crowds and use your prearranged return plan."]
+        ],
+        packing: ["Comfortable walking shoes and a small bag", "Water and a charged phone"],
+        goodToKnow: ["Crowds, walking routes and vehicle access change during the festival.", "Confirm the date if you want to see a particular event. Reserved viewing, photos of the Kumari and access to private rituals are subject to local rules."],
+        searchTerms: ["Indra Yatra", "Yenya Punhi", "Kumari Jatra", "Lakhey", "chariot festival"],
+        image: "/assets/images/regions/kathmandu-valley.jpg",
+        imageAlt: "Historic rooftops in the Kathmandu Valley"
       })
     ]
   },

@@ -2154,7 +2154,7 @@ Please send me more information about availability, itinerary, inclusions, and p
         );
 
       const planLink =
-        `/plan/?experience=${safeExperienceSlug}`;
+        `/plan/?experience=${safeExperienceSlug}${selectedCategory.key === "festival" ? "#planForm" : ""}`;
 
       const canonicalUrl =
         `https://riganrootsroutes.com/experiences/detail/?experience=${safeExperienceSlug}`;
@@ -2370,7 +2370,7 @@ Please send me more information about availability, itinerary, inclusions, and p
         <img
           class="gallery-main"
           src="${escapeHTML(gallery[0])}"
-          alt="${escapeHTML(selected.name)}"
+          alt="${escapeHTML(selected.imageAlt || selected.name)}"
           fetchpriority="high"
           decoding="async"
           onerror="this.src='${fallbackImage}'"
@@ -2802,6 +2802,30 @@ Please send me more information about availability, itinerary, inclusions, and p
 
       setMinimumTravelDate();
       updateHiddenFormFields();
+
+      if (selectedCategory.key === "festival") {
+        selectedMode = "Custom Trip";
+        tripTypeSelect.value = "Custom Trip";
+        document.querySelector(".mode-toggle").remove();
+        updateHiddenFormFields();
+        document.getElementById("fitSummary").textContent = selected.bestFor[0];
+        document.getElementById("seasonSummary").textContent = selected.season;
+        document.getElementById("planningSummary").textContent = "Share your dates, group size and the events you hope to see. We’ll confirm the programme and any host arrangements with your quote.";
+        document.getElementById("tripBookingPolicy").innerHTML = `
+          <h2>Before you book</h2>
+          <p>Ask us to confirm the festival date, meeting point, what’s included and the terms for any programme changes. A host visit depends on the family’s invitation and availability.</p>
+        `;
+        document.getElementById("faqBox").innerHTML = `
+          <div class="faq-item">
+            <h3>Can I choose which event to see?</h3>
+            <p>Share the ceremony, procession or evening you are interested in. We’ll check the dates and what is open to visitors.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Can I take photos or join a ritual?</h3>
+            <p>Ask your guide or host first and follow any local rules. Household rituals depend on the family’s invitation.</p>
+          </div>
+        `;
+      }
 
       if (selected.id === "marriage-in-nepal") {
         document.getElementById("difficulty").previousElementSibling.textContent = "Ceremony";

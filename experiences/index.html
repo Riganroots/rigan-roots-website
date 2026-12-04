@@ -1728,7 +1728,7 @@
         "Food journeys through local kitchens, family homes, markets, and ethnic traditions.",
 
       festival:
-        "Celebrate Nepal through rituals, jatras, music, colours, food, dance, and living traditions.",
+        "Choose a public procession, a guided festival walk or a visit with a host family. Dates follow Nepal’s festival calendar.",
 
       culture:
         "Temples, courtyards, artisans, old towns, spirituality, and living traditions.",
@@ -1821,7 +1821,7 @@ I am interested in this Nepal experience:
 Experience: ${experienceName}
 Duration: ${duration}
 Category: ${categoryNames[category] || category}
-
+${category === "festival" ? "\nPreferred date or travel dates:\nNumber of guests:\nEvent I would like to see:\n" : ""}
 Please send me more information about availability, itinerary, inclusions, and price.`
       );
 
@@ -2066,7 +2066,7 @@ Please send me more information about availability, itinerary, inclusions, and p
             `/experiences/detail/?experience=${encodeURIComponent(slug)}`;
 
           const planLink =
-            `/plan/?experience=${encodeURIComponent(slug)}`;
+            `/plan/?experience=${encodeURIComponent(slug)}${category === "festival" ? "#planForm" : ""}`;
 
           const whatsappLink =
             buildWhatsAppLink(item, category);
@@ -2082,7 +2082,7 @@ Please send me more information about availability, itinerary, inclusions, and p
                 <img
                   loading="lazy"
                   src="${safeImage}"
-                  alt="${name}"
+                  alt="${escapeHTML(item.imageAlt || item.name)}"
                   onerror="this.src='/assets/images/hero-boudhanath.webp';"
                  decoding="async">
 

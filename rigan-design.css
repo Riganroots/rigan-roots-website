@@ -333,7 +333,7 @@ body[data-rigan-page="work-with-us"] .consent-box input { flex: 0 0 auto; width:
   body[data-rigan-page="work-with-us"] .offer-image { height: auto; min-height: 220px; }
 }
 @media (max-width: 520px) {
-  [data-rigan-page]:not([data-rigan-page="experiences/detail"]) :is(.floating-whatsapp a, .floating a, a.whatsapp) {
+  [data-rigan-page]:not([data-rigan-page="detail"]) :is(.floating-whatsapp a, .floating a, a.whatsapp) {
     display: inline-flex;
     width: auto;
     min-width: 72px;
@@ -342,10 +342,10 @@ body[data-rigan-page="work-with-us"] .consent-box input { flex: 0 0 auto; width:
     background: var(--rigan-forest);
     color: #fff;
   }
-  [data-rigan-page]:not([data-rigan-page="experiences/detail"]) :is(.floating-whatsapp a, .floating a, a.whatsapp) i {
+  [data-rigan-page]:not([data-rigan-page="detail"]) :is(.floating-whatsapp a, .floating a, a.whatsapp) i {
     display: none;
   }
-  [data-rigan-page]:not([data-rigan-page="experiences/detail"]) :is(.floating-whatsapp a, .floating a, a.whatsapp) span {
+  [data-rigan-page]:not([data-rigan-page="detail"]) :is(.floating-whatsapp a, .floating a, a.whatsapp) span {
     display: inline;
     font-size: .82rem;
   }

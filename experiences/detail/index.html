@@ -2154,7 +2154,7 @@ Please send me more information about availability, itinerary, inclusions, and p
         );
 
       const planLink =
-        `/plan/?experience=${safeExperienceSlug}${selectedCategory.key === "festival" ? "#planForm" : ""}`;
+        `/plan/?experience=${safeExperienceSlug}${["culture", "festival"].includes(selectedCategory.key) ? "#planForm" : ""}`;
 
       const canonicalUrl =
         `https://riganrootsroutes.com/experiences/detail/?experience=${safeExperienceSlug}`;
@@ -2803,11 +2803,24 @@ Please send me more information about availability, itinerary, inclusions, and p
       setMinimumTravelDate();
       updateHiddenFormFields();
 
-      if (selectedCategory.key === "festival") {
+      if (["culture", "festival"].includes(selectedCategory.key)) {
         selectedMode = "Custom Trip";
         tripTypeSelect.value = "Custom Trip";
         document.querySelector(".mode-toggle").remove();
         updateHiddenFormFields();
+      }
+
+      if (selectedCategory.key === "culture") {
+        document.getElementById("fitSummary").textContent = selected.bestFor[0];
+        document.getElementById("seasonSummary").textContent = "Ask about opening hours and guide availability for your preferred date.";
+        document.getElementById("planningSummary").textContent = "Confirm the meeting point, admission, transfers and any workshop or monastery access with your quote.";
+        document.getElementById("tripBookingPolicy").innerHTML = `
+          <h2>Before you book</h2>
+          <p>Share your preferred date, group size and any mobility needs. We’ll check the route, guide availability, admission and transport arrangements before confirming your quote.</p>
+        `;
+      }
+
+      if (selectedCategory.key === "festival") {
         document.getElementById("fitSummary").textContent = selected.bestFor[0];
         document.getElementById("seasonSummary").textContent = selected.season;
         document.getElementById("planningSummary").textContent = "Share your dates, group size and the events you hope to see. We’ll confirm the programme and any host arrangements with your quote.";

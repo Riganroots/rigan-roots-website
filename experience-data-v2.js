@@ -690,6 +690,70 @@ exp({
         image: "https://ik.imagekit.io/hl26wgmok/tr:w-1100,q-82,f-auto,fo-auto/rigan/culture/cultural%20activities%20.jpg.jpg",
         gallery: ["https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/cultural%20activities%20.jpg.jpg", "https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/Newari-dress.jpg.jpg", "https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/Traditional-dress.jpg.jpg"],
         badge: "Heritage Favorite"
+      }),
+      exp({
+        id: "patan-art-and-courtyards",
+        name: "Patan Art & Courtyards Walk",
+        subtitle: "Explore Patan’s palace courtyards and trace the city’s metalworking traditions through its art.",
+        overview: "Walk through the old centre of Lalitpur with a guide. Visit Patan Durbar Square and the museum when open, then explore nearby brick lanes and courtyards. An artisan visit can be requested when a workshop is available.",
+        duration: "Half Day",
+        location: "Patan (Lalitpur), Kathmandu Valley",
+        style: "Guided heritage and craft walk",
+        groupSize: "Private or small group by enquiry",
+        bestFor: ["Visitors who enjoy architecture, religious art and traditional craftsmanship"],
+        highlights: ["Patan Durbar Square and the exterior of Krishna Mandir", "Metal sculpture and religious art at Patan Museum when open", "Newar courtyards and lanes at a walking pace"],
+        itinerary: [
+          ["Start at Durbar Square", "Meet your guide at an agreed landmark and walk through the square’s public courtyards. Hear how the palace and temples shaped the city."],
+          ["Museum and metalwork", "Visit the museum when open to see how sculpture was made and used. Ask about adding a workshop visit if an artisan is available to receive guests."],
+          ["Finish in the lanes", "Walk through nearby courtyards and pause for tea if you’d like. Agree on onward transport before the walk ends."]
+        ],
+        packing: ["Comfortable shoes for brick and stone lanes", "Clothing suitable for religious sites"],
+        goodToKnow: ["Museum access and workshop visits depend on opening hours and availability.", "Ask whether admission, refreshments or hotel transfers are included in your quote.", "Ask before photographing artisans at work."],
+        searchTerms: ["Lalitpur", "Patan Museum", "Krishna Mandir", "Newar craft", "metalwork"],
+        image: "/assets/images/regions/kathmandu-valley.jpg",
+        imageAlt: "Traditional temple roofs in the Kathmandu Valley"
+      }),
+      exp({
+        id: "boudhanath-swayambhunath-stupa-tour",
+        name: "Boudhanath & Swayambhunath Stupa Tour",
+        subtitle: "Explore two of Kathmandu’s Buddhist landmarks and learn how pilgrims use the spaces around them.",
+        overview: "Visit Boudhanath and hilltop Swayambhunath with a guide who can explain prayer wheels, offerings and the symbolism of the stupas. The day focuses on public areas, with monastery entry only when that monastery welcomes visitors.",
+        duration: "1 Day",
+        location: "Boudhanath and Swayambhunath, Kathmandu",
+        style: "Guided Buddhist heritage tour",
+        groupSize: "Private or small group by enquiry",
+        bestFor: ["Visitors interested in Buddhist heritage and the daily life around sacred sites"],
+        highlights: ["Walk around Boudhanath at a respectful pace", "Learn about Swayambhunath and its hilltop setting", "Discuss how to navigate active places of worship as a visitor"],
+        itinerary: [
+          ["Boudhanath", "Meet your guide near the stupa. Walk the public circuit, learn about local customs, and make time for tea or lunch nearby if you wish."],
+          ["Swayambhunath", "Travel across Kathmandu and explore the grounds with your guide. Choose an approach based on your comfort with stairs and uneven surfaces."]
+        ],
+        packing: ["Modest clothing suitable for religious places", "Walking shoes with grip"],
+        goodToKnow: ["The order can change with traffic and access.", "Tell us about mobility needs before booking so we can discuss the stairs and drop-off points.", "Ask before photographing worshippers or entering a shrine or monastery."],
+        searchTerms: ["Boudha", "Bauddhanath", "Swayambhu", "Monkey Temple", "Buddhist pilgrimage"],
+        image: "/assets/images/hero-boudhanath.webp",
+        imageAlt: "Boudhanath Stupa in Kathmandu"
+      }),
+      exp({
+        id: "lumbini-sacred-garden-and-monasteries",
+        name: "Lumbini Sacred Garden & Monasteries",
+        subtitle: "Visit the birthplace of the Buddha and spend time in Lumbini’s Sacred Garden and Monastic Zone.",
+        overview: "Start in Lumbini for a day centred on the Maya Devi Temple, Ashoka Pillar and a selection of monasteries. Your guide will explain the site’s significance and help set a pace that leaves time for quiet visits.",
+        duration: "1 Day",
+        location: "Lumbini, Rupandehi",
+        style: "Guided pilgrimage and heritage visit",
+        groupSize: "Private or small group by enquiry",
+        bestFor: ["Pilgrims and travellers interested in Buddhist history and a slower visit"],
+        highlights: ["Maya Devi Temple and the Ashoka Pillar", "Time in the Sacred Garden", "Selected monasteries in the Monastic Zone when accessible"],
+        itinerary: [
+          ["Sacred Garden", "Meet your guide in Lumbini and visit the Maya Devi area and Ashoka Pillar. Allow time for quiet observation and follow site rules for photography."],
+          ["Monastic Zone", "Visit a selection of open monasteries at a comfortable pace. Discuss local transport if you want to reduce walking between stops."]
+        ],
+        packing: ["Modest clothing", "Sun protection, water and comfortable shoes"],
+        goodToKnow: ["The day starts in Lumbini. Ask for a separate quote if you need a hotel or travel from Kathmandu or Pokhara.", "Admission, temple access and transport within the complex should be confirmed before booking."],
+        searchTerms: ["Maya Devi", "Buddha birthplace", "Ashoka Pillar", "Monastic Zone", "Buddhist pilgrimage"],
+        image: "/assets/images/regions/lumbini.jpg",
+        imageAlt: "A heritage site in Lumbini"
       })
     ]
   },

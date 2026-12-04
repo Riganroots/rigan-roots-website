@@ -601,6 +601,9 @@
   };
 
   const quoteByExperience = {
+    "patan-art-and-courtyards": ["Guide and Patan Museum admission", "Whether an artisan visit is available and what it costs", "Meeting point and any hotel transfers"],
+    "boudhanath-swayambhunath-stupa-tour": ["Guide, admission and transport between the stupas", "Which access route suits your group and whether any monastery visit is available"],
+    "lumbini-sacred-garden-and-monasteries": ["Admission and guide arrangements in Lumbini", "Transfers within the complex and any hotel or intercity transport booked separately"],
     "tihar-festival-of-lights": ["Which evening is planned and where the guide will meet you", "Whether tea, snacks or return transport are covered"],
     "mha-puja-nepal-sambat": ["Whether a household visit is confirmed or the quote covers a public cultural walk", "Guide, refreshments and any transfer arrangements"],
     "bhai-tika-experience": ["Host invitation, the ceremony time and what the family has agreed to share", "Guide, refreshments and transport"],

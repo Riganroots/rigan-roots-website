@@ -898,25 +898,6 @@ footer,
   justify-content: center;
 }
 
-@media (max-width: 1100px) {
-  .home-page .nav-links {
-    position: fixed !important;
-    inset: 0 0 0 auto !important;
-    width: min(420px, 88vw) !important;
-    height: 100dvh !important;
-    display: flex !important;
-    transform: translateX(105%) !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-
-  .home-page .nav-links.active {
-    transform: translateX(0) !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-  }
-}
-
 @media (max-width: 700px) {
   .home-page .hero-content {
     background: linear-gradient(180deg,rgba(4,20,15,.76),rgba(4,20,15,.58));

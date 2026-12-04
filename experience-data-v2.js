@@ -104,6 +104,56 @@ window.experienceDataV2 = {
         badge: "Top Seller"
       }),
       exp({
+        id: "marriage-in-nepal",
+        name: "Marriage in Nepal",
+        subtitle: "Celebrate your wedding with the people you love, from a heritage courtyard in Kathmandu to a lakeside gathering in Pokhara.",
+        overview: "Plan a destination wedding around the traditions and people that matter to you. Tell us what you have in mind, whether it’s a family ceremony in the Kathmandu Valley or an intimate celebration by the lake in Pokhara. Together we can plan the setting, the ceremony and the time your guests spend in Nepal.",
+        duration: "Tailor-made",
+        price: "Request Quote",
+        location: "Kathmandu Valley, Pokhara or a custom location",
+        style: "Destination Wedding",
+        groupSize: "Based on your guest list",
+        difficulty: "Flexible",
+        season: "Ask us about your dates",
+        image: "/assets/images/regions/pokhara.jpg",
+        gallery: [
+          "/assets/images/regions/pokhara.jpg",
+          "/assets/images/regions/kathmandu-valley.jpg"
+        ],
+        badge: "Destination Wedding",
+        bestFor: [
+          "Couples planning an intimate ceremony or a celebration with family and friends",
+          "Couples interested in incorporating Nepali traditions or their own family customs"
+        ],
+        highlights: [
+          "Explore heritage venues in the Kathmandu Valley and lakeside settings in Pokhara",
+          "Shape the ceremony and celebration around your traditions, preferences and guest list",
+          "Add time for guests to explore Nepal before or after the wedding"
+        ],
+        itinerary: [
+          ["Day 1 · Welcome your guests", "Arrive and settle in. Make time for a venue walkthrough or a relaxed welcome dinner with your guests."],
+          ["Day 2 · Wedding celebration", "Gather for the ceremony, photographs and a meal with your guests. The timing and traditions are yours to choose."],
+          ["Day 3 · Time together", "Meet for a farewell brunch or plan an optional local outing before guests continue their travels."]
+        ],
+        includes: [
+          "Initial planning around your date, location, guest count and budget",
+          "A tailored quote with the agreed venue, services and guest arrangements"
+        ],
+        excludes: [
+          "International flights and personal travel insurance",
+          "Services outside the agreed quotation"
+        ],
+        packing: [
+          "Ceremony attire and any meaningful items for your chosen traditions",
+          "Comfortable footwear and a layer for outdoor gatherings"
+        ],
+        goodToKnow: [
+          "Share your preferred dates, estimated guest count and budget so we can discuss suitable venues.",
+          "Venue availability, catering, photography, décor, transport and accommodation can be discussed when preparing your quote."
+        ],
+        searchTerms: ["wedding", "elopement", "marriage ceremony", "destination wedding nepal"]
+      }),
+      exp({
         id: "women-guided-trek",
         name: "Women Guided Trek",
         subtitle: "Trek Nepal with experienced female guides and women-led community support.",

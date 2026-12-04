@@ -1582,7 +1582,7 @@
           </ul>
         </section>
 
-        <section class="section booking-policy-section">
+        <section class="section booking-policy-section" id="tripBookingPolicy">
           <h2>Booking Details</h2>
 
           <p>
@@ -2860,6 +2860,43 @@ Please send me more information about availability, itinerary, inclusions, and p
 
       setMinimumTravelDate();
       updateHiddenFormFields();
+
+      if (selected.id === "marriage-in-nepal") {
+        document.getElementById("difficulty").previousElementSibling.textContent = "Ceremony";
+        document.getElementById("difficulty").textContent = "Personalized";
+        document.querySelector(".hero-badges").remove();
+        document.querySelector(".premium-note").closest(".section").remove();
+        document.querySelector(".custom-strip").remove();
+        document.getElementById("tripBookingPolicy").remove();
+        document.getElementById("fitSummary").textContent = "Plan an intimate ceremony or a celebration with family and friends.";
+        document.getElementById("seasonSummary").textContent = "Share your preferred date and location so we can discuss venue options.";
+        document.getElementById("planningSummary").textContent = "Tell us your guest count, budget and the traditions you want to include.";
+        document.querySelector("#itinerarySection h2").textContent = "Sample Wedding Itinerary";
+        document.getElementById("faqBox").innerHTML = `
+          <div class="faq-item">
+            <h3>Can we include our own traditions?</h3>
+            <p>Yes. Tell us which traditions, family customs and ceremony details you want to include.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How do we get a wedding quote?</h3>
+            <p>Send your preferred date, location and approximate guest count. We’ll discuss the venue and services before preparing your quote.</p>
+          </div>
+        `;
+        const weddingMessage = encodeURIComponent(
+          "Hello Rigan Roots & Routes! I’m interested in Marriage in Nepal.\n\nPreferred date:\nLocation:\nApproximate guest count:\nCeremony or celebration ideas:"
+        );
+        const weddingWhatsAppLink = `https://wa.me/9779843322695?text=${weddingMessage}`;
+        document.getElementById("floatingWhatsApp").href = weddingWhatsAppLink;
+        document.getElementById("bookingCard").innerHTML = `
+          <p class="price-label">Tailored Pricing</p>
+          <h2 class="price">Plan Your Wedding in Nepal</h2>
+          <p class="price-note">Tell us your preferred date, location, approximate guest count and the kind of celebration you have in mind.</p>
+          <a class="whatsapp-direct-btn" href="${weddingWhatsAppLink}" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-whatsapp"></i> Ask for a Wedding Quote
+          </a>
+          <a class="custom-btn" href="${planLink}#planForm">Send a Planning Enquiry</a>
+        `;
+      }
     });
   </script>
 

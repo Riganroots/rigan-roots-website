@@ -245,12 +245,6 @@ body[data-rigan-page] .rigan-editorial-hero {
   background: var(--rigan-paper);
   border: 1px solid var(--rigan-line);
 }
-body[data-rigan-page="home"] .hero { min-height: clamp(520px, calc(85svh - 74px), 780px); }
-body[data-rigan-page="home"] .hero h1 span { color: #e2cf9b; }
-body[data-rigan-page="home"] .hero .btn-green {
-  background: var(--rigan-gold-light);
-  color: var(--rigan-ink);
-}
 body[data-rigan-page="experiences"] .experiences-page { background: var(--rigan-cream); }
 body[data-rigan-page="experiences"] .experiences-page .rigan-intro { margin: 0 auto; }
 body[data-rigan-page] :is(.results-section, .result-section, .region-result-section, #apply, #how, #planForm, #bookingCard, #itinerarySection) {
@@ -324,7 +318,6 @@ body[data-rigan-page="work-with-us"] .consent-box input { flex: 0 0 auto; width:
   .rigan-intro-mandala::after { opacity: .09; right: -76px; }
   body[data-rigan-page] .rigan-editorial-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .rigan-editorial-hero img { aspect-ratio: 16 / 9; border-radius: 16px; }
-  body[data-rigan-page="home"] .hero { min-height: max(485px, calc(100svh - 66px)); }
   body[data-rigan-page="work-with-us"] .application-heading { margin-bottom: 24px; }
   body[data-rigan-page="work-with-us"] .host-form-card { padding: 18px; }
   body[data-rigan-page="work-with-us"] .host-form-grid { grid-template-columns: minmax(0, 1fr); }
@@ -349,4 +342,20 @@ body[data-rigan-page="work-with-us"] .consent-box input { flex: 0 0 auto; width:
     display: inline;
     font-size: .82rem;
   }
+}
+
+.host-editorial .container { max-width: 1050px; }
+.host-editorial .host-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 28px 0 0;
+}
+.host-examples > div { border-top: 1px solid var(--rigan-line); padding-block: 14px; }
+.host-examples dt { color: var(--rigan-forest); font-weight: 700; }
+.host-examples dd { margin: 3px 0 0; color: var(--rigan-muted); }
+.host-editorial .host-process { margin: 24px 0 18px; padding-left: 22px; }
+.host-process li { margin-bottom: 10px; padding-left: 5px; }
+@media (max-width: 600px) {
+  .host-editorial .host-examples { grid-template-columns: 1fr; }
 }

@@ -2,7 +2,38 @@
    Pages can keep their existing markup while global contact/social/booking values
    are sourced from site-config.js. */
 (function () {
+  function initNavigation() {
+    const nav = document.querySelector(".rigan-navigation");
+    if (!nav) return;
+
+    const toggle = nav.querySelector(".rigan-menu-toggle");
+    const links = nav.querySelector(".rigan-nav-links");
+    const compact = window.matchMedia("(max-width: 980px)");
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    }
+
+    toggle.addEventListener("click", () => setOpen(!isOpen()));
+    links.addEventListener("click", event => {
+      if (event.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("click", event => {
+      if (isOpen() && !nav.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    compact.addEventListener("change", () => setOpen(false));
+  }
+
   function initRiganSiteRuntime() {
+    initNavigation();
     const c = window.riganSiteConfig;
     if (!c) return;
 

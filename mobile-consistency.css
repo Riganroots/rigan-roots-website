@@ -426,7 +426,7 @@ textarea:focus-visible {
 #mandala .mood[data-exp="live-like-a-nepali"] small::before { content: "\f005"; }
 #mandala .mood[data-exp="everest-base-camp-trek"] small::before { content: "\f6fc"; }
 #mandala .mood[data-exp="kathmandu-heritage-tour"] small::before { content: "\f66f"; }
-#mandala .mood[data-exp="taste-of-nepal"] small::before { content: "\f2e7"; }
+#mandala .mood[data-exp="kathmandu-food-walk"] small::before { content: "\f2e7"; }
 #mandala .mood[data-exp="dashain-experience"] small::before { content: "\f001"; }
 #mandala .mood[data-exp="paragliding-pokhara"] small::before { content: "\f14e"; }
 
@@ -442,7 +442,7 @@ textarea:focus-visible {
   --plan-bg: url("https://i.postimg.cc/xTr58Vvc/kathmandu-heritage-tour-jpg.jpg");
 }
 
-#mandala:has(.mood.active[data-exp="taste-of-nepal"]) {
+#mandala:has(.mood.active[data-exp="kathmandu-food-walk"]) {
   --plan-bg: url("https://i.postimg.cc/9M6dDy7m/taste-of-nepal-jpg.jpg");
 }
 

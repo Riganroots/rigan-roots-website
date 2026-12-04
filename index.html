@@ -302,18 +302,6 @@ button,select{font:inherit}
   }
 }
 </script>
-<style id="rigan-unified-nav">
-/* Unified Rigan navigation */
-.navbar,.top-nav{position:sticky!important;top:16px!important;left:auto!important;z-index:1000!important;width:min(1180px,calc(100% - 36px))!important;min-height:70px!important;margin:16px auto 0!important;padding:13px 16px 13px 20px!important;border:1px solid rgba(23,77,47,.10)!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(18px)!important;box-shadow:0 16px 45px rgba(19,32,24,.08)!important}
-.navbar .logo,.top-nav .brand,.navbar .brand{display:flex!important;align-items:center!important;color:#0f3522!important}
-.navbar .logo img{height:50px!important;width:auto!important;max-width:290px!important;object-fit:contain!important;border-radius:0!important}
-.navbar .nav-links,.top-nav .nav-links{display:flex;align-items:center;gap:18px!important}
-.navbar .nav-links a,.top-nav .nav-links a{color:#475467!important;font-size:13px!important;font-weight:800!important}
-.navbar .nav-links a:hover,.navbar .nav-links a.active,.top-nav .nav-links a:hover,.top-nav .nav-links a.active{color:#174d2f!important}
-.navbar .nav-links .nav-plan,.navbar .nav-links .nav-cta,.top-nav .nav-links .nav-cta{padding:11px 16px!important;border-radius:999px!important;background:#174d2f!important;color:#fff!important}
-.top-nav .brand-mark,.navbar .brand-logo{background:linear-gradient(135deg,#a8bf6a,#d9bc58)!important;color:#174d2f!important}
-@media(max-width:900px){.navbar,.top-nav{top:8px!important;width:calc(100% - 16px)!important;margin:8px auto 0!important;padding:10px 14px!important;border-radius:22px!important}.navbar .logo img{height:43px!important}.navbar .nav-links,.top-nav .nav-links{gap:0!important}.menu-btn,.mobile-menu-btn{color:#174d2f!important;background:rgba(23,77,47,.08)!important}}
-</style>
 <style id="homepage-journey-path">
 .journey-path{padding:78px 70px;background:#fff;text-align:center}
 .journey-path-head{max-width:800px;margin:0 auto 36px}.journey-path-head small{color:var(--brown);font-size:12px;font-weight:900;letter-spacing:2px}.journey-path-head h2{margin:10px 0 12px;color:var(--green);font-size:clamp(32px,4vw,48px);line-height:1.12}.journey-path-head p{color:var(--muted);line-height:1.75}
@@ -589,29 +577,32 @@ button,select{font:inherit}
 </style>
 <script src="/site-config.js"></script>
 <script src="/site-runtime.js" defer></script>
+<link rel="stylesheet" href="/rigan-design.css">
 </head>
-<body class="home-page">
+<body class="home-page" data-rigan-page="home">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<nav class="navbar" aria-label="Main navigation">
-  <a href="/" class="logo">
-    <span class="home-wordmark">Rigan Roots &amp; Routes</span>
-  </a>
-
-  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks">
-    <i class="fa-solid fa-bars" aria-hidden="true"></i>
-  </button>
-
-  <div class="nav-links" id="navLinks">
-      <a href="/" class="active" aria-current="page">Home</a>
+<header class="rigan-header">
+  <nav class="rigan-navigation" aria-label="Main navigation">
+    <a class="rigan-brand" href="/" aria-label="Rigan Roots &amp; Routes home">
+      <img src="/rigan-logo.svg" width="42" height="43" alt="">
+      <span>Rigan Roots <span>&amp; Routes</span></span>
+    </a>
+    <button class="rigan-menu-toggle" id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Open navigation menu">
+      <span class="rigan-menu-icon" aria-hidden="true"></span>
+      <span aria-hidden="true">Menu</span>
+    </button>
+    <div class="rigan-nav-links" id="navLinks">
+      <a href="/" aria-current="page">Home</a>
       <a href="/experiences/">Experiences</a>
       <a href="/regions/">Regions</a>
       <a href="/work-with-us/">Work With Us</a>
       <a href="/about/">Our Story</a>
-      <a href="/plan/">Plan My Trip</a>
-      <a href="/contact/" class="nav-cta">Contact</a>
+      <a href="/plan/" class="rigan-nav-trip">Plan My Trip</a>
+      <a href="/contact/">Contact</a>
     </div>
-</nav>
+  </nav>
+</header>
 
 <main id="main-content">
 <section class="hero">
@@ -754,84 +745,42 @@ button,select{font:inherit}
   </div>
 </section>
 </main>
-<footer class="footer">
-  <div class="footer-grid">
+<footer class="rigan-footer">
+  <div class="rigan-footer-inner">
     <div>
-      <h3>Rigan Roots & Routes</h3>
-      <p>Curating authentic journeys that connect travelers with the people, culture, and landscapes of Nepal.</p>
+      <a class="rigan-footer-brand" href="/">Rigan Roots &amp; Routes</a>
+      <p>Nepal journeys through people, culture, and landscapes.</p>
     </div>
-
     <div>
-      <h3>Quick Links</h3>
-      <div class="footer-links">
-        <a href="/">Home</a>
+      <h2>Explore</h2>
+      <div class="rigan-footer-links">
         <a href="/experiences/">Experiences</a>
         <a href="/regions/">Regions</a>
-        <a href="/plan/">Plan My Trip</a>
         <a href="/work-with-us/">Work With Us</a>
         <a href="/about/">Our Story</a>
+        <a href="/plan/">Plan My Trip</a>
         <a href="/contact/">Contact</a>
       </div>
     </div>
-
     <div>
-      <h3>Contact Us</h3>
-      <p><i class="fa-solid fa-location-dot"></i> Baniyatar, Kathmandu, Nepal</p>
-      <p><i class="fa-solid fa-envelope"></i> <a href="mailto:riganrootsroutes@gmail.com">riganrootsroutes@gmail.com</a></p>
-      <p><i class="fa-solid fa-phone"></i> <a href="tel:+9779843322695">+977 9843322695</a></p>
-    </div>
-
-    <div>
-      <h3>Follow Us</h3>
-      <div class="rigan-social-links" aria-label="Rigan Roots & Routes social media">
-<a href="https://www.facebook.com/profile.php?id=61573338796274&sk=about" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-<a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Instagram"><i class="fa-brands fa-instagram"></i></a>
-<a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on TikTok"><i class="fa-brands fa-tiktok"></i></a>
-</div>
+      <h2>Get in touch</h2>
+      <address>
+        Kathmandu, Nepal<br>
+        <a href="tel:+9779843322695">+977 9843322695</a><br>
+        <a href="mailto:riganrootsroutes@gmail.com">riganrootsroutes@gmail.com</a>
+      </address>
+      <div class="rigan-footer-social">
+        <a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.facebook.com/profile.php?id=61573338796274&amp;sk=about" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
     </div>
   </div>
-
-  <div class="footer-bottom">© 2026 Rigan Roots & Routes. Crafted with ❤️ in Nepal.</div>
 </footer>
 
 <a href="https://wa.me/9779843322695?text=Hi%20Rigan%20Roots%20%26%20Routes,%20I%20want%20to%20plan%20a%20Nepal%20trip." class="whatsapp" target="_blank" rel="noopener noreferrer">
-  <i class="fa-brands fa-whatsapp"></i> <span>Chat with us</span>
+  <i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span>
 </a>
 
-<script>
-const menuBtn = document.getElementById("menuBtn");
-const navLinks = document.getElementById("navLinks");
-const menuIcon = menuBtn.querySelector("i");
-
-menuBtn.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("active");
-  document.body.classList.toggle("menu-open", isOpen);
-  menuBtn.setAttribute("aria-expanded", String(isOpen));
-  menuBtn.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
-  menuIcon.className = isOpen ? "fa-solid fa-xmark" : "fa-solid fa-bars";
-});
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && navLinks.classList.contains("active")) {
-    navLinks.classList.remove("active");
-    document.body.classList.remove("menu-open");
-    menuBtn.setAttribute("aria-expanded", "false");
-    menuBtn.setAttribute("aria-label", "Open navigation menu");
-    menuIcon.className = "fa-solid fa-bars";
-    menuBtn.focus();
-  }
-});
-
-navLinks.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("active");
-    document.body.classList.remove("menu-open");
-    menuBtn.setAttribute("aria-expanded", "false");
-    menuBtn.setAttribute("aria-label", "Open navigation menu");
-    menuIcon.className = "fa-solid fa-bars";
-  });
-});
-
-</script>
 </body>
 </html>

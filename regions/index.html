@@ -1300,118 +1300,40 @@
   ]
 }
 </script>
-<style id="rigan-unified-nav">
-/* Unified Rigan navigation */
-.navbar,.top-nav{position:sticky!important;top:16px!important;left:auto!important;z-index:1000!important;width:min(1180px,calc(100% - 36px))!important;min-height:70px!important;margin:16px auto 0!important;padding:13px 16px 13px 20px!important;border:1px solid rgba(23,77,47,.10)!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(18px)!important;box-shadow:0 16px 45px rgba(19,32,24,.08)!important}
-.navbar .logo,.top-nav .brand,.navbar .brand{display:flex!important;align-items:center!important;color:#0f3522!important}
-.navbar .logo img{height:50px!important;width:auto!important;max-width:290px!important;object-fit:contain!important;border-radius:0!important}
-.navbar .nav-links,.top-nav .nav-links{display:flex;align-items:center;gap:18px!important}
-.navbar .nav-links a,.top-nav .nav-links a{color:#475467!important;font-size:13px!important;font-weight:800!important}
-.navbar .nav-links a:hover,.navbar .nav-links a.active,.top-nav .nav-links a:hover,.top-nav .nav-links a.active{color:#174d2f!important}
-.navbar .nav-links .nav-plan,.navbar .nav-links .nav-cta,.top-nav .nav-links .nav-cta{padding:11px 16px!important;border-radius:999px!important;background:#174d2f!important;color:#fff!important}
-.top-nav .brand-mark,.navbar .brand-logo{background:linear-gradient(135deg,#a8bf6a,#d9bc58)!important;color:#174d2f!important}
-@media(max-width:900px){.navbar,.top-nav{top:8px!important;width:calc(100% - 16px)!important;margin:8px auto 0!important;padding:10px 14px!important;border-radius:22px!important}.navbar .logo img{height:43px!important}.navbar .nav-links,.top-nav .nav-links{gap:0!important}.menu-btn,.mobile-menu-btn{color:#174d2f!important;background:rgba(23,77,47,.08)!important}}
-</style>
 <style id="rigan-social-style">.rigan-social-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.rigan-social-links a{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);color:inherit;border:1px solid rgba(255,255,255,.14);transition:transform .2s ease,background .2s ease}.rigan-social-links a:hover{transform:translateY(-2px);background:#174d2f;color:#fff}</style><script src="/site-config.js"></script>
 <script src="/site-runtime.js" defer></script>
+<link rel="stylesheet" href="/rigan-design.css">
 </head>
 
-<body>
+<body data-rigan-page="regions">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <nav class="top-nav" aria-label="Main navigation">
-
-    <a
-      href="/"
-      class="brand"
-      aria-label="Rigan Roots and Routes home"
-    >
-      <span class="brand-mark">
-        <i class="fa-solid fa-mountain-sun"></i>
-      </span>
-
-      <span class="brand-text">
-        <span>Rigan Roots &amp; Routes</span>
-        <small>Meaningful Journeys Through Nepal</small>
-      </span>
+  <header class="rigan-header">
+  <nav class="rigan-navigation" aria-label="Main navigation">
+    <a class="rigan-brand" href="/" aria-label="Rigan Roots &amp; Routes home">
+      <img src="/rigan-logo.svg" width="42" height="43" alt="">
+      <span>Rigan Roots <span>&amp; Routes</span></span>
     </a>
-
-    <button
-      class="mobile-menu-btn"
-      id="mobileMenuBtn"
-      type="button"
-      aria-label="Open navigation menu"
-      aria-controls="navLinks"
-      aria-expanded="false"
-    >
-      <i class="fa-solid fa-bars"></i>
+    <button class="rigan-menu-toggle" id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Open navigation menu">
+      <span class="rigan-menu-icon" aria-hidden="true"></span>
+      <span aria-hidden="true">Menu</span>
     </button>
-
-    <div class="nav-links" id="navLinks">
+    <div class="rigan-nav-links" id="navLinks">
       <a href="/">Home</a>
       <a href="/experiences/">Experiences</a>
-      <a href="/regions/" class="active" aria-current="page">Regions</a>
+      <a href="/regions/" aria-current="page">Regions</a>
       <a href="/work-with-us/">Work With Us</a>
       <a href="/about/">Our Story</a>
-      <a href="/plan/">Plan My Trip</a>
-      <a href="/contact/" class="nav-cta">Contact</a>
+      <a href="/plan/" class="rigan-nav-trip">Plan My Trip</a>
+      <a href="/contact/">Contact</a>
     </div>
-
   </nav>
+</header>
 
-  <section class="hero">
-    <div class="container">
-
-      <div class="section-label">
-        <i class="fa-solid fa-map-location-dot"></i>
-        Explore Nepal
-      </div>
-
-      <h1 class="hero-title">
-        From Famous Routes to Nepal’s Hidden Frontiers
-      </h1>
-
-      <p class="hero-subtitle">
-        Explore iconic cities, Himalayan base camps, remote valleys,
-        sacred lakes, hidden trekking trails, village cultures, wildlife
-        regions, and destinations far beyond Nepal’s normal tourism routes.
-      </p>
-
-      <div class="region-note">
-
-        <div class="region-note-item">
-          <i class="fa-solid fa-landmark-dome"></i>
-          <strong>Iconic Nepal</strong>
-
-          <span>
-            Kathmandu, Pokhara, Everest, Annapurna, Chitwan, Lumbini,
-            Bandipur, and first-time Nepal journeys.
-          </span>
-        </div>
-
-        <div class="region-note-item">
-          <i class="fa-solid fa-person-hiking"></i>
-          <strong>Base Camps &amp; High Trails</strong>
-
-          <span>
-            Everest, Annapurna, Makalu, Kanchenjunga, Dhaulagiri, Manaslu,
-            Mardi Himal, and remote mountain approaches.
-          </span>
-        </div>
-
-        <div class="region-note-item">
-          <i class="fa-solid fa-compass"></i>
-          <strong>Hidden &amp; Unexplored Nepal</strong>
-
-          <span>
-            Dolpo, Limi Valley, Tsum, Nar Phu, Ruby Valley, Khaptad,
-            Dhorpatan, Badimalika, Numbur, and forgotten village trails.
-          </span>
-        </div>
-
-      </div>
-
-    </div>
+  <section class="hero rigan-intro rigan-intro-mandala">
+    <span class="rigan-kicker">Explore by region</span>
+    <h1>Where in Nepal would you go?</h1>
+    <p>Find a starting point for your trip, from the Kathmandu Valley and the Annapurna foothills to Chitwan’s lowlands and the remote trails of Dolpo.</p>
   </section>
 
   <main id="main-content" class="container">
@@ -1440,7 +1362,7 @@
           Choose Your Nepal
         </div>
 
-        <h2>Explore Nepal by Travel Mood</h2>
+        <h2>Browse Nepal by landscape and interest</h2>
 
         <p>
           Select a part of the mandala to discover iconic regions,
@@ -1582,59 +1504,38 @@
 
   </main>
 
-  <footer class="footer">
-    <div class="container">
-
-      <div class="footer-grid">
-
-        <div>
-          <div class="footer-logo">
-            Rigan Roots &amp; Routes
-          </div>
-
-          <p>
-            Authentic journeys connecting travellers with Nepal’s people,
-            heritage, mountains, villages, food, wildlife, and hidden
-            landscapes.
-          </p>
-        </div>
-
-        <div>
-          <h4 class="footer-title">Quick Links</h4>
-
-          <ul class="footer-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/experiences/">Experiences</a></li>
-            <li><a href="/regions/">Regions</a></li>
-            <li><a href="/plan/">Plan My Trip</a></li>
-            <li><a href="/contact/">Contact</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="footer-title">Connect</h4>
-
-          <div class="rigan-social-links" aria-label="Rigan Roots & Routes social media">
-<a href="https://www.facebook.com/profile.php?id=61573338796274&sk=about" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-<a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Instagram"><i class="fa-brands fa-instagram"></i></a>
-<a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on TikTok"><i class="fa-brands fa-tiktok"></i></a>
-</div>
-
-          <p>
-            📍 Kathmandu, Nepal<br>
-            ✉️ riganrootsroutes@gmail.com<br>
-            📞 +977 9843322695
-          </p>
-        </div>
-
-      </div>
-
-      <div class="footer-bottom">
-        &copy; 2026 Rigan Roots &amp; Routes. Crafted with ❤️ in Nepal.
-      </div>
-
+  <footer class="rigan-footer">
+  <div class="rigan-footer-inner">
+    <div>
+      <a class="rigan-footer-brand" href="/">Rigan Roots &amp; Routes</a>
+      <p>Nepal journeys through people, culture, and landscapes.</p>
     </div>
-  </footer>
+    <div>
+      <h2>Explore</h2>
+      <div class="rigan-footer-links">
+        <a href="/experiences/">Experiences</a>
+        <a href="/regions/">Regions</a>
+        <a href="/work-with-us/">Work With Us</a>
+        <a href="/about/">Our Story</a>
+        <a href="/plan/">Plan My Trip</a>
+        <a href="/contact/">Contact</a>
+      </div>
+    </div>
+    <div>
+      <h2>Get in touch</h2>
+      <address>
+        Kathmandu, Nepal<br>
+        <a href="tel:+9779843322695">+977 9843322695</a><br>
+        <a href="mailto:riganrootsroutes@gmail.com">riganrootsroutes@gmail.com</a>
+      </address>
+      <div class="rigan-footer-social">
+        <a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.facebook.com/profile.php?id=61573338796274&amp;sk=about" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+    </div>
+  </div>
+</footer>
 
   <div class="floating-whatsapp">
 
@@ -1645,7 +1546,7 @@
       aria-label="Ask about Nepal regions on WhatsApp"
     >
       <i class="fab fa-whatsapp"></i>
-      <span>Chat with us</span>
+      <span>WhatsApp</span>
     </a>
 
   </div>
@@ -2495,12 +2396,6 @@
     const mandalaSelectionText =
       document.getElementById("mandalaSelectionText");
 
-    const mobileMenuBtn =
-      document.getElementById("mobileMenuBtn");
-
-    const navLinks =
-      document.getElementById("navLinks");
-
     const regionMandala =
       document.querySelector(".region-mandala");
 
@@ -2790,11 +2685,7 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
         selectedRegion = undefined;
         regionSearch.value = "";
 
-        mandalaButtons.forEach(function (item) {
-          item.classList.remove("active");
-        });
-
-        button.classList.add("active");
+        markCategory();
 
         mandalaSelectionText.textContent =
           mandalaNames[activeFilter];
@@ -2820,55 +2711,17 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
       }
     });
 
-    function closeMenu() {
-      navLinks.classList.remove("active");
-      document.body.classList.remove("menu-open");
-
-      mobileMenuBtn.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-      mobileMenuBtn.innerHTML =
-        '<i class="fa-solid fa-bars"></i>';
+    function markCategory() {
+      mandalaButtons.forEach(button => {
+        const active = button.dataset.filter === activeFilter;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
     }
 
-    mobileMenuBtn.addEventListener(
-      "click",
-      function () {
-        const isOpen =
-          navLinks.classList.toggle("active");
-
-        document.body.classList.toggle(
-          "menu-open",
-          isOpen
-        );
-
-        mobileMenuBtn.setAttribute(
-          "aria-expanded",
-          String(isOpen)
-        );
-
-        mobileMenuBtn.innerHTML = isOpen
-          ? '<i class="fa-solid fa-xmark"></i>'
-          : '<i class="fa-solid fa-bars"></i>';
-      }
-    );
-
-    navLinks
-      .querySelectorAll("a")
-      .forEach(function (link) {
-        link.addEventListener(
-          "click",
-          closeMenu
-        );
-      });
-
+    markCategory();
     if (selectedRegion) {
       regionSearch.value = selectedRegion.name;
-      mandalaButtons.forEach(button => {
-        button.classList.toggle("active", button.dataset.filter === activeFilter);
-      });
       mandalaSelectionText.textContent = mandalaNames[activeFilter];
     }
     renderRegions();

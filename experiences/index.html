@@ -1300,18 +1300,6 @@
   ]
 }
 </script>
-<style id="rigan-unified-nav">
-/* Unified Rigan navigation */
-.navbar,.top-nav{position:sticky!important;top:16px!important;left:auto!important;z-index:1000!important;width:min(1180px,calc(100% - 36px))!important;min-height:70px!important;margin:16px auto 0!important;padding:13px 16px 13px 20px!important;border:1px solid rgba(23,77,47,.10)!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(18px)!important;box-shadow:0 16px 45px rgba(19,32,24,.08)!important}
-.navbar .logo,.top-nav .brand,.navbar .brand{display:flex!important;align-items:center!important;color:#0f3522!important}
-.navbar .logo img{height:50px!important;width:auto!important;max-width:290px!important;object-fit:contain!important;border-radius:0!important}
-.navbar .nav-links,.top-nav .nav-links{display:flex;align-items:center;gap:18px!important}
-.navbar .nav-links a,.top-nav .nav-links a{color:#475467!important;font-size:13px!important;font-weight:800!important}
-.navbar .nav-links a:hover,.navbar .nav-links a.active,.top-nav .nav-links a:hover,.top-nav .nav-links a.active{color:#174d2f!important}
-.navbar .nav-links .nav-plan,.navbar .nav-links .nav-cta,.top-nav .nav-links .nav-cta{padding:11px 16px!important;border-radius:999px!important;background:#174d2f!important;color:#fff!important}
-.top-nav .brand-mark,.navbar .brand-logo{background:linear-gradient(135deg,#a8bf6a,#d9bc58)!important;color:#174d2f!important}
-@media(max-width:900px){.navbar,.top-nav{top:8px!important;width:calc(100% - 16px)!important;margin:8px auto 0!important;padding:10px 14px!important;border-radius:22px!important}.navbar .logo img{height:43px!important}.navbar .nav-links,.top-nav .nav-links{gap:0!important}.menu-btn,.mobile-menu-btn{color:#174d2f!important;background:rgba(23,77,47,.08)!important}}
-</style>
 <style id="mandala-experience-polish">
 @media(max-width:900px){
   .experiences-page .hero{min-height:0;margin:28px auto 24px}
@@ -1344,67 +1332,42 @@
 </style>
 <style id="rigan-social-style">.rigan-social-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.rigan-social-links a{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);color:inherit;border:1px solid rgba(255,255,255,.14);transition:transform .2s ease,background .2s ease}.rigan-social-links a:hover{transform:translateY(-2px);background:#174d2f;color:#fff}</style><script src="/site-config.js"></script>
 <script src="/site-runtime.js" defer></script>
+<link rel="stylesheet" href="/rigan-design.css">
 </head>
 
-<body>
+<body data-rigan-page="experiences">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- NAVIGATION -->
-  <nav class="navbar" aria-label="Main navigation">
-
-    <a
-      href="/"
-      class="logo"
-      aria-label="Rigan Roots and Routes home"
-    >
-      <img
-        src="/rigan-logo.svg"
-        alt="Rigan Roots and Routes logo"
-       decoding="async">
+  <header class="rigan-header">
+  <nav class="rigan-navigation" aria-label="Main navigation">
+    <a class="rigan-brand" href="/" aria-label="Rigan Roots &amp; Routes home">
+      <img src="/rigan-logo.svg" width="42" height="43" alt="">
+      <span>Rigan Roots <span>&amp; Routes</span></span>
     </a>
-
-    <button
-      class="menu-btn"
-      id="menuBtn"
-      type="button"
-      aria-label="Open navigation menu"
-      aria-controls="navLinks"
-      aria-expanded="false"
-    >
-      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    <button class="rigan-menu-toggle" id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Open navigation menu">
+      <span class="rigan-menu-icon" aria-hidden="true"></span>
+      <span aria-hidden="true">Menu</span>
     </button>
-
-    <div class="nav-links" id="navLinks">
+    <div class="rigan-nav-links" id="navLinks">
       <a href="/">Home</a>
-      <a href="/experiences/" class="active" aria-current="page">Experiences</a>
+      <a href="/experiences/" aria-current="page">Experiences</a>
       <a href="/regions/">Regions</a>
       <a href="/work-with-us/">Work With Us</a>
       <a href="/about/">Our Story</a>
-      <a href="/plan/">Plan My Trip</a>
-      <a href="/contact/" class="nav-cta">Contact</a>
+      <a href="/plan/" class="rigan-nav-trip">Plan My Trip</a>
+      <a href="/contact/">Contact</a>
     </div>
-
   </nav>
+</header>
 
   <main id="main-content" class="page experiences-page">
 
     <!-- HERO -->
-    <section class="hero">
-      <span>Rigan Roots &amp; Routes</span>
-
-      <h1>What kind of Nepal do you want to feel?</h1>
-
-      <p>
-        Choose your travel mood. We will guide you into homes, kitchens,
-        mountains, festivals, villages, and stories that feel real.
-      </p>
-    </section>
-
-    <section class="intro-line">
-      <p>
-        Choose a path and discover Nepal through people, culture, food,
-        mountains, festivals, villages, and stories.
-      </p>
+    <section class="hero rigan-intro rigan-intro-mandala">
+      <span class="rigan-kicker">Explore by experience</span>
+      <h1>Find your kind of Nepal</h1>
+      <p>Browse treks, village stays, food, festivals and our signature experiences. Search by name or choose a category below.</p>
     </section>
 
     <!-- SEARCH AND CURRENCY -->
@@ -1666,84 +1629,38 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="footer">
-
-    <div class="footer-grid">
-
-      <div>
-        <h3>Rigan Roots &amp; Routes</h3>
-
-        <p>
-          Curating authentic journeys that connect travellers with the
-          people, culture, and landscapes of Nepal.
-        </p>
-      </div>
-
-      <div>
-        <h3>Quick Links</h3>
-
-        <div class="footer-links">
-          <a href="/">Home</a>
-          <a href="/experiences/">Experiences</a>
-          <a href="/regions/">Regions</a>
-
-<a href="/plan/">Plan My Trip</a>
-          <a href="/work-with-us/">Work With Us</a>
-          <a href="/about/">Our Story</a>
-          <a href="/contact/">Contact</a>
-        </div>
-      </div>
-
-      <div>
-        <h3>Contact Us</h3>
-
-        <p>
-          <span class="contact-link">
-            <i class="fa-solid fa-location-dot"></i>
-            Baniyatar, Kathmandu, Nepal
-          </span>
-        </p>
-
-        <p>
-          <a
-            class="contact-link"
-            href="mailto:riganrootsroutes@gmail.com"
-          >
-            <i class="fa-solid fa-envelope"></i>
-            riganrootsroutes@gmail.com
-          </a>
-        </p>
-
-        <p>
-          <a
-            class="contact-link"
-            href="tel:+9779843322695"
-          >
-            <i class="fa-solid fa-phone"></i>
-            +977 9843322695
-          </a>
-        </p>
-      </div>
-
-      <div>
-        <h3>Follow Us</h3>
-
-        <div class="rigan-social-links" aria-label="Rigan Roots & Routes social media">
-<a href="https://www.facebook.com/profile.php?id=61573338796274&sk=about" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-<a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Instagram"><i class="fa-brands fa-instagram"></i></a>
-<a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on TikTok"><i class="fa-brands fa-tiktok"></i></a>
-</div>
-      </div>
-
+  <footer class="rigan-footer">
+  <div class="rigan-footer-inner">
+    <div>
+      <a class="rigan-footer-brand" href="/">Rigan Roots &amp; Routes</a>
+      <p>Nepal journeys through people, culture, and landscapes.</p>
     </div>
-
-    <div class="footer-bottom">
-      &copy;
-      <span id="currentYear"></span>
-      Rigan Roots &amp; Routes. Crafted with ❤️ in Nepal.
+    <div>
+      <h2>Explore</h2>
+      <div class="rigan-footer-links">
+        <a href="/experiences/">Experiences</a>
+        <a href="/regions/">Regions</a>
+        <a href="/work-with-us/">Work With Us</a>
+        <a href="/about/">Our Story</a>
+        <a href="/plan/">Plan My Trip</a>
+        <a href="/contact/">Contact</a>
+      </div>
     </div>
-
-  </footer>
+    <div>
+      <h2>Get in touch</h2>
+      <address>
+        Kathmandu, Nepal<br>
+        <a href="tel:+9779843322695">+977 9843322695</a><br>
+        <a href="mailto:riganrootsroutes@gmail.com">riganrootsroutes@gmail.com</a>
+      </address>
+      <div class="rigan-footer-social">
+        <a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.facebook.com/profile.php?id=61573338796274&amp;sk=about" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+    </div>
+  </div>
+</footer>
 
   <!-- FLOATING WHATSAPP -->
   <div class="floating-whatsapp">
@@ -1754,7 +1671,7 @@
       aria-label="Plan a Nepal trip on WhatsApp"
     >
       <i class="fa-brands fa-whatsapp"></i>
-      <span>Chat with us</span>
+      <span>WhatsApp</span>
     </a>
   </div>
 
@@ -1845,12 +1762,6 @@
 
     const mandalaWrap =
       document.querySelector(".mandala-wrap");
-
-    const menuBtn =
-      document.getElementById("menuBtn");
-
-    const navLinks =
-      document.getElementById("navLinks");
 
     const trekFilters =
       document.getElementById("trekFilters");
@@ -2268,6 +2179,11 @@ Please send me more information about availability, itinerary, inclusions, and p
     function render(category) {
       currentCategory = category;
       currentTrekFilter = "all";
+      buttons.forEach(button => {
+        const active = button.dataset.cat === category;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
 
       document
         .querySelectorAll(".trek-filter")
@@ -2308,76 +2224,10 @@ Please send me more information about availability, itinerary, inclusions, and p
       );
     }
 
-    function closeMobileMenu() {
-      navLinks.classList.remove("active");
-      document.body.classList.remove("menu-open");
-
-      menuBtn.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-      menuBtn.innerHTML =
-        '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
-    }
-
-    menuBtn.addEventListener(
-      "click",
-      function () {
-        const isOpen =
-          navLinks.classList.toggle("active");
-
-        document.body.classList.toggle(
-          "menu-open",
-          isOpen
-        );
-
-        menuBtn.setAttribute(
-          "aria-expanded",
-          String(isOpen)
-        );
-
-        menuBtn.innerHTML = isOpen
-          ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
-          : '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
-      }
-    );
-
-    navLinks
-      .querySelectorAll("a")
-      .forEach(function (link) {
-        link.addEventListener(
-          "click",
-          closeMobileMenu
-        );
-      });
-
-    document.addEventListener(
-      "click",
-      function (event) {
-        const clickedInsideMenu =
-          navLinks.contains(event.target) ||
-          menuBtn.contains(event.target);
-
-        if (
-          !clickedInsideMenu &&
-          navLinks.classList.contains("active")
-        ) {
-          closeMobileMenu();
-        }
-      }
-    );
-
     buttons.forEach(function (button) {
       button.addEventListener(
         "click",
         function () {
-          buttons.forEach(function (item) {
-            item.classList.remove("active");
-          });
-
-          button.classList.add("active");
-
           render(button.dataset.cat);
 
           document
@@ -2430,10 +2280,6 @@ Please send me more information about availability, itinerary, inclusions, and p
         );
       });
 
-    document.getElementById(
-      "currentYear"
-    ).textContent =
-      new Date().getFullYear();
 
     document.addEventListener(
       "DOMContentLoaded",
@@ -2460,10 +2306,6 @@ Please send me more information about availability, itinerary, inclusions, and p
         const initialCategory = validCategories.has(requestedCategory) ? requestedCategory : "signature";
 
         render(initialCategory);
-
-        buttons.forEach(function (button) {
-          button.classList.toggle("active", button.dataset.cat === initialCategory);
-        });
 
         if (requestedSearch) {
           searchBox.value = requestedSearch.replaceAll("-", " ");

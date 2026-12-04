@@ -1296,18 +1296,6 @@
 <script src="/i18n.js" defer></script>
 <script src="/experience-localizer.js" defer></script>
 <script defer src="/booking-link.js"></script>
-<style id="rigan-unified-nav">
-/* Unified Rigan navigation */
-.navbar,.top-nav{position:sticky!important;top:16px!important;left:auto!important;z-index:1000!important;width:min(1180px,calc(100% - 36px))!important;min-height:70px!important;margin:16px auto 0!important;padding:13px 16px 13px 20px!important;border:1px solid rgba(23,77,47,.10)!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(18px)!important;box-shadow:0 16px 45px rgba(19,32,24,.08)!important}
-.navbar .logo,.top-nav .brand,.navbar .brand{display:flex!important;align-items:center!important;color:#0f3522!important}
-.navbar .logo img{height:50px!important;width:auto!important;max-width:290px!important;object-fit:contain!important;border-radius:0!important}
-.navbar .nav-links,.top-nav .nav-links{display:flex;align-items:center;gap:18px!important}
-.navbar .nav-links a,.top-nav .nav-links a{color:#475467!important;font-size:13px!important;font-weight:800!important}
-.navbar .nav-links a:hover,.navbar .nav-links a.active,.top-nav .nav-links a:hover,.top-nav .nav-links a.active{color:#174d2f!important}
-.navbar .nav-links .nav-plan,.navbar .nav-links .nav-cta,.top-nav .nav-links .nav-cta{padding:11px 16px!important;border-radius:999px!important;background:#174d2f!important;color:#fff!important}
-.top-nav .brand-mark,.navbar .brand-logo{background:linear-gradient(135deg,#a8bf6a,#d9bc58)!important;color:#174d2f!important}
-@media(max-width:900px){.navbar,.top-nav{top:8px!important;width:calc(100% - 16px)!important;margin:8px auto 0!important;padding:10px 14px!important;border-radius:22px!important}.navbar .logo img{height:43px!important}.navbar .nav-links,.top-nav .nav-links{gap:0!important}.menu-btn,.mobile-menu-btn{color:#174d2f!important;background:rgba(23,77,47,.08)!important}}
-</style>
 <style id="experience-detail-premium">
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,22,17,.22),transparent 55%)}
 .info-bar{border:1px solid rgba(23,77,47,.08)}
@@ -1335,47 +1323,34 @@
 </style>
 <style id="rigan-social-style">.rigan-social-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.rigan-social-links a{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);color:inherit;border:1px solid rgba(255,255,255,.14);transition:transform .2s ease,background .2s ease}.rigan-social-links a:hover{transform:translateY(-2px);background:#174d2f;color:#fff}</style><script src="/site-config.js"></script>
 <script src="/site-runtime.js" defer></script>
+<link rel="stylesheet" href="/rigan-design.css">
 </head>
 
-<body>
+<body data-rigan-page="detail">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- NAVIGATION -->
-  <nav class="navbar" aria-label="Main navigation">
-
-    <a
-      href="/"
-      class="logo"
-      aria-label="Rigan Roots and Routes home"
-    >
-      <img
-        src="/rigan-logo.svg"
-        alt="Rigan Roots and Routes logo"
-       decoding="async">
+  <header class="rigan-header">
+  <nav class="rigan-navigation" aria-label="Main navigation">
+    <a class="rigan-brand" href="/" aria-label="Rigan Roots &amp; Routes home">
+      <img src="/rigan-logo.svg" width="42" height="43" alt="">
+      <span>Rigan Roots <span>&amp; Routes</span></span>
     </a>
-
-    <button
-      class="menu-btn"
-      id="menuBtn"
-      type="button"
-      aria-label="Open navigation menu"
-      aria-expanded="false"
-      aria-controls="navLinks"
-    >
-      <i class="fa-solid fa-bars"></i>
+    <button class="rigan-menu-toggle" id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Open navigation menu">
+      <span class="rigan-menu-icon" aria-hidden="true"></span>
+      <span aria-hidden="true">Menu</span>
     </button>
-
-    <div class="nav-links" id="navLinks">
+    <div class="rigan-nav-links" id="navLinks">
       <a href="/">Home</a>
-      <a href="/experiences/" class="active" aria-current="page">Experiences</a>
+      <a href="/experiences/" aria-current="location">Experiences</a>
       <a href="/regions/">Regions</a>
       <a href="/work-with-us/">Work With Us</a>
       <a href="/about/">Our Story</a>
-      <a href="/plan/">Plan My Trip</a>
-      <a href="/contact/" class="nav-cta">Contact</a>
+      <a href="/plan/" class="rigan-nav-trip">Plan My Trip</a>
+      <a href="/contact/">Contact</a>
     </div>
-
   </nav>
+</header>
 
   <!-- HERO -->
   <section class="detail-hero" id="hero">
@@ -1896,12 +1871,6 @@
       const errorState =
         document.getElementById("errorState");
 
-      const menuBtn =
-        document.getElementById("menuBtn");
-
-      const navLinks =
-        document.getElementById("navLinks");
-
       const inquiryForm =
         document.getElementById("inquiryForm");
 
@@ -2133,49 +2102,10 @@ Please send me more information about availability, itinerary, inclusions, and p
           `New Inquiry — ${selected.name}`;
       }
 
-      function closeMobileMenu() {
-        navLinks.classList.remove("active");
-        document.body.classList.remove("menu-open");
-
-        menuBtn.setAttribute(
-          "aria-expanded",
-          "false"
-        );
-
-        menuBtn.innerHTML =
-          '<i class="fa-solid fa-bars"></i>';
-      }
-
-      menuBtn.addEventListener("click", function () {
-        const isOpen =
-          navLinks.classList.toggle("active");
-
-        document.body.classList.toggle(
-          "menu-open",
-          isOpen
-        );
-
-        menuBtn.setAttribute(
-          "aria-expanded",
-          String(isOpen)
-        );
-
-        menuBtn.innerHTML = isOpen
-          ? '<i class="fa-solid fa-xmark"></i>'
-          : '<i class="fa-solid fa-bars"></i>';
-      });
-
-      navLinks.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener(
-          "click",
-          closeMobileMenu
-        );
-      });
-
       if (!window.experienceDataV2) {
         showError(
           "Experience Data Not Loaded",
-          "Please keep experience-data-v2.js in the same folder as this page."
+          "Refresh the page or contact Rigan Roots & Routes for help finding this experience."
         );
 
         return;
@@ -2665,7 +2595,7 @@ Please send me more information about availability, itinerary, inclusions, and p
                     <p>
                       ${escapeHTML(item.duration || "Flexible")}
                       •
-                      ${escapeHTML(item.price || "Request Quote")}
+                      Request a quote
                     </p>
                   </div>
                 </a>

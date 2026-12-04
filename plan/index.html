@@ -77,19 +77,6 @@
   ]
 }
 </script>
-<style id="rigan-unified-nav">
-#planForm{scroll-margin-top:100px}
-/* Unified Rigan navigation */
-.navbar,.top-nav{position:sticky!important;top:16px!important;left:auto!important;z-index:1000!important;width:min(1180px,calc(100% - 36px))!important;min-height:70px!important;margin:16px auto 0!important;padding:13px 16px 13px 20px!important;border:1px solid rgba(23,77,47,.10)!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(18px)!important;box-shadow:0 16px 45px rgba(19,32,24,.08)!important}
-.navbar .logo,.top-nav .brand,.navbar .brand{display:flex!important;align-items:center!important;color:#0f3522!important}
-.navbar .logo img{height:50px!important;width:auto!important;max-width:290px!important;object-fit:contain!important;border-radius:0!important}
-.navbar .nav-links,.top-nav .nav-links{display:flex;align-items:center;gap:18px!important}
-.navbar .nav-links a,.top-nav .nav-links a{color:#475467!important;font-size:13px!important;font-weight:800!important}
-.navbar .nav-links a:hover,.navbar .nav-links a.active,.top-nav .nav-links a:hover,.top-nav .nav-links a.active{color:#174d2f!important}
-.navbar .nav-links .nav-plan,.navbar .nav-links .nav-cta,.top-nav .nav-links .nav-cta{padding:11px 16px!important;border-radius:999px!important;background:#174d2f!important;color:#fff!important}
-.top-nav .brand-mark,.navbar .brand-logo{background:linear-gradient(135deg,#a8bf6a,#d9bc58)!important;color:#174d2f!important}
-@media(max-width:900px){.navbar,.top-nav{top:8px!important;width:calc(100% - 16px)!important;margin:8px auto 0!important;padding:10px 14px!important;border-radius:22px!important}.navbar .logo img{height:43px!important}.navbar .nav-links,.top-nav .nav-links{gap:0!important}.menu-btn,.mobile-menu-btn{color:#174d2f!important;background:rgba(23,77,47,.08)!important}}
-</style>
 <style id="plan-flow-polish">
 .selected{border:1px solid rgba(23,77,47,.09)}
 .field select:focus,.field input:focus,.field textarea:focus{border-color:var(--olive);box-shadow:0 0 0 4px rgba(159,186,107,.13)}
@@ -100,22 +87,39 @@
 </style>
 <style id="rigan-social-style">.rigan-social-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.rigan-social-links a{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);color:inherit;border:1px solid rgba(255,255,255,.14);transition:transform .2s ease,background .2s ease}.rigan-social-links a:hover{transform:translateY(-2px);background:#174d2f;color:#fff}</style><script src="/site-config.js"></script>
 <script src="/site-runtime.js" defer></script>
+<link rel="stylesheet" href="/rigan-design.css">
 </head>
-<body>
+<body data-rigan-page="plan">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<div class="floating"><a href="https://wa.me/9779843322695" target="_blank"><i class="fab fa-whatsapp"></i><span>Plan on WhatsApp</span></a></div>
-<nav aria-label="Main navigation" class="navbar"><div class="nav-container"><a href="/" class="brand"><div class="brand-logo"><i class="fa-solid fa-dharmachakra"></i></div><div><div class="brand-name">Rigan Roots &amp; Routes</div><div class="brand-tagline">Meaningful Journeys Through Nepal</div></div></a><button type="button" class="mobile-menu-btn" id="menuBtn"><i class="fa-solid fa-bars"></i></button><div class="nav-links" id="navLinks">
+<div class="floating"><a href="https://wa.me/9779843322695" target="_blank" rel="noopener noreferrer" aria-label="Plan on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a></div>
+<header class="rigan-header">
+  <nav class="rigan-navigation" aria-label="Main navigation">
+    <a class="rigan-brand" href="/" aria-label="Rigan Roots &amp; Routes home">
+      <img src="/rigan-logo.svg" width="42" height="43" alt="">
+      <span>Rigan Roots <span>&amp; Routes</span></span>
+    </a>
+    <button class="rigan-menu-toggle" id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Open navigation menu">
+      <span class="rigan-menu-icon" aria-hidden="true"></span>
+      <span aria-hidden="true">Menu</span>
+    </button>
+    <div class="rigan-nav-links" id="navLinks">
       <a href="/">Home</a>
       <a href="/experiences/">Experiences</a>
       <a href="/regions/">Regions</a>
       <a href="/work-with-us/">Work With Us</a>
       <a href="/about/">Our Story</a>
-      <a href="/plan/" class="active" aria-current="page">Plan My Trip</a>
-      <a href="/contact/" class="nav-cta">Contact</a>
-    </div></nav>
-<section class="hero"><div class="container"><div class="section-label"><i class="fa-solid fa-dharmachakra"></i> Plan with Rigan</div><h1>What kind of Nepal do you want to feel?</h1><p>Select a preferred region and experience, preview your journey, request a tailored quote, and send your request directly to our Nepal travel team.</p></div></section>
+      <a href="/plan/" class="rigan-nav-trip" aria-current="page">Plan My Trip</a>
+      <a href="/contact/">Contact</a>
+    </div>
+  </nav>
+</header>
+<section class="hero rigan-intro rigan-intro-mandala">
+  <span class="rigan-kicker">Plan with Rigan</span>
+  <h1>Plan your Nepal trip</h1>
+  <p>Tell us where you’d like to go, when you’re travelling and who’s coming. We’ll use those details to prepare a tailored quote.</p>
+</section>
 <main id="main-content" class="container">
-<section class="mandala" id="mandala"><div class="center"><h2>Nepal</h2><p>Choose your travel mood</p></div><button type="button" class="mood m1 active" data-exp="live-like-a-nepali"><small>⭐</small>Signature</button><button type="button" class="mood m2" data-exp="everest-base-camp-trek"><small>🏔️</small>Mountains</button><button type="button" class="mood m3" data-exp="kathmandu-heritage-tour"><small>🛕</small>Culture</button><button type="button" class="mood m4" data-exp="kathmandu-food-walk"><small>🍲</small>Food</button><button type="button" class="mood m5" data-exp="dashain-experience"><small>🎉</small>Festival</button><button type="button" class="mood m6" data-exp="paragliding-pokhara"><small>🌊</small>Adventure</button></section>
+<section class="mandala" id="mandala" aria-label="Choose a trip style"><div class="center"><h2>Nepal</h2><p>Choose your travel mood</p></div><button type="button" class="mood m1 active" data-exp="live-like-a-nepali"><small>⭐</small>Signature</button><button type="button" class="mood m2" data-exp="everest-base-camp-trek"><small>🏔️</small>Mountains</button><button type="button" class="mood m3" data-exp="kathmandu-heritage-tour"><small>🛕</small>Culture</button><button type="button" class="mood m4" data-exp="kathmandu-food-walk"><small>🍲</small>Food</button><button type="button" class="mood m5" data-exp="dashain-experience"><small>🎉</small>Festival</button><button type="button" class="mood m6" data-exp="paragliding-pokhara"><small>🌊</small>Adventure</button></section>
 <div class="selected"><div><strong>✨ Selected Experience:</strong> <span id="experienceText"></span></div><div id="regionRow"><strong>📍 Preferred Region:</strong> <span id="regionText"></span></div></div>
 <div class="layout">
 <section class="form-box"><h2>Tell us about your Nepal trip</h2><p>A few details are enough to begin. We will help shape the rest.</p>
@@ -123,9 +127,9 @@
 
 <p class="form-intro"><strong>Start with the essentials.</strong> We can confirm the remaining details with you directly.</p>
 <div class="grid essential-grid">
-  <label class="field"><span>Full name *</span><input id="name" name="name" placeholder="Full Name" required></label>
-  <label class="field"><span>WhatsApp number *</span><input id="phone" name="phone" placeholder="Phone / WhatsApp" required></label>
-  <label class="field"><span>Email address</span><input id="email" type="email" name="email" placeholder="Email Address"></label>
+  <label class="field"><span>Full name *</span><input id="name" name="name" placeholder="Full Name" autocomplete="name" required></label>
+  <label class="field"><span>WhatsApp number *</span><input id="phone" type="tel" name="phone" placeholder="Phone / WhatsApp" autocomplete="tel" required></label>
+  <label class="field"><span>Email address</span><input id="email" type="email" name="email" placeholder="Email Address" autocomplete="email"></label>
   <label class="field"><span>Travel month</span><input type="month" id="date" name="travel_date"></label>
   <label class="field"><span>Trip flexibility</span><select id="flexibility" name="date_flexibility"><option value="">How flexible are your dates?</option><option>Exact dates / month</option><option>Flexible by a few days</option><option>Flexible by 1–2 weeks</option><option>I need advice on the best time</option></select></label>
   <label class="field"><span>Number of travellers *</span><select id="group" name="group_size" required><option value="">Group Size</option><option value="1">Solo</option><option value="2">2 Guests</option><option value="4">4 Guests</option><option value="8">8 Guests</option><option value="12">12 Guests</option><option value="custom">More than 12 / Custom group</option></select></label>
@@ -150,11 +154,38 @@
 </div>
 <div class="info-grid"><div class="info"><h3>📅 Best Time</h3><p>Autumn: September–November<br>Spring: March–May</p></div><div class="info"><h3>📄 Tailored Quotation</h3><p>Your final quotation is prepared after we confirm the route, dates, accommodation, transport, permits, guides and group size.</p></div><div class="info"><h3>📋 Essential Tips</h3><p>Travel insurance is recommended. Pack layers and respect local customs.</p></div></div>
 </main>
-<footer class="footer"><div class="container"><div class="footer-grid"><div><h3 style="color:#fff">Rigan Roots &amp; Routes</h3><p>Authentic Nepal journeys through people, culture, and landscapes.</p></div><div><p><a href="/">Home</a><br><a href="/experiences/">Experiences</a><br><a href="/regions/">Regions</a><br><a href="/plan/">Plan</a></p></div><div><p>📍 Kathmandu, Nepal<br>✉️ riganrootsroutes@gmail.com<br>📞 +977 9843322695</p></div></div></div><div class="rigan-social-links" aria-label="Rigan Roots & Routes social media">
-<a href="https://www.facebook.com/profile.php?id=61573338796274&sk=about" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-<a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on Instagram"><i class="fa-brands fa-instagram"></i></a>
-<a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer" aria-label="Rigan Roots & Routes on TikTok"><i class="fa-brands fa-tiktok"></i></a>
-</div></footer>
+<footer class="rigan-footer">
+  <div class="rigan-footer-inner">
+    <div>
+      <a class="rigan-footer-brand" href="/">Rigan Roots &amp; Routes</a>
+      <p>Nepal journeys through people, culture, and landscapes.</p>
+    </div>
+    <div>
+      <h2>Explore</h2>
+      <div class="rigan-footer-links">
+        <a href="/experiences/">Experiences</a>
+        <a href="/regions/">Regions</a>
+        <a href="/work-with-us/">Work With Us</a>
+        <a href="/about/">Our Story</a>
+        <a href="/plan/">Plan My Trip</a>
+        <a href="/contact/">Contact</a>
+      </div>
+    </div>
+    <div>
+      <h2>Get in touch</h2>
+      <address>
+        Kathmandu, Nepal<br>
+        <a href="tel:+9779843322695">+977 9843322695</a><br>
+        <a href="mailto:riganrootsroutes@gmail.com">riganrootsroutes@gmail.com</a>
+      </address>
+      <div class="rigan-footer-social">
+        <a href="https://www.instagram.com/riganrootsandroutes/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.facebook.com/profile.php?id=61573338796274&amp;sk=about" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://www.tiktok.com/@riganrootsroutes" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+    </div>
+  </div>
+</footer>
 <script src="/experience-data-v2.js"></script>
 <script>
 const IMG={village:'/assets/images/signature/live-like-a-nepali.jpg',mountain:'/assets/images/treks/everest-view-trek.jpg',annapurna:'/assets/images/treks/annapurna-base-camp.jpg',kathmandu:'/assets/images/regions/kathmandu-valley.jpg',culture:'/assets/images/regions/kathmandu-valley.jpg',food:'/assets/images/experiences/momo.jpg',festival:'/assets/images/culture/festival-experience.jpg',adventure:'/assets/images/adventures/paragliding-pokhara.jpg',pokhara:'/assets/images/regions/pokhara.jpg',jungle:'/assets/images/regions/chitwan-national-park.jpg',dolpo:'/assets/images/regions/shey-phoksundo.jpg',rara:'/assets/images/regions/rara-lake.jpg',khaptad:'/assets/images/regions/khaptad.jpg',lumbini:'https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=1200&q=82'};
@@ -162,7 +193,12 @@ const expData={'live-like-a-nepali':['Live Like a Nepali','Stay with locals, sha
 const regionData={'upper-mustang':['Upper Mustang','High-desert villages, monasteries, and the walled town of Lo Manthang.','/assets/images/regions/upper-mustang.jpg','Hidden Nepal'],'kathmandu-valley':['Kathmandu Valley','Ancient cities, temples, stupas, Newari food, and living heritage.',IMG.kathmandu,'Classic Nepal'],'pokhara-annapurna':['Pokhara & Annapurna','Lakeside calm, mountain villages, trekking, wellness, and adventure.',IMG.pokhara,'Classic Nepal'],'everest-region':['Everest Region','Sherpa culture, monasteries, and legendary trails.',IMG.mountain,'Classic Nepal'],'chitwan-national-park':['Chitwan National Park','Wildlife safaris, rhinos, rivers, and Tharu culture.',IMG.jungle,'Jungle Nepal'],'lumbini':['Lumbini','The birthplace of Buddha, monasteries, and sacred gardens.',IMG.lumbini,'Spiritual Nepal'],'bandipur':['Bandipur','A preserved hill town with heritage and mountain views.',IMG.village,'Slow Travel'],'everest-base-camp':['Everest Base Camp','Sherpa villages, Namche, Kala Patthar, and Everest.',IMG.mountain,'Base Camp'],'annapurna-base-camp':['Annapurna Base Camp','Gurung villages, forests, and the Annapurna Sanctuary.',IMG.annapurna,'Base Camp'],'makalu-base-camp':['Makalu Base Camp','Remote forests, high passes, and Makalu-Barun wilderness.',IMG.mountain,'Remote Base Camp'],'kanchenjunga-base-camp':['Kanchenjunga Base Camp','Eastern Himalayan wilderness and remote trails.',IMG.mountain,'Remote Base Camp'],'manaslu-base-camp-circuit':['Manaslu Base Camp & Circuit','Nubri villages, Samagaun, and Larkya La.',IMG.mountain,'Mountain Circuit'],'dhaulagiri-base-camp':['Dhaulagiri Base Camp & Circuit','Glaciers, French Pass, and Hidden Valley.',IMG.mountain,'Expedition Trek'],'mardi-himal-base-camp':['Mardi Himal Base Camp','A shorter ridge trek with close Himalayan views.',IMG.annapurna,'Short Base Camp'],'upper-dolpo':['Upper Dolpo','Bon traditions, monasteries, high passes, and isolated settlements.',IMG.dolpo,'Hidden Nepal'],'shey-phoksundo':['Shey Phoksundo','A deep-blue alpine lake, waterfalls, and Dolpo culture.',IMG.dolpo,'Hidden Lake'],'tsum-valley':['Tsum Valley','A sacred valley of monasteries, caves, and traditional villages.',IMG.mountain,'Sacred Valley'],'nar-phu-valley':['Nar Phu Valley','Remote Tibetan-influenced villages and the Kang La route.',IMG.mountain,'Restricted Valley'],'ruby-valley':['Ruby Valley','Homestays, Tamang and Gurung villages, and quiet trails.',IMG.village,'Community Trail'],'numbur-cheese-circuit':['Numbur Cheese Circuit','Cheese farms, yak pastures, villages, and alpine lakes.',IMG.mountain,'Community Trek'],'dhorpatan':['Dhorpatan','Highland meadows, Magar communities, and hidden trails.',IMG.village,'Hidden Highland'],'panch-pokhari':['Panch Pokhari','Five sacred lakes and peaceful highlands.',IMG.mountain,'Sacred Lakes'],'limi-valley':['Limi Valley','Ancient trade routes, monasteries, and untouched Humla.',IMG.mountain,'Borderland Valley'],'janakpur-mithila':['Janakpur & Mithila','Janaki Mandir, Mithila art, festivals, and lowland culture.',IMG.culture,'Mithila Culture'],'tansen-palpa':['Tansen, Palpa & Rani Mahal','Historic streets, hill culture, and Rani Mahal.',IMG.culture,'Hill Heritage'],'ghalegaun-ghanpokhara':['Ghalegaun & Ghanpokhara','Gurung homestays, food, dances, and community hospitality.',IMG.village,'Community Village'],'ilam-mai-pokhari':['Ilam & Mai Pokhari','Tea gardens, misty hills, wetlands, and eastern villages.',IMG.pokhara,'Eastern Nepal'],'kirtipur-newari-towns':['Kirtipur & Newari Towns','Traditional homes, Newari cuisine, and historic settlements.',IMG.culture,'Living Heritage'],'gorkha':['Gorkha','Palace heritage, hill settlements, and Manaslu gateways.',IMG.village,'Historic Nepal'],'bardiya-national-park':['Bardiya National Park','Tiger tracking, jungle walks, and Tharu communities.',IMG.jungle,'Wild Nepal'],'koshi-tappu':['Koshi Tappu','Wetlands, migratory birds, and river landscapes.',IMG.pokhara,'Wetland Nepal'],'parsa-wildlife-region':['Parsa Wildlife Region','A less-commercial jungle and rural Terai landscape.',IMG.jungle,'Hidden Jungle'],'tharu-villages':['Tharu Villages','Traditional homes, farming, food, dance, and hospitality.',IMG.village,'Village Culture'],'khaptad-national-park':['Khaptad National Park','Meadows, forests, wildflowers, and spiritual trails.',IMG.khaptad,'Far-West Nepal'],'badimalika':['Badimalika','Sacred highlands, meadows, pilgrimage, and remote villages.',IMG.mountain,'Sacred Far West'],'api-nampa-darchula':['Api Nampa & Darchula','High peaks, borderland culture, and rare mountain trails.',IMG.mountain,'Remote Frontier'],'rara-lake-mugu':['Rara Lake & Mugu','Nepal’s largest lake, pine forests, and remote villages.',IMG.rara,'Hidden Lake'],'jumla-sinja-valley':['Jumla & Sinja Valley','Apple farms, ancient heritage, and mountain routes.',IMG.village,'Remote Heritage'],'custom-nepal-region':['Custom Nepal Region','Tell us the village, trail, district, or unexplored place.',IMG.pokhara,'Custom Region']};
 const $=id=>document.getElementById(id),experience=$('experience'),region=$('region'),duration=$('duration'),group=$('group'),style=$('style'),form=$('planForm');
 function text(sel){return sel.options[sel.selectedIndex]?.text||''}function sharedExp(k){if(!window.experienceDataV2)return null;for(const category of Object.values(window.experienceDataV2)){const item=(category.items||[]).find(i=>i.id===k||i.slug===k);if(item)return item}return null}function getExp(){const k=experience.value||'custom-trip';if(expData[k])return expData[k];const shared=sharedExp(k);if(shared){const m=String(shared.duration||'').match(/\d+/);return[shared.name||text(experience)||'Selected Nepal Experience',shared.overview||shared.description||shared.subtitle||'A customizable Nepal experience.',shared.image||IMG.pokhara,null,m?m[0]:'custom',Array.isArray(shared.bestFor)&&shared.bestFor.length?shared.bestFor[0]:'Travellers seeking a personal journey',shared.style||'Custom',shared.badge||'Selected Journey']}return[text(experience)||'Custom Nepal Journey','A customizable Nepal experience.',IMG.pokhara,null,'custom','Travellers seeking a personal journey','Custom','Selected Journey']}function supportsEstimate(){const k=experience.value||'custom-trip';return Object.prototype.hasOwnProperty.call(expData,k)&&k!=='custom-trip'}function getRegion(){return region.value?(regionData[region.value]||[text(region),'A custom Nepal route.',IMG.pokhara,'Custom Region']):null}
-function update(){const e=getExp(),r=getRegion();$('experienceText').textContent=e[0];$('experienceTitleInput').value=e[0];$('previewImage').src=r?r[2]:e[2];$('previewTitle').textContent=r?r[0]+' Journey':e[0];$('previewDesc').textContent=r?r[1]+' Selected experience: '+e[0]+'.':e[1];$('badge').textContent=r?r[3]:e[7];$('previewBest').textContent=e[5];$('previewStyle').textContent=e[6];$('previewDuration').textContent=duration.value&&duration.value!=='custom'?duration.value+' Days':'Flexible';$('itinerary').innerHTML='<div class="day"><strong>Step 1</strong><p>Tell us your dates, interests, and budget.</p></div><div class="day"><strong>Step 2</strong><p>We design your route, hotels, and activities.</p></div><div class="day"><strong>Step 3</strong><p>You review and confirm the journey.</p></div>';if(r){$('regionRow').style.display='block';$('previewRegionBox').style.display='block';$('regionText').textContent=r[0];$('previewRegion').textContent=r[0];$('regionTitleInput').value=r[0];$('regionSlugInput').value=region.value}else{$('regionRow').style.display='none';$('previewRegionBox').style.display='none';$('regionTitleInput').value='';$('regionSlugInput').value=''}$('mandala').style.background=`linear-gradient(rgba(247,240,228,.84),rgba(247,240,228,.92)),url('${r?r[2]:e[2]}') center/cover`;calc();document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('active',b.dataset.exp===experience.value))}
+function update(){const e=getExp(),r=getRegion();
+document.querySelectorAll('.mood').forEach(button => {
+  const selected = button.dataset.exp === experience.value;
+  button.classList.toggle('active', selected);
+  button.setAttribute('aria-pressed', String(selected));
+});$('experienceText').textContent=e[0];$('experienceTitleInput').value=e[0];$('previewImage').src=r?r[2]:e[2];$('previewTitle').textContent=r?r[0]+' Journey':e[0];$('previewDesc').textContent=r?r[1]+' Selected experience: '+e[0]+'.':e[1];$('badge').textContent=r?r[3]:e[7];$('previewBest').textContent=e[5];$('previewStyle').textContent=e[6];$('previewDuration').textContent=duration.value&&duration.value!=='custom'?duration.value+' Days':'Flexible';$('itinerary').innerHTML='<div class="day"><strong>Step 1</strong><p>Tell us your dates, interests, and budget.</p></div><div class="day"><strong>Step 2</strong><p>We design your route, hotels, and activities.</p></div><div class="day"><strong>Step 3</strong><p>You review and confirm the journey.</p></div>';if(r){$('regionRow').style.display='block';$('previewRegionBox').style.display='block';$('regionText').textContent=r[0];$('previewRegion').textContent=r[0];$('regionTitleInput').value=r[0];$('regionSlugInput').value=region.value}else{$('regionRow').style.display='none';$('previewRegionBox').style.display='none';$('regionTitleInput').value='';$('regionSlugInput').value=''}$('mandala').style.background=`linear-gradient(rgba(247,240,228,.84),rgba(247,240,228,.92)),url('${r?r[2]:e[2]}') center/cover`;calc();document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('active',b.dataset.exp===experience.value))}
 function calc(){
   $('priceHeading').textContent='Tailored Quotation';
   $('estimatedPrice').textContent='Request Quote';
@@ -172,6 +208,5 @@ function calc(){
 function wa(){const e=getExp(),r=getRegion(),durationText=!duration.value?'Not selected':duration.value==='custom'?'Custom':duration.value+' days',msg=encodeURIComponent(`Hello Rigan Roots & Routes,\n\nName: ${$('name').value||'Not provided'}\nEmail: ${$('email').value||'Not provided'}\nPhone: ${$('phone').value||'Not provided'}\nCountry: ${$('country').value||'Not provided'}\nPreferred Region: ${r?r[0]:'Not selected'}\nExperience: ${e[0]}\nTravel Date: ${$('date').value||'Flexible'}\nDuration: ${durationText}\nGroup Size: ${text(group)||'Not selected'}\nTravel Style: ${text(style)||'Not selected'}\nBudget: ${$('budget').value||'Not selected'}\n\nMessage: ${$('message').value||'No additional message'}\n\nPlease send me the detailed quotation and next steps.`);window.open('https://wa.me/9779843322695?text='+msg,'_blank')}
 document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{experience.value=b.dataset.exp;const e=getExp();duration.value=[...duration.options].some(o=>o.value==e[4])?e[4]:'custom';update();document.querySelector('.layout').scrollIntoView({behavior:'smooth'})});[experience,region,duration,group,style].forEach(el=>el.onchange=update);$('waBtn').onclick=wa;form.onsubmit=()=>{const r=getRegion();$('priceInput').value=$('estimatedPrice').textContent;$('experienceTitleInput').value=getExp()[0];$('regionTitleInput').value=r?r[0]:'Not selected';$('regionSlugInput').value=region.value||'Not selected'};
 const p=new URLSearchParams(location.search),ep=p.get('experience'),rp=p.get('region');region.value=rp&&regionData[rp]?rp:'';if(ep){let existing=[...experience.options].find(o=>o.value===ep);if(!existing){const option=document.createElement('option');option.value=ep;option.textContent=ep.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');experience.appendChild(option)}experience.value=ep}else{experience.value=rp?'custom-trip':'live-like-a-nepali'}const initialDuration=String(getExp()[4]||'custom');duration.value=[...duration.options].some(o=>o.value===initialDuration)?initialDuration:'custom';const now=new Date();$('date').min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().split('T')[0];update();
-const menuBtn=$('menuBtn'),nav=$('navLinks');menuBtn.onclick=()=>{const open=nav.classList.toggle('active');document.body.classList.toggle('menu-open',open);menuBtn.innerHTML=open?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>'};
 </script>
 </body></html>

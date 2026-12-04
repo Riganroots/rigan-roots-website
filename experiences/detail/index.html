@@ -1500,7 +1500,7 @@
           <div class="two-grid">
 
             <div class="included">
-              <h2>What’s Included</h2>
+              <h2 id="includesHeading">What’s Included</h2>
               <ul id="includes"></ul>
             </div>
 
@@ -2401,7 +2401,7 @@ Please send me more information about availability, itinerary, inclusions, and p
 
       populateList(
         "includes",
-        selected.includes,
+        selected.quoteChecks || selected.includes,
         [
           "Local coordination",
           "Experience support",
@@ -2409,6 +2409,9 @@ Please send me more information about availability, itinerary, inclusions, and p
           "Services mentioned in the confirmed quotation"
         ]
       );
+      if (selected.quoteChecks) {
+        document.getElementById("includesHeading").textContent = "What to confirm in your quote";
+      }
 
       populateList(
         "excludes",
@@ -2460,7 +2463,6 @@ Please send me more information about availability, itinerary, inclusions, and p
                 aria-expanded="${index === 0 ? "true" : "false"}"
               >
                 <span class="day-label">
-                  <span class="day-number-label">Day ${index + 1}</span>
                   <span class="day-title">${escapeHTML(item.day)}</span>
                 </span>
                 <span class="day-icon" aria-hidden="true">+</span>
@@ -2496,7 +2498,7 @@ Please send me more information about availability, itinerary, inclusions, and p
 
       document.getElementById("itinerarySummary").textContent =
         itinerary.length > 1
-          ? `${itinerary.length}-day outline · Tap a day for details or expand the full itinerary.`
+          ? "Sample itinerary · Select a stage or expand the full outline."
           : "Tap to view the itinerary details.";
 
       function setAllItineraryDays(open) {

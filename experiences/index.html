@@ -802,6 +802,18 @@
       text-align: right;
     }
 
+    .card-best-for {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: .875rem;
+      line-height: 1.45;
+    }
+
+    .card-best-for strong {
+      color: var(--green);
+      margin-right: 4px;
+    }
+
     .card-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1676,6 +1688,7 @@
 
   <!-- EXPERIENCE DATABASE -->
   <script src="/experience-data-v2.js"></script>
+  <script src="/experience-enrichment-v3.js"></script>
 
   <script>
     const bgImages = {
@@ -2041,6 +2054,8 @@ Please send me more information about availability, itinerary, inclusions, and p
           const safeGroupSize =
             escapeHTML(item.groupSize || "Flexible");
 
+          const bestFor = Array.isArray(item.bestFor) ? item.bestFor[0] : item.bestFor;
+
           const categoryLabel =
             escapeHTML(
             categoryNames[category] ||
@@ -2117,6 +2132,8 @@ Please send me more information about availability, itinerary, inclusions, and p
                     <strong>${safeGroupSize}</strong>
                   </span>
                 </div>
+
+                ${bestFor ? `<p class="card-best-for"><strong>Best for</strong> ${escapeHTML(bestFor)}</p>` : ""}
 
                 <div class="card-price-row">
                   <div class="price-box">

@@ -2,6 +2,22 @@
   if (!window.experienceDataV2) return;
 
   const details = {
+    "poon-hill-trek": {
+      highlights: [
+        "Walk the stone steps toward Ulleri and through forest to Ghorepani",
+        "Watch for first light over Dhaulagiri and the Annapurnas from Poon Hill",
+        "Return through Tadapani and Ghandruk on this sample route"
+      ],
+      itinerary: [
+        { day: "Day 1 · Pokhara to Tikhedhunga", text: "Drive to the trailhead and walk to your first overnight stop near Tikhedhunga." },
+        { day: "Day 2 · Tikhedhunga to Ghorepani", text: "Climb the stone steps toward Ulleri and follow forest trails to Ghorepani." },
+        { day: "Day 3 · Poon Hill and Tadapani", text: "Start before dawn for the Poon Hill viewpoint, then return to Ghorepani before continuing to Tadapani." },
+        { day: "Day 4 · Tadapani to Ghandruk", text: "Descend through forest to Ghandruk and spend time exploring the village." },
+        { day: "Day 5 · Ghandruk to Pokhara", text: "Finish at the agreed road pickup point and return to Pokhara. Road access and overnight stops can affect the route." }
+      ],
+      packing: ["Walking shoes with grip", "A headlamp and warm layer for the pre-dawn start", "Rain protection and a refillable water bottle"],
+      goodToKnow: ["The sample route starts and ends in Pokhara.", "Expect sustained climbs and descents on stone steps.", "Ask Rigan about lodge comfort and transfers from Kathmandu if needed."]
+    },
     "live-like-a-nepali": {
       highlights: [
         "Stay close to local family life and neighbourhood culture",
@@ -573,12 +589,36 @@
     }
   };
 
+  const quoteByCategory = {
+    signature: ["Which host or guide will accompany you, and when", "Which meals, accommodation and transfers the proposed itinerary covers"],
+    village: ["Host and overnight arrangements, including room and bathroom facilities", "Meals, village transfers and the activities available on your dates"],
+    trek: ["Guide, porter arrangements and applicable route permits", "Lodge or camping nights, trek meals and transport to and from the trail", "Which costs apply if the route, flights or transfers change"],
+    food: ["Which tastings or meals are covered, and whether you’ll cook or join a hosted meal", "Meeting point, transfers and which dietary requirements the host can accommodate"],
+    culture: ["Which sites are on your route and whether admission is covered", "Guide, meeting point and any transport between stops"],
+    wellness: ["Session schedule, accommodation and meals", "Whether equipment, private sessions or transfers are included"],
+    festival: ["Which festival days the visit covers and your host’s availability", "Meal arrangements, transport and which activities guests are invited to join"],
+    adventure: ["Operator, meeting point and transfers", "Equipment, activity charges and changes if conditions affect the plan"]
+  };
+
+  const quoteByExperience = {
+    "women-guided-trek": ["Which route and dates are available with a woman guide", "Guide and porter arrangements, trail transfers, lodge nights, meals and route permits"],
+    "bird-watching-nepal": ["Which habitats and sites are planned for your dates", "Naturalist guide, transport, entry fees and whether binoculars are available"],
+    "breakfast-at-everest-basecamp": ["Shared or private flight, planned landing and breakfast location", "Transfers, operator charges and what happens if the flight is delayed, rerouted or cancelled"],
+    "everest-helicopter-tour": ["Flight route, shared or private seating and any planned landing", "Pickup, operator charges and weather-related change or cancellation terms"],
+    "paragliding-pokhara": ["Tandem flight and transfer arrangements", "Whether photos or video are included and what happens if flying conditions change"],
+    "nepal-motorbike-adventure": ["Motorbike, fuel and support vehicle arrangements", "Protective gear, any deposit, accommodation and which costs the rider pays separately"],
+    "nepal-cycling-adventure": ["Bike type, helmet and repair support", "Route transfers, meals and any accommodation for multi-day rides"]
+  };
+
   window.experienceEnhancementsV3 = details;
 
-  Object.values(window.experienceDataV2).forEach(function (category) {
+  Object.entries(window.experienceDataV2).forEach(function ([key, category]) {
     (category.items || []).forEach(function (item) {
       if (details[item.id]) {
         Object.assign(item, details[item.id]);
+      }
+      if (item.includes === defaultIncludes) {
+        item.quoteChecks = quoteByExperience[item.id] || quoteByCategory[key];
       }
     });
   });
@@ -716,7 +756,7 @@
     });
   });
 
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined" || !document.getElementById("experienceContainer")) return;
 
   document.addEventListener("DOMContentLoaded", function () {
     const params = new URLSearchParams(window.location.search);

@@ -229,17 +229,20 @@ exp({
     items: [
       exp({
         id: "farm-and-harvest-experience",
+        bestFor: ["Families and travellers curious about seasonal farm work"],
         name: "Farm & Harvest Experience",
         subtitle: "Join local farmers and experience Nepal’s seasonal village rhythm.",
         overview: "A hands-on village experience where travelers join local farmers in planting, harvesting, cooking, and sharing seasonal meals.",
         duration: "2 Days",
         price: "From US$160",
         location: "Rural Nepal",
+        season: "Activities follow the local farming calendar",
         style: "Farming & Village Life",
         image: "https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/home/farmers.jpg.jpg"
       }),
       exp({
         id: "rice-planting-experience",
+        bestFor: ["Travellers comfortable getting muddy and working in wet fields"],
         name: "Rice Planting Experience",
         subtitle: "Mud, music, food, laughter, and Nepal’s joyful rice planting tradition.",
         overview: "A seasonal monsoon experience where travelers join farmers in the rice fields.",
@@ -252,17 +255,20 @@ exp({
       }),
       exp({
         id: "mountain-farming-experience",
+        bestFor: ["Small groups interested in hillside farming and village life"],
         name: "Mountain Farming Experience",
         subtitle: "Experience everyday farming life in Himalayan villages.",
         overview: "A peaceful village experience with mountain farming, local crops, and family meals.",
         duration: "2 Days",
         price: "From US$180",
         location: "Mid-Hill Nepal",
+        season: "Ask what farm work is available for your dates",
         style: "Mountain Village Farming",
         image: "/assets/images/experiences/himalayan-village.jpg"
       }),
       exp({
         id: "village-immersion",
+        bestFor: ["Travellers who want several days with a host family"],
         name: "Village Immersion",
         subtitle: "Slow down and connect with Nepal through village life.",
         overview: "Experience farming, local meals, community stories, and authentic village culture.",
@@ -296,6 +302,7 @@ exp({
       }),
       exp({
         id: "annapurna-base-camp-trek",
+        bestFor: ["Walkers ready for several consecutive days on mountain trails"],
         name: "Annapurna Base Camp Trek",
         subtitle: "Classic Himalayan trek to the heart of the Annapurna Sanctuary.",
         overview: "A breathtaking journey through villages, forests, rivers, and mountain landscapes leading to Annapurna Base Camp.",
@@ -312,6 +319,7 @@ exp({
       }),
       exp({
         id: "poon-hill-trek",
+        bestFor: ["First-time trekkers comfortable with sustained climbs and stone steps"],
         name: "Poon Hill Sunrise Trek",
         subtitle: "A short Himalayan journey crowned by an unforgettable Annapurna sunrise.",
         overview: "Walk through Gurung villages and rhododendron forests before watching first light sweep across Dhaulagiri and the Annapurna range from Poon Hill.",
@@ -328,6 +336,7 @@ exp({
       }),
       exp({
         id: "langtang-valley-trek",
+        bestFor: ["Trekkers interested in Tamang villages and steady multi-day walking"],
         name: "Langtang Valley Trek",
         subtitle: "A beautiful Himalayan trek close to Kathmandu with Tamang culture and mountain views.",
         overview: "Langtang Valley combines mountain landscapes, forests, rivers, yak pastures, monasteries, and Tamang culture.",
@@ -358,6 +367,7 @@ exp({
       }),
       exp({
         id: "annapurna-circuit-trek",
+        bestFor: ["Experienced multi-day trekkers planning a high-pass crossing"],
         name: "Annapurna Circuit Trek",
         subtitle: "One of the world's greatest trekking routes.",
         overview: "Cross Thorong La Pass and experience Nepal's most diverse trekking circuit.",
@@ -374,6 +384,7 @@ exp({
       }),
       exp({
         id: "thorong-la-pass-trek",
+        bestFor: ["Experienced trekkers prepared for high altitude and a long pass day"],
         name: "Thorong La Pass Trek",
         subtitle: "Cross one of the world's highest trekking passes.",
         overview: "Experience dramatic landscapes and the iconic Thorong La Pass at 5,416m.",
@@ -390,6 +401,7 @@ exp({
       }),
       exp({
         id: "mardi-himal-trek",
+        bestFor: ["Trekkers with limited time who are comfortable with steep ridge walking"],
         name: "Mardi Himal Trek",
         subtitle: "A short Himalayan trek with incredible Annapurna views.",
         overview: "One of Nepal's best short treks featuring forests, ridgelines, and close-up mountain scenery.",
@@ -405,6 +417,7 @@ exp({
       }),
       exp({
         id: "tilicho-lake-trek",
+        bestFor: ["Experienced trekkers comfortable on exposed high-altitude trails"],
         name: "Tilicho Lake Trek",
         subtitle: "Journey to one of the world's highest alpine lakes.",
         overview: "A spectacular trek through dramatic mountain scenery to the turquoise waters of Tilicho Lake.",
@@ -578,6 +591,7 @@ exp({
     items: [
       exp({
         id: "kathmandu-food-walk",
+        bestFor: ["Curious eaters who enjoy exploring a city on foot"],
         name: "Kathmandu Food Walk",
         subtitle: "Taste your way through hidden alleys, tea shops, local eateries, and street food gems.",
         overview: "Explore Kathmandu through food, local markets, tea shops, family-run eateries, and hidden food spots.",
@@ -591,6 +605,7 @@ exp({
       }),
       exp({
         id: "newari-food-experience",
+        bestFor: ["Visitors interested in Newari food and family cooking traditions"],
         name: "Newari Food Experience",
         subtitle: "Discover the rich flavors of Nepal’s oldest urban civilization.",
         overview: "Experience authentic Newari cuisine and learn about Newar culture.",
@@ -604,6 +619,7 @@ exp({
       }),
       exp({
         id: "tharu-food-culture",
+        bestFor: ["Travellers interested in Tharu cooking and community life"],
         name: "Tharu Food & Culture",
         subtitle: "Taste the unique flavors and traditions of Nepal’s Terai region.",
         overview: "Enjoy traditional Tharu dishes, village life, cultural performances, and authentic hospitality.",
@@ -616,6 +632,7 @@ exp({
       }),
       exp({
         id: "tamang-food-experience",
+        bestFor: ["Small groups interested in Tamang food and home cooking"],
         name: "Tamang Food Experience",
         subtitle: "Mountain flavors, local brews, and warm Tamang hospitality.",
         overview: "Experience traditional Tamang food, local drinks, mountain village culture, and stories.",
@@ -628,6 +645,7 @@ exp({
       }),
       exp({
         id: "sherpa-kitchen-experience",
+        bestFor: ["Travellers curious about Sherpa home cooking"],
         name: "Sherpa Kitchen Experience",
         subtitle: "Taste Himalayan meals inspired by Everest region traditions.",
         overview: "Learn about Sherpa food culture, butter tea, mountain meals, and Himalayan lifestyle.",
@@ -647,6 +665,7 @@ exp({
     items: [
       exp({
         id: "kathmandu-heritage-tour",
+        bestFor: ["First-time visitors interested in architecture and living traditions"],
         name: "Kathmandu Heritage Tour",
         subtitle: "Explore temples, courtyards, old alleys, and centuries of living history.",
         overview: "A cultural journey through Kathmandu’s heritage sites, temples, old markets, hidden courtyards, local food, and living traditions.",
@@ -660,6 +679,7 @@ exp({
       }),
       exp({
         id: "bhaktapur-living-heritage",
+        bestFor: ["Visitors who enjoy walking through historic squares and artisan lanes"],
         name: "Bhaktapur Living Heritage",
         subtitle: "Ancient streets, pottery squares, temples, artisans, and Newari culture.",
         overview: "Walk through Bhaktapur’s timeless streets and experience one of Nepal’s most beautiful heritage cities.",
@@ -679,6 +699,7 @@ exp({
     items: [
       exp({
         id: "yoga-meditation-retreat",
+        bestFor: ["Travellers who want a quieter stay built around guided practice"],
         name: "Yoga & Meditation Retreat",
         subtitle: "Reset your body and mind in peaceful Himalayan surroundings.",
         overview: "A wellness retreat combining yoga, meditation, mindful movement, healthy food, and peaceful reflection.",
@@ -697,12 +718,14 @@ exp({
     items: [
       exp({
         id: "dashain-experience",
+        bestFor: ["Visitors whose travel dates overlap Dashain and who want to understand family traditions"],
         name: "Dashain Experience",
         subtitle: "Blessings, tika, bamboo swings, family food, and Nepal’s biggest festival.",
         overview: "Celebrate Dashain with local families and understand Nepal’s biggest family festival.",
         duration: "3 Days",
         price: "From US$280",
         location: "Kathmandu / Local Communities",
+        season: "Dashain festival dates vary each year",
         style: "Festival Experience",
         image: "https://ik.imagekit.io/hl26wgmok/tr:w-1100,q-82,f-auto,fo-auto/rigan/culture/dashian.jpg.jpg",
         gallery: ["https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/dashian.jpg.jpg", "https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/Traditional-dress.jpg.jpg", "https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto,fo-auto/rigan/culture/cultural%20activities%20.jpg.jpg"],
@@ -716,24 +739,28 @@ exp({
     items: [
       exp({
         id: "everest-helicopter-tour",
+        bestFor: ["Travellers with limited time who want an aerial view of the Himalayas"],
         name: "Everest Helicopter Tour",
         subtitle: "Fly into the Himalayas and enjoy breathtaking Everest views.",
         overview: "A luxury helicopter journey to the Everest region with spectacular mountain scenery.",
         duration: "1 Day",
         price: "From US$1350",
         location: "Everest Region",
+        season: "Subject to weather and operator availability",
         style: "Helicopter Adventure",
         image: "/assets/images/treks/everest-view-trek.jpg",
         badge: "Luxury"
       }),
       exp({
         id: "paragliding-pokhara",
+        bestFor: ["Visitors interested in a tandem flight while staying in Pokhara"],
         name: "Paragliding in Pokhara",
         subtitle: "Fly above Phewa Lake with Himalayan views.",
         overview: "One of Nepal’s most famous adventures with views of lakes, hills, and mountains.",
         duration: "Half Day",
         price: "From US$120",
         location: "Pokhara",
+        season: "Subject to flying conditions and operator availability",
         style: "Air Adventure",
         image: "/assets/images/adventures/paragliding-pokhara-wide.jpg",
         badge: "Popular"

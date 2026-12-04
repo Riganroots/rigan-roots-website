@@ -1925,6 +1925,18 @@
         ]
       },
       {
+        name: "Upper Mustang",
+        slug: "upper-mustang",
+        category: "hidden",
+        type: "Trans-Himalayan Culture",
+        description:
+          "Explore the walled town of Lo Manthang, monasteries and high-desert villages on a journey through the upper Kali Gandaki valley.",
+        duration: "Tailor-made",
+        season: "Ask us about your dates",
+        bestFor: "Cultural travellers, photographers and overland journeys",
+        highlights: ["Lo Manthang", "Monasteries", "High-desert landscapes"]
+      },
+      {
         name: "Dho Tarap & Tarap Valley",
         slug: "dho-tarap",
         category: "hidden",
@@ -2420,11 +2432,11 @@
     /* One real-photography treatment per destination. This avoids the repeated,
        generated-template look caused by the old category-level fallbacks. */
     const regionImageOverrides = {
-      "kathmandu-valley": "..https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/home/kathmandu-valley.jpg.jpg",
+      "kathmandu-valley": "/assets/images/regions/kathmandu-valley.jpg",
       "pokhara-annapurna": "../assets/images/regions/pokhara.jpg",
       "everest-region": "../assets/images/treks/everest-view-trek.jpg",
-      "chitwan-national-park": "..https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/home/chitwan.jpg.jpg",
-      "lumbini": "..https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/home/lumbini.jpg.jpg",
+      "chitwan-national-park": "/assets/images/regions/chitwan-national-park.jpg",
+      "lumbini": "/assets/images/regions/lumbini.jpg",
       "bandipur": "../assets/images/regions/bandipur-street.jpg",
       "everest-base-camp": "../assets/images/treks/everest-base-camp.jpg",
       "annapurna-base-camp": "../assets/images/treks/annapurna-base-camp.jpg",
@@ -2433,10 +2445,11 @@
       "manaslu-base-camp-circuit": "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=1200&q=82",
       "dhaulagiri-base-camp": "https://images.unsplash.com/photo-1486911278844-a81c5267e227?auto=format&fit=crop&w=1200&q=82",
       "mardi-himal-base-camp": "../assets/images/treks/mardi-himal.jpg",
-      "upper-dolpo": "..https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/treks/phoksundo-lake.jpg.jpg",
-      "shey-phoksundo": "..https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/treks/phoksundo-lake.jpg.jpg",
-      "dho-tarap": "..https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/treks/phoksundo-lake.jpg.jpg",
-      "dolpo-to-mustang": "..https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/home/mustang.jpg.jpg",
+      "upper-dolpo": "https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/treks/phoksundo-lake.jpg.jpg",
+      "shey-phoksundo": "/assets/images/regions/shey-phoksundo.jpg",
+      "upper-mustang": "/assets/images/regions/upper-mustang.jpg",
+      "dho-tarap": "https://ik.imagekit.io/hl26wgmok/tr:w-1000,q-82,f-auto,fo-auto/rigan/treks/phoksundo-lake.jpg.jpg",
+      "dolpo-to-mustang": "/assets/images/regions/upper-mustang.jpg",
       "tsum-valley": "../assets/images/regions/tsum-valley.jpg",
       "nar-phu-valley": "https://images.unsplash.com/photo-1464278533981-50106e6176b1?auto=format&fit=crop&w=1200&q=82",
       "ruby-valley": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=82&sat=-10",
@@ -2491,7 +2504,18 @@
     const regionMandala =
       document.querySelector(".region-mandala");
 
-    let activeFilter = "classic";
+    const regionAliases = {
+      kathmandu: "kathmandu-valley",
+      annapurna: "pokhara-annapurna",
+      chitwan: "chitwan-national-park",
+      mustang: "upper-mustang",
+      dolpo: "shey-phoksundo"
+    };
+    const requestedRegion = new URLSearchParams(location.search).get("region");
+    let selectedRegion = regionData.find(region =>
+      region.slug === (regionAliases[requestedRegion] || requestedRegion)
+    );
+    let activeFilter = selectedRegion?.category || "classic";
 
     function getRegionImage(region) {
       return regionImageOverrides[region.slug] ||
@@ -2538,6 +2562,7 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
     }
 
     function getFilteredRegions() {
+      if (selectedRegion) return [selectedRegion];
       const searchTerm =
         regionSearch.value
           .trim()
@@ -2561,7 +2586,7 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
           !searchTerm ||
           searchableText.includes(searchTerm);
 
-        return matchesCategory && matchesSearch;
+        return searchTerm ? matchesSearch : matchesCategory;
       });
     }
 
@@ -2600,11 +2625,12 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
 
       updateMandalaVisual();
 
-      regionTitle.textContent =
-        category.title;
+      const searching = regionSearch.value.trim() && !selectedRegion;
+      regionTitle.textContent = selectedRegion?.name ||
+        (searching ? "Region search results" : category.title);
 
-      regionSub.textContent =
-        category.description;
+      regionSub.textContent = selectedRegion ? "" :
+        (searching ? "Matches from all regions." : category.description);
 
       regionCount.textContent =
         `${filteredRegions.length} ${
@@ -2652,7 +2678,7 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
               `/plan/?region=${encodeURIComponent(region.slug)}${recommendedExperience ? `&experience=${encodeURIComponent(recommendedExperience)}` : ""}`;
 
             const experienceLink = recommendedExperience
-              ? `/experiences/?search=${encodeURIComponent(recommendedExperience.replace(/-/g, " "))}`
+              ? `/experiences/detail/?experience=${encodeURIComponent(recommendedExperience)}`
               : `/experiences/?search=${encodeURIComponent(region.name.replace(/\s*&.*$/, "").replace(/\s+Region$/, ""))}`;
 
             const whatsappLink =
@@ -2761,6 +2787,7 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
         activeFilter =
           button.dataset.filter;
 
+        selectedRegion = undefined;
         regionSearch.value = "";
 
         mandalaButtons.forEach(function (item) {
@@ -2783,10 +2810,15 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
       });
     });
 
-    regionSearch.addEventListener(
-      "input",
-      renderRegions
-    );
+    regionSearch.addEventListener("input", function () {
+      selectedRegion = undefined;
+      renderRegions();
+    });
+    regionSearch.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && regionSearch.value.trim()) {
+        document.querySelector(".region-result-section").scrollIntoView({ block: "start" });
+      }
+    });
 
     function closeMenu() {
       navLinks.classList.remove("active");
@@ -2832,7 +2864,17 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
         );
       });
 
+    if (selectedRegion) {
+      regionSearch.value = selectedRegion.name;
+      mandalaButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.filter === activeFilter);
+      });
+      mandalaSelectionText.textContent = mandalaNames[activeFilter];
+    }
     renderRegions();
+    if (selectedRegion) {
+      document.querySelector(".region-result-section").scrollIntoView({ block: "start" });
+    }
   </script>
 
 </body>

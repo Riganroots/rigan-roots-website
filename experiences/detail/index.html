@@ -1876,6 +1876,17 @@
         params.get("experience") ||
         params.get("id");
 
+      const updatedExperienceId = {
+        "shey-phoksundo-trek": "lower-dolpo-phoksundo-trek",
+        "upper-dolpo-trek": "upper-dolpo-expedition"
+      }[experienceId];
+      if (typeof updatedExperienceId === "string") {
+        params.delete("id");
+        params.set("experience", updatedExperienceId);
+        location.replace(`${location.pathname}?${params}${location.hash}`);
+        return;
+      }
+
       const hero =
         document.getElementById("hero");
 
@@ -1935,7 +1946,7 @@
         experienceContainer.style.display = "none";
         errorState.style.display = "block";
 
-        errorState.querySelector("h1").textContent = title;
+        errorState.querySelector("h2").textContent = title;
         errorState.querySelector("p").textContent = message;
 
         document.title =
@@ -2607,12 +2618,11 @@ Please send me more information about availability, itinerary, inclusions, and p
         </div>
 
         <div class="faq-item">
-          <h3>Is the displayed price final?</h3>
+          <h3>How is my quote calculated?</h3>
 
           <p>
-            No. It is a starting price or estimate. Your final quotation
-            will depend on dates, availability, hotels, group size,
-            transport, permits, and selected services.
+            Your quotation is based on your dates, group size, accommodation,
+            transport, permits and the services included in your itinerary.
           </p>
         </div>
       `;

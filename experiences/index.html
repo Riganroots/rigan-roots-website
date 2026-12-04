@@ -1414,7 +1414,7 @@
         <input
           type="search"
           id="searchBox"
-          placeholder="Search by experience, style, location, or duration..."
+          placeholder="Search all experiences"
           aria-label="Search Nepal experiences"
         >
       </div>
@@ -1519,7 +1519,7 @@
     </section>
 
     <!-- RESULTS -->
-    <section class="result-section">
+    <section class="result-section" id="experience-results">
 
       <div class="result-title">
         <div>
@@ -1883,7 +1883,7 @@
         .replace(/^-+|-+$/g, "");
     }
 
-    function buildWhatsAppLink(item) {
+    function buildWhatsAppLink(item, category) {
       const experienceName =
         item.name || "a Nepal experience";
 
@@ -1897,7 +1897,7 @@ I am interested in this Nepal experience:
 
 Experience: ${experienceName}
 Duration: ${duration}
-Category: ${categoryNames[currentCategory] || currentCategory}
+Category: ${categoryNames[category] || category}
 
 Please send me more information about availability, itinerary, inclusions, and price.`
       );
@@ -1995,14 +1995,17 @@ Please send me more information about availability, itinerary, inclusions, and p
         return [];
       }
 
-      let items =
-        data[currentCategory].items || [];
+      const queryWords = normalizeSearch(searchBox.value).split(" ").filter(Boolean);
+      const categories = queryWords.length ? Object.keys(data) : [currentCategory];
+      let items = categories.flatMap(category =>
+        (data[category].items || []).map(item => ({ item, category }))
+      );
 
       if (
-        currentCategory === "trek" &&
+        !queryWords.length && currentCategory === "trek" &&
         currentTrekFilter !== "all"
       ) {
-        items = items.filter(function (item) {
+        items = items.filter(function ({ item }) {
           return (
             getTrekFilterTags(item).has(
               currentTrekFilter
@@ -2011,21 +2014,8 @@ Please send me more information about availability, itinerary, inclusions, and p
         });
       }
 
-      const normalizeSearch = function (value) {
-        return String(value || "")
-          .toLowerCase()
-          .replace(/[-_/]+/g, " ")
-          .replace(/[^a-z0-9\s]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-      };
-
-      const term = normalizeSearch(searchBox.value);
-
-      if (term) {
-        const queryWords = term.split(" ").filter(Boolean);
-
-        items = items.filter(function (item) {
+      if (queryWords.length) {
+        items = items.filter(function ({ item }) {
           const searchableText = normalizeSearch(`
             ${item.id || ""}
             ${item.name || ""}
@@ -2049,9 +2039,23 @@ Please send me more information about availability, itinerary, inclusions, and p
             return searchableText.includes(word);
           });
         });
+
+        const nameRank = ({ item }) => {
+          const name = normalizeSearch(item.name);
+          if (name === queryWords.join(" ")) return 2;
+          return queryWords.every(word => name.includes(word)) ? 1 : 0;
+        };
+        items.sort((left, right) => nameRank(right) - nameRank(left));
       }
 
       return items;
+    }
+
+    function normalizeSearch(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
     }
 
     function createCards(items, reset = false) {
@@ -2079,7 +2083,7 @@ Please send me more information about availability, itinerary, inclusions, and p
         currentItems.slice(0, visibleCount);
 
       cards.innerHTML = visibleItems
-        .map(function (item) {
+        .map(function ({ item, category }) {
 
           const image =
             item.image ||
@@ -2129,8 +2133,8 @@ Please send me more information about availability, itinerary, inclusions, and p
 
           const categoryLabel =
             escapeHTML(
-              categoryNames[currentCategory] ||
-              currentCategory
+            categoryNames[category] ||
+            category
             );
 
           const detailLink =
@@ -2140,7 +2144,7 @@ Please send me more information about availability, itinerary, inclusions, and p
             `/plan/?experience=${encodeURIComponent(slug)}`;
 
           const whatsappLink =
-            buildWhatsAppLink(item);
+            buildWhatsAppLink(item, category);
 
           return `
             <article class="card">
@@ -2262,9 +2266,6 @@ Please send me more information about availability, itinerary, inclusions, and p
     }
 
     function render(category) {
-      const data =
-        window.experienceDataV2;
-
       currentCategory = category;
       currentTrekFilter = "all";
 
@@ -2277,24 +2278,29 @@ Please send me more information about availability, itinerary, inclusions, and p
           );
         });
 
-      sectionTitle.textContent =
+      searchBox.value = "";
+      updateMandalaBackground(category);
+      renderResults();
+    }
+
+    function renderResults() {
+      const searching = Boolean(normalizeSearch(searchBox.value));
+      const data = window.experienceDataV2;
+      const category = currentCategory;
+      sectionTitle.textContent = searching ? "Search results" :
         data?.[category]?.title ||
         category.charAt(0).toUpperCase() +
         category.slice(1);
 
-      sectionSub.textContent =
+      sectionSub.textContent = searching ? "Matches from all experience categories." :
         data?.[category]?.sub ||
         categorySubtitles[category] ||
         "Choose your Nepal experience.";
 
-      searchBox.value = "";
-
       trekFilters.style.display =
-        category === "trek"
+        !searching && category === "trek"
           ? "flex"
           : "none";
-
-      updateMandalaBackground(category);
 
       createCards(
         getFilteredItems(),
@@ -2384,15 +2390,12 @@ Please send me more information about availability, itinerary, inclusions, and p
       );
     });
 
-    searchBox.addEventListener(
-      "input",
-      function () {
-        createCards(
-          getFilteredItems(),
-          true
-        );
+    searchBox.addEventListener("input", renderResults);
+    searchBox.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && normalizeSearch(searchBox.value)) {
+        document.querySelector(".result-section").scrollIntoView({ block: "start" });
       }
-    );
+    });
 
     showMoreBtn.addEventListener(
       "click",
@@ -2441,10 +2444,7 @@ Please send me more information about availability, itinerary, inclusions, and p
               <h3>Experience data could not be loaded</h3>
 
               <p>
-                Keep the file
-                <strong>experience-data-v2.js</strong>
-                in the same folder as
-                <strong>/experiences/</strong>.
+                Refresh the page or <a href="/contact/">contact us</a> to plan your trip.
               </p>
             </div>
           `;
@@ -2457,13 +2457,7 @@ Please send me more information about availability, itinerary, inclusions, and p
         const requestedCategory = params.get("category");
         const requestedSearch = params.get("search") || params.get("region") || "";
         const validCategories = new Set(["signature","village","food","festival","culture","wellness","trek","adventure"]);
-        let initialCategory = validCategories.has(requestedCategory) ? requestedCategory : "signature";
-
-        if (requestedSearch && !requestedCategory) {
-          const q = requestedSearch.toLowerCase();
-          const trekTerms = ["everest","annapurna","manaslu","makalu","kanchenjunga","dolpo","mustang","nar phu","langtang","mardi","tilicho","poon hill","base camp","trek","mountain"];
-          if (trekTerms.some(term => q.includes(term))) initialCategory = "trek";
-        }
+        const initialCategory = validCategories.has(requestedCategory) ? requestedCategory : "signature";
 
         render(initialCategory);
 
@@ -2473,7 +2467,7 @@ Please send me more information about availability, itinerary, inclusions, and p
 
         if (requestedSearch) {
           searchBox.value = requestedSearch.replaceAll("-", " ");
-          createCards(getFilteredItems(), true);
+          renderResults();
           document.querySelector(".result-section")?.scrollIntoView({ block: "start" });
         }
       }

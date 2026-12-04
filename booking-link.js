@@ -691,7 +691,8 @@
     `;
 
     bar.querySelector('.mobile-whatsapp')?.addEventListener('click', () => {
-      const whatsapp = document.getElementById('whatsappBtn');
+      const whatsapp = document.getElementById('whatsappBtn')
+        || document.getElementById('floatingWhatsApp');
       if (whatsapp) whatsapp.click();
     });
 

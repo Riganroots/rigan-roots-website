@@ -18,6 +18,12 @@ The rules are intentionally designed so that:
 
 Important: changing `firestore.rules` in GitHub does **not** automatically publish those rules to Firebase. The rules must also be published in the Firebase Console unless a Firebase deployment workflow is added later.
 
+### Website editing and quote defaults
+
+After publishing the rules, sign in at `/admin/` and open **Website content and design**. Edit a homepage field or an experience, save a draft, then publish to update the public site. Clearing a field restores its bundled value. Experience photos accept HTTPS image URLs or existing paths under `/assets/images/` or `/photos/`. Staff should keep draft notes within the approved fields because publishing makes the saved website content public.
+
+**Quote payment defaults** stores an optional deposit percentage and payment instructions for staff. Enter the quote total, then use **Use payment defaults** to apply them. Customer payment is arranged through the approved method in their quotation, with status updated after receipt is verified. Online checkout requires a provider account and server-side payment confirmation.
+
 ## 2. Enable admin authentication
 
 Firebase Console → Build → Authentication → Sign-in method → enable **Email/Password**.

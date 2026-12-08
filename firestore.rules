@@ -139,6 +139,33 @@ service cloud.firestore {
       allow update: if isAdmin() || validPublicQuoteAcceptance();
     }
 
+    match /siteContent/{contentId} {
+      allow get: if contentId == 'published' || (contentId == 'draft' && isAdmin());
+      allow create, update: if isAdmin()
+        && contentId in ['draft', 'published']
+        && request.resource.data.keys().hasOnly(['revision', 'payload', 'updatedAt'])
+        && request.resource.data.revision is int
+        && request.resource.data.revision > 0
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 200000
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /adminSettings/payment {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['revision', 'depositPercent', 'paymentTerms', 'updatedAt'])
+        && request.resource.data.revision is int
+        && request.resource.data.revision > 0
+        && (request.resource.data.depositPercent == null
+          || ((request.resource.data.depositPercent is int || request.resource.data.depositPercent is float)
+            && request.resource.data.depositPercent >= 0
+            && request.resource.data.depositPercent <= 100))
+        && request.resource.data.paymentTerms is string
+        && request.resource.data.paymentTerms.size() <= 2000
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /admins/{userId} {
       allow read: if signedIn() && request.auth.uid == userId;
       allow write: if false;

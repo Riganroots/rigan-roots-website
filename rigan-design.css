@@ -359,3 +359,27 @@ body[data-rigan-page="work-with-us"] .consent-box input { flex: 0 0 auto; width:
 @media (max-width: 600px) {
   .host-editorial .host-examples { grid-template-columns: 1fr; }
 }
+
+body[data-rigan-theme="clay"] {
+  --rigan-forest: #713529;
+  --rigan-pine: #854938;
+  --rigan-ink: #32211d;
+  --rigan-cream: #f8efe7;
+  --rigan-paper: #fffbf6;
+  --rigan-gold: #82562c;
+  --rigan-gold-light: #e3bb85;
+  --rigan-line: #e8d5c9;
+  --rigan-muted: #6b5149;
+}
+
+body[data-rigan-theme="slate"] {
+  --rigan-forest: #223c51;
+  --rigan-pine: #34556a;
+  --rigan-ink: #1b2e3a;
+  --rigan-cream: #f1eee7;
+  --rigan-paper: #fdfbf7;
+  --rigan-gold: #765936;
+  --rigan-gold-light: #dabb8a;
+  --rigan-line: #dad5ca;
+  --rigan-muted: #485e6a;
+}

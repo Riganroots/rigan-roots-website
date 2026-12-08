@@ -360,7 +360,7 @@ button,select{font:inherit}
 .home-page .navbar .nav-links a{color:#fff!important;text-shadow:0 1px 12px rgba(0,0,0,.3)}
 .home-page .navbar .nav-links a:hover,.home-page .navbar .nav-links a.active{color:#d8e7a8!important}
 .home-page .navbar .nav-links .nav-cta{background:transparent!important;border:1px solid rgba(255,255,255,.7)!important}
-.home-page .hero{min-height:100svh;padding:150px clamp(24px,7vw,105px) 82px;background-image:linear-gradient(90deg,rgba(3,24,17,.78) 0%,rgba(3,24,17,.43) 45%,rgba(3,24,17,.08) 100%),url('/assets/images/treks/poon-hill.webp');background-position:center 46%}
+.home-page .hero{min-height:100svh;padding:150px clamp(24px,7vw,105px) 82px;background-image:linear-gradient(90deg,rgba(3,24,17,.78) 0%,rgba(3,24,17,.43) 45%,rgba(3,24,17,.08) 100%),var(--home-hero-photo,url('/assets/images/treks/poon-hill.webp'));background-position:center 46%}
 .home-page .hero-content{max-width:760px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
 .home-page .hero-eyebrow{padding:0;border:0;background:none;letter-spacing:.18em}
 .home-page .hero h1{font-size:clamp(3.7rem,7.2vw,7rem);max-width:800px;letter-spacing:-.035em}
@@ -402,7 +402,7 @@ button,select{font:inherit}
  .home-page .editorial-feature-image{min-height:480px;order:2}
 }
 @media(max-width:600px){
- .home-page .hero{background-image:linear-gradient(180deg,rgba(3,24,17,.54) 0%,rgba(3,24,17,.25) 35%,rgba(3,24,17,.78) 100%),url('/assets/images/treks/poon-hill.webp');background-position:60% center;align-items:flex-end}
+ .home-page .hero{background-image:linear-gradient(180deg,rgba(3,24,17,.54) 0%,rgba(3,24,17,.25) 35%,rgba(3,24,17,.78) 100%),var(--home-hero-photo,url('/assets/images/treks/poon-hill.webp'));background-position:60% center;align-items:flex-end}
  .home-page .hero-content{padding:0 2px 18px;background:none;backdrop-filter:none}
  .home-page .hero h1{font-size:clamp(3rem,15vw,4.25rem)}
  .home-page .hero-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}
@@ -558,6 +558,7 @@ button,select{font:inherit}
 </style>
 
 <script src="/site-config.js"></script>
+<script src="/site-content.js" defer></script>
 <script src="/site-runtime.js" defer></script>
 <link rel="stylesheet" href="/rigan-design.css">
 <link rel="stylesheet" href="/home.css">

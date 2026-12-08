@@ -3,6 +3,7 @@ import {
   arrayUnion,
   collection,
   doc,
+  getDoc,
   getDocs,
   limit,
   query,
@@ -33,6 +34,7 @@ const openQuoteBtn = document.getElementById('openQuoteBtn');
 const copyQuoteLinkBtn = document.getElementById('copyQuoteLinkBtn');
 const quoteWhatsAppBtn = document.getElementById('quoteWhatsAppBtn');
 const quoteEmailBtn = document.getElementById('quoteEmailBtn');
+const usePaymentDefaultsBtn = document.getElementById('usePaymentDefaults');
 const loadPackageItineraryBtn = document.getElementById('loadPackageItinerary');
 
 let currentBooking = null;
@@ -192,7 +194,12 @@ async function loadCurrentBooking() {
   const reference = detailTitle.textContent.trim();
   if (!reference || reference === 'Booking') return;
   try {
-    const booking = await findBookingByReference(reference);
+    const [booking, content] = await Promise.all([
+      findBookingByReference(reference),
+      window.riganContentReady
+    ]);
+    if (detailModal.hidden || reference !== detailTitle.textContent.trim()) return;
+    window.riganContent?.applyExperiences(content);
     if (!booking) {
       setQuoteNotice('Could not load this booking for quotation.', 'error');
       return;
@@ -205,6 +212,37 @@ async function loadCurrentBooking() {
     setQuoteNotice('Could not load quotation details. Refresh and try again.', 'error');
   }
 }
+
+usePaymentDefaultsBtn?.addEventListener('click', async () => {
+  if (!currentBookingId) return;
+  const bookingId = currentBookingId;
+  const previousDeposit = quoteDeposit.value;
+  const previousTerms = quotePaymentTerms.value;
+  usePaymentDefaultsBtn.disabled = true;
+  try {
+    const settings = (await getDoc(doc(db, 'adminSettings', 'payment'))).data();
+    if (bookingId !== currentBookingId || detailModal.hidden) return;
+    if (previousDeposit !== quoteDeposit.value || previousTerms !== quotePaymentTerms.value) return;
+    if (settings?.depositPercent == null && !settings?.paymentTerms) {
+      setQuoteNotice('Set deposit or payment instructions under Quote payment defaults first.');
+      return;
+    }
+    const total = Number(quotedAmount.value);
+    const hasPercent = settings.depositPercent != null;
+    if (hasPercent && settings.depositPercent > 0 && !(total > 0)) {
+      setQuoteNotice('Enter the total quoted amount before applying the default deposit.', 'error');
+      return;
+    }
+    if (settings.paymentTerms) quotePaymentTerms.value = settings.paymentTerms;
+    if (hasPercent) quoteDeposit.value = (total * settings.depositPercent / 100).toFixed(2);
+    updateBalance();
+    setQuoteNotice('Payment defaults applied. Review the deposit and instructions before publishing.', 'success');
+  } catch {
+    if (bookingId === currentBookingId) setQuoteNotice('Could not load payment defaults. Check Firebase access and try again.', 'error');
+  } finally {
+    usePaymentDefaultsBtn.disabled = false;
+  }
+});
 
 function validateQuote() {
   const total = Number(quotedAmount.value);

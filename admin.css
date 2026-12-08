@@ -501,3 +501,25 @@ td { font-size: 13px; }
     width: 100%;
   }
 }
+
+.admin-editor { margin-bottom: 16px; padding: 0 20px; }
+.admin-editor summary { padding: 15px 0; cursor: pointer; color: var(--green); font-weight: 800; }
+.admin-editor form { padding: 0 0 20px; }
+.admin-editor fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.admin-editor legend, .admin-editor h2 { margin: 0 0 12px; padding: 0; color: var(--green); font-size: 1rem; font-weight: 800; }
+.admin-editor h2 { margin-top: 22px; }
+.admin-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+.admin-editor label { display: block; color: var(--green); font-weight: 700; }
+.admin-editor input, .admin-editor select, .admin-editor textarea {
+  display: block; width: 100%; min-width: 0; margin-top: 6px; padding: 10px 12px; color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 1rem;
+}
+.admin-editor textarea { resize: vertical; }
+.admin-editor p { margin: 10px 0 14px; }
+.admin-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-photo-preview { width: 100%; max-width: 200px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; }
+#previewExperiencePhoto, #usePaymentDefaults { margin-top: 8px; }
+@media (max-width: 580px) {
+  .admin-editor { padding: 0 14px; }
+  .admin-editor-grid { grid-template-columns: minmax(0, 1fr); }
+}

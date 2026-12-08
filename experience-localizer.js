@@ -209,6 +209,7 @@
     const pathname = window.location.pathname.replace(/\/+$/, '');
     if (pathname !== '/experiences/detail' && !/experience-detail-v2\.html$/i.test(pathname)) return;
 
+    const published = await window.riganContentReady;
     const id = getExperienceId();
     const base = findBaseExperience(id);
     if (!base) return;
@@ -235,7 +236,10 @@
     setList('highlights', data.highlights || base.highlights);
     setList('goodToKnow', data.goodToKnow || base.goodToKnow);
 
-    const itinerary = localized?.itinerary || normalizeItinerary(base.itinerary);
+    const editedItinerary = published?.experiences[base.id]?.itinerary;
+    const itinerary = editedItinerary?.length
+      ? normalizeItinerary(editedItinerary)
+      : (localized?.itinerary || normalizeItinerary(base.itinerary));
     applyItinerary(itinerary);
     installTrekFacts(base.trekFacts);
     repairPremiumNavigation();

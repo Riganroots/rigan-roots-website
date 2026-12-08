@@ -1322,6 +1322,7 @@
 .booking-policy-note i{margin-top:3px;color:var(--brown)}
 </style>
 <style id="rigan-social-style">.rigan-social-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.rigan-social-links a{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);color:inherit;border:1px solid rgba(255,255,255,.14);transition:transform .2s ease,background .2s ease}.rigan-social-links a:hover{transform:translateY(-2px);background:#174d2f;color:#fff}</style><script src="/site-config.js"></script>
+<script src="/site-content.js" defer></script>
 <script src="/site-runtime.js" defer></script>
 <link rel="stylesheet" href="/rigan-design.css">
 </head>
@@ -1577,7 +1578,7 @@
           <ul class="booking-policy-list">
             <li>All trekking trips require an advance reservation.</li>
             <li>We recommend booking at least 30 days before your preferred trekking date, especially for restricted-area or permit-dependent journeys.</li>
-            <li>After the booking application is completed and your itinerary is confirmed, a 25% first instalment is required to begin securing the trip. A payment receipt or invoice will be provided.</li>
+            <li>After the booking application is completed and your itinerary is confirmed, your quote will confirm any deposit amount and the payment schedule. A payment receipt or invoice will be provided.</li>
             <li>For trips requiring permits or other legal travel documents, we may request a clear passport copy and two passport-size photographs. Documents can be sent to <strong>riganrootsroutes@gmail.com</strong>.</li>
             <li>Unless otherwise stated in your confirmed quotation, the remaining balance is due in Nepal on your arrival in Kathmandu before the trip begins.</li>
             <li>Cancellation, refund, date-change, and modification conditions can vary depending on permits, flights, hotels, guides, transport, local suppliers, and the specific journey. The applicable terms will be provided with your booking confirmation.</li>
@@ -1842,7 +1843,8 @@
   <script src="/experience-enrichment-v3.js"></script>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
+      window.riganContent?.applyExperiences(await window.riganContentReady);
       const fallbackImage =
         "/assets/images/hero-boudhanath.webp";
 

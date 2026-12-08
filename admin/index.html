@@ -38,12 +38,86 @@
 
   <main class="admin-shell dashboard" id="dashboardView">
     <div class="dashboard-head">
-      <div><h1>Booking requests</h1><p>Review customer requests, contact travellers, prepare quotes, and update booking status.</p></div>
+      <div><h1>Booking requests</h1><p>Manage website content, booking requests, and quotations.</p></div>
       <div class="head-actions">
         <button class="btn btn-outline" id="exportBtn" type="button">Export CSV</button>
         <button class="btn btn-outline" id="refreshBtn" type="button">Refresh</button>
       </div>
     </div>
+
+    <details class="card admin-editor">
+      <summary>Website content and design</summary>
+      <form id="contentEditor">
+        <fieldset disabled>
+          <legend>Homepage and site colours</legend>
+          <div class="admin-editor-grid">
+            <label>Homepage headline
+              <textarea name="heading" rows="2" maxlength="120" placeholder="Meet Nepal&#10;Through Its People"></textarea>
+            </label>
+            <label>Homepage introduction
+              <textarea name="subtitle" rows="2" maxlength="300" placeholder="Use the current introduction"></textarea>
+            </label>
+            <label>Homepage hero photo
+              <input name="homePhoto" type="text" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…">
+            </label>
+            <label>Site colour palette
+              <select name="theme">
+                <option value="forest">Forest and gold (original)</option>
+                <option value="clay">Clay and cream</option>
+                <option value="slate">Slate and warm sand</option>
+              </select>
+            </label>
+          </div>
+          <h2>Experiences</h2>
+          <div class="admin-editor-grid">
+            <label>Experience
+              <select id="contentExperience" name="experience"></select>
+            </label>
+            <div>
+              <label>Experience cover photo
+                <input name="photo" type="text" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…">
+              </label>
+              <button id="previewExperiencePhoto" class="btn btn-outline btn-small" type="button">Preview photo</button>
+            </div>
+            <label>Photo description for screen readers
+              <input name="alt" type="text" maxlength="180">
+            </label>
+            <img id="contentPhotoPreview" class="admin-photo-preview" alt="" hidden>
+          </div>
+          <div class="quote-field-head">
+            <label for="contentItinerary">Itinerary</label>
+            <button id="copyOriginalItinerary" class="btn btn-outline btn-small" type="button">Copy original itinerary</button>
+          </div>
+          <textarea id="contentItinerary" name="itinerary" rows="9" maxlength="125000" aria-describedby="itineraryHelp"></textarea>
+          <p id="itineraryHelp">Put each stage heading on its own line, followed by its description. Leave a blank line between stages. Clear a field to use the original website content.</p>
+          <div class="admin-editor-actions">
+            <button class="btn btn-outline" type="submit" value="draft">Save draft</button>
+            <button class="btn btn-primary" type="submit" value="publish">Publish website edits</button>
+          </div>
+        </fieldset>
+        <div class="notice" role="status"></div>
+      </form>
+    </details>
+
+    <details class="card admin-editor">
+      <summary>Quote payment defaults</summary>
+      <form id="paymentEditor">
+        <fieldset disabled>
+          <legend>Deposit and payment instructions</legend>
+          <div class="admin-editor-grid">
+            <label>Default deposit (%)
+              <input type="number" name="depositPercent" min="0" max="100" step="0.01" placeholder="Optional">
+            </label>
+            <label>Default payment instructions
+              <textarea name="paymentTerms" rows="4" maxlength="2000"></textarea>
+            </label>
+          </div>
+          <p>Use these defaults in the quotation builder. Customers receive the instructions on their quote and pay via the agreed method.</p>
+          <button class="btn btn-primary" type="submit">Save payment defaults</button>
+        </fieldset>
+        <div class="notice" role="status"></div>
+      </form>
+    </details>
 
     <section class="stats" aria-label="Booking pipeline filters">
       <button class="stat card stat-filter is-active" type="button" data-status="All"><span>Loaded</span><strong id="statTotal">0</strong><small>Bookings in view</small></button>
@@ -144,6 +218,7 @@
           </label>
         </div>
         <div class="quote-balance" id="quoteBalance">Balance after deposit: —</div>
+        <button class="btn btn-outline btn-small" id="usePaymentDefaults" type="button">Use payment defaults</button>
 
         <div class="quote-field-head">
           <label for="quoteItinerary">Itinerary</label>
@@ -201,6 +276,9 @@
   </div>
 
   <script src="/experience-data-v2.js"></script>
+  <script src="/experience-enrichment-v3.js"></script>
+  <script src="/site-content.js"></script>
+  <script type="module" src="/admin-content.js"></script>
   <script type="module" src="/admin.js"></script>
   <script type="module" src="/quote-admin.js"></script>
 </body>

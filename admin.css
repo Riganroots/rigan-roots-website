@@ -538,3 +538,11 @@ td { font-size: 13px; }
 .admin-editor .admin-check input { width:auto; margin:0; }
 .admin-entry-link { overflow-wrap:anywhere; font-size:.85rem; }
 #contentCapacity { font-size:.85rem; color:#475467; }
+
+/* Homepage controls within the existing website editor */
+.admin-home-manager{margin:18px 0;padding:0 14px 14px;border:1px solid #d9e4d6;border-radius:12px;background:#f7f9f5}
+.admin-home-manager summary{padding:14px 0}
+.admin-home-manager .admin-home-features{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
+.admin-home-visibility{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin-bottom:14px}
+.admin-home-manager [data-home-edit-field][hidden]{display:none!important}
+@media (max-width:700px){.admin-home-manager .admin-home-features,.admin-home-visibility{grid-template-columns:minmax(0,1fr)}}

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/admin.css?v=homepage-20261221">
 </head>
 <body>
   <header class="admin-topbar">
@@ -78,6 +78,47 @@
               </select>
             </label>
           </div>
+          <details class="admin-home-manager">
+            <summary>Manage homepage sections and featured experiences</summary>
+            <p>Choose packages for the three homepage positions. Leave a position unchanged to retain its original curated card. New packages must be publishable before they can appear here.</p>
+            <div class="admin-editor-grid admin-home-features">
+              <label>Featured position 1<select name="homeFeature0"></select></label>
+              <label>Featured position 2<select name="homeFeature1"></select></label>
+              <label>Featured position 3<select name="homeFeature2"></select></label>
+            </div>
+            <button class="btn btn-outline btn-small" type="button" id="resetHomeFeatures">Restore original featured cards</button>
+            <h2>Homepage section visibility</h2>
+            <p>Uncheck a section to hide it from the public homepage. Your navigation and individual experience pages are unchanged.</p>
+            <div class="admin-home-visibility">
+              <label class="admin-check"><input type="checkbox" data-home-visibility value="search" checked> Search</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="featured" checked> Featured experiences</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="discover" checked> Experience categories</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="people" checked> People and stories</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="regions" checked> Regions</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="moments" checked> Moments</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="journey" checked> Region story</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="philosophy" checked> Travel philosophy</label>
+<label class="admin-check"><input type="checkbox" data-home-visibility value="planning" checked> Trip planning</label>
+            </div>
+            <h2>Edit homepage section or tile</h2>
+            <label>Choose section or tile<select id="homeBlock" name="homeBlock"></select></label>
+            <p>Blank fields restore the original text or photo. Category and region tile links stay fixed. Homepage edits are saved and published with your other website changes.</p>
+            <div class="admin-editor-grid">
+              <label data-home-edit-field="title">Heading or label<textarea name="homeBlockTitle" rows="2" maxlength="180"></textarea></label>
+              <label data-home-edit-field="description">Description<textarea name="homeBlockDescription" rows="4" maxlength="800"></textarea></label>
+              <div data-home-edit-field="photo">
+                <label>Section photo<input name="homeBlockPhoto" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label>
+                <div class="admin-media-actions" data-photo-target="homeBlockPhoto">
+                  <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+                  <label>Upload a photo (JPEG, PNG or WebP, up to 5 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+                  <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button>
+                  <button type="button" class="btn btn-outline btn-small" data-photo-clear>Restore original photo</button>
+                  <img id="homeBlockPhotoPreview" class="admin-photo-preview" alt="Selected homepage photo preview" hidden>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-small" type="button" id="resetHomeBlock">Restore this section’s original content</button>
+          </details>
           <h2>Experiences and travel packages</h2>
           <div class="admin-create-panel">
             <div class="admin-editor-grid">
@@ -365,8 +406,8 @@
 
   <script src="/experience-data-v2.js"></script>
   <script src="/experience-enrichment-v3.js"></script>
-  <script src="/site-content.js?v=catalog-20261221"></script>
-  <script type="module" src="/admin-content.js?v=catalog-20261221"></script>
+  <script src="/site-content.js?v=homepage-20261221"></script>
+  <script type="module" src="/admin-content.js?v=homepage-20261221"></script>
   <script type="module" src="/admin.js"></script>
   <script type="module" src="/quote-admin.js"></script>
 </body>

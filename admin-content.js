@@ -21,6 +21,9 @@ let content;
 let revision = 0;
 let activeExperience;
 let activeDestination = '';
+let activeHomeBlock = '';
+const homeBlockSelect = document.querySelector('#homeBlock');
+const homeFeatureFields = [0,1,2].map(index => field('homeFeature' + index));
 let session = 0;
 let paymentRevision = 0;
 const detailFields = window.riganContent.experienceFields;
@@ -48,6 +51,10 @@ function refreshPhotoLibrary() {
   }
 }
 function setupCatalog() {
+  for (const [key, config] of Object.entries(schema.homeBlocks)) {
+    homeBlockSelect.append(new Option(config.label,key));
+    if (config.photo) addPhoto(config.photo,'Homepage — ' + config.label);
+  }
   for (const url of bundledPhotos) {
     const name = url.split('/').slice(-2).join(' / ').replace(/[-_]/g, ' ');
     addPhoto(url, name);
@@ -80,6 +87,71 @@ function refreshExperienceOptions(selected = activeExperience) {
     experience.append(options);
   }
   if ([...experience.options].some(option => option.value === selected)) experience.value = selected;
+  refreshHomeFeatures();
+}
+function refreshHomeFeatures(values = homeFeatureFields.map(select => select.value)) {
+  for (const [index, select] of homeFeatureFields.entries()) {
+    select.replaceChildren(new Option('Original: ' + (catalog.get(schema.defaultFeatured[index])?.name || schema.defaultFeatured[index]), ''));
+    for (const [key, group] of baseGroups) {
+      const options = document.createElement('optgroup');
+      options.label = group.label;
+      for (const id of group.ids) options.append(new Option(catalog.get(id).name, id));
+      for (const [id, entry] of Object.entries(content?.packages || {})) {
+        if (entry.category === key) options.append(new Option((entry.name || id) + (entry.hidden ? ' (unpublished)' : ' (added)'), id));
+      }
+      select.append(options);
+    }
+    if (values[index] && !Array.from(select.options).some(option => option.value === values[index])) {
+      select.append(new Option('Unavailable selection — choose another', values[index]));
+    }
+    select.value = values[index] || '';
+  }
+}
+function selectHomeBlock(key) {
+  activeHomeBlock = key;
+  const config = schema.homeBlocks[key];
+  if (!config) return;
+  const entry = content.home.blocks[key] || {};
+  for (const [type,name] of [['title','homeBlockTitle'],['description','homeBlockDescription'],['photo','homeBlockPhoto']]) {
+    editor.querySelector('[data-home-edit-field="' + type + '"]').hidden = !Object.prototype.hasOwnProperty.call(config,type);
+    field(name).value = entry[type] || '';
+    field(name).placeholder = config[type] || '';
+  }
+  updateHomeBlockPreview();
+}
+function updateHomeBlockPreview() {
+  const image = editor.querySelector('#homeBlockPhotoPreview');
+  const config = schema.homeBlocks[activeHomeBlock];
+  const url = schema.imageUrl(field('homeBlockPhoto').value.trim() || config?.photo || '');
+  image.hidden = !url;
+  image.removeAttribute('src');
+  if (url) image.src = url;
+}
+function saveHomeBlock() {
+  const config = schema.homeBlocks[activeHomeBlock];
+  if (!config) return;
+  const entry = {};
+  if (Object.prototype.hasOwnProperty.call(config,'title')) entry.title = field('homeBlockTitle').value.trim();
+  if (Object.prototype.hasOwnProperty.call(config,'description')) entry.description = field('homeBlockDescription').value.trim();
+  if (Object.prototype.hasOwnProperty.call(config,'photo')) entry.photo = photoInput('homeBlockPhoto');
+  if (Object.values(entry).some(Boolean)) content.home.blocks[activeHomeBlock] = entry;
+  else delete content.home.blocks[activeHomeBlock];
+}
+function saveHomeFields() {
+  saveHomeBlock();
+  content.home = schema.cleanHome({
+    ...content.home,
+    featured: homeFeatureFields.map(select => select.value),
+    hidden: [...editor.querySelectorAll('[data-home-visibility]')].filter(input => !input.checked).map(input => input.value)
+  });
+}
+function loadHomeFields() {
+  content.home = schema.cleanHome(content.home);
+  for (const [key, entry] of Object.entries(content.home.blocks)) addPhoto(entry.photo, 'Saved homepage — ' + schema.homeBlocks[key].label);
+  refreshHomeFeatures(content.home.featured);
+  for (const input of editor.querySelectorAll('[data-home-visibility]')) input.checked = !content.home.hidden.includes(input.value);
+  homeBlockSelect.value = Object.keys(schema.homeBlocks)[0];
+  selectHomeBlock(homeBlockSelect.value);
 }
 function refreshDestinationOptions(selected = activeDestination) {
   destination.replaceChildren(new Option('Select a destination…', ''));
@@ -203,6 +275,7 @@ async function loadEditor(version) {
     addPhoto(content.design.photo, 'Saved homepage photo');
     for (const [id, entry] of Object.entries(content.experiences)) addPhoto(entry.photo, (catalog.get(id)?.name || id) + ' — saved photo');
     for (const entry of [...Object.values(content.packages), ...Object.values(content.destinations)]) addPhoto(entry.photo, (entry.name || 'Added entry') + ' — saved photo');
+    loadHomeFields();
     refreshPhotoLibrary();
     updateHomePreview();
     refreshExperienceOptions('');
@@ -239,6 +312,7 @@ async function saveEditor(event) {
   try {
     saveExperienceFields();
     saveDestinationFields();
+    saveHomeFields();
     content.design = {
       heading: field('heading').value.trim(),
       subtitle: field('subtitle').value.trim(),
@@ -310,9 +384,31 @@ function updateHomePreview() {
 function refreshPreview(target) {
   if (target === 'homePhoto') updateHomePreview();
   else if (target === 'destinationPhoto') updateDestinationPreview();
+  else if (target === 'homeBlockPhoto') updateHomeBlockPreview();
   else updatePreview();
 }
 setupCatalog();
+homeBlockSelect.addEventListener('change', () => {
+  const next = homeBlockSelect.value;
+  try {
+    saveHomeBlock();
+    selectHomeBlock(next);
+    updateCapacity();
+  } catch(error) {
+    homeBlockSelect.value = activeHomeBlock;
+    notice(editor,error.message,'error');
+  }
+});
+editor.querySelector('#resetHomeFeatures').addEventListener('click',() => {
+  for (const select of homeFeatureFields) select.value = '';
+});
+editor.querySelector('#resetHomeBlock').addEventListener('click',() => {
+  if (!content || !activeHomeBlock) return;
+  delete content.home.blocks[activeHomeBlock];
+  selectHomeBlock(activeHomeBlock);
+  updateCapacity();
+});
+editor.querySelector('#homeBlockPhotoPreview').addEventListener('error',event => {event.target.hidden = true;});
 for (const controls of editor.querySelectorAll('[data-photo-target]')) {
   const target = controls.dataset.photoTarget;
   const chooser = controls.querySelector('[data-photo-library]');

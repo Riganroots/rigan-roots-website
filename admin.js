@@ -25,6 +25,14 @@ import { OPS_STATES, COST_TYPES, CHECKLIST, CURRENCIES, getPlan, normalizePlan, 
 
 import { buildAnalytics } from './business-analytics.js?v=analytics-20261221';
 
+import { PORTAL_TOKEN, buildPortalSnapshot, newPortalToken, defaultExpiry, expiryDate, portalLink } from './trip-portal.js?v=portal-20261221';
+
+const portalPanel=document.getElementById('customerPortal');
+const portalFields=document.getElementById('portalFields');
+const portalNotice=document.getElementById('portalNotice');
+const portalExpiry=document.getElementById('portalExpiry');
+const portalInstructions=document.getElementById('portalInstructions');
+let portalBusy=false,portalDirty=false,portalRevision=0;
 const analyticsPanel=document.getElementById('businessAnalytics');
 const analyticsFrom=document.getElementById('analyticsFrom');
 const analyticsTo=document.getElementById('analyticsTo');
@@ -384,6 +392,7 @@ async function updateBookingStatus(id, newStatus, control = null) {
       detailStatus.value = newStatus;
       nextActionHint.textContent = nextActionFor(booking);
       renderStatusHistory(booking);
+      renderPortalPreview(booking);
       regenerateCustomerMessage();
       setNotice(detailNotice, `Status updated to ${newStatus}.`, 'success');
     }
@@ -646,6 +655,8 @@ function openBookingDetails(id) {
   renderPayments(item);
   opsPanel.open=false;
   loadOperationsFields(item);
+  portalPanel.open=false;
+  loadPortalFields(item);
   detailModal.hidden = false;
   detailModal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -656,7 +667,9 @@ function openBookingDetails(id) {
 
 function closeBookingDetails() {
   if (detailModal.hidden) return;
-  if (auth.currentUser && opsDirty && !opsBusy && !window.confirm('Discard unsaved trip plan changes?')) return;
+  if (auth.currentUser && ((opsDirty&&!opsBusy)||(portalDirty&&!portalBusy)) && !window.confirm('Discard unsaved trip plan or portal changes?')) return;
+  portalDirty=false;portalPanel.open=false;portalInstructions.value='';portalExpiry.value='';
+  document.getElementById('portalPreview').replaceChildren();document.getElementById('portalLinkText').textContent='';clearNotice(portalNotice);
   opsDirty=false;
   opsPanel.open=false;
   opsList.replaceChildren();
@@ -681,6 +694,116 @@ function closeBookingDetails() {
   ) {
     focusTarget.focus({ preventScroll: true });
   }
+}
+
+function portalCurrentToken(item){
+  const token=item?.tripPortal?.token;
+  return PORTAL_TOKEN.test(token||'')?token:'';
+}
+function renderPortalPreview(item=selectedBooking()){
+  if(!item)return;
+  const token=portalCurrentToken(item),meta=item.tripPortal;
+  const link=portalLink(token,location.origin);
+  const panel=document.getElementById('portalPreview');
+  const label=document.getElementById('portalSummaryLabel');
+  label.textContent=token?'Last published '+formatDate(meta.publishedAt)+' · manual update':'Not published';
+  document.getElementById('portalLinkText').textContent=link;
+  for(const id of ['portalOpen','portalCopy','portalRevoke'])document.getElementById(id).disabled=!token||portalBusy;
+  document.getElementById('portalPublish').textContent=token?'Update published portal':'Publish trip portal';
+  try{
+    const s=buildPortalSnapshot(item,portalInstructions.value);
+    const money=v=>s.currency?formatMinor(v,s.currency):'—';
+    const rows=[['Booking reference',s.bookingRef],['Experience',s.experienceName],['Status',s.bookingStatus],['Departure',s.departure],['End date',s.endDate],['Travellers',s.travellers],['Duration',s.duration],['Location',s.location],['Quotation',s.quoteNumber],['Quote version',s.quoteVersion],['Quote valid until',s.quoteValidUntil],['Quoted amount',money(s.totalMinor)],['Requested deposit',money(s.depositMinor)],['Net recorded payment',money(s.netMinor)],['Outstanding recorded balance',money(s.outstandingMinor)],['Recorded overpayment',money(s.creditMinor)],['Itinerary',s.itinerary],['Includes',s.inclusions],['Excludes',s.exclusions],['Instructions',s.instructions]];
+    panel.innerHTML='<strong>Preview of the next publication</strong><dl>'+rows.map(([k,v])=>'<div><dt>'+escapeHtml(k)+'</dt><dd>'+escapeHtml(v??'—')+'</dd></div>').join('')+'</dl>';
+    document.getElementById('portalPublish').disabled=portalBusy;
+  }catch(error){
+    panel.textContent=error.message;
+    document.getElementById('portalPublish').disabled=true;
+  }
+}
+function loadPortalFields(item){
+  portalDirty=false;
+  portalRevision=Number.isInteger(item.tripPortal?.revision)?item.tripPortal.revision:0;
+  portalExpiry.value=item.tripPortal?.expiresOn||defaultExpiry(item);
+  portalInstructions.value=item.tripPortal?.instructions||'';
+  portalFields.disabled=portalBusy;
+  clearNotice(portalNotice);
+  renderPortalPreview(item);
+}
+async function publishPortal(){
+  const item=selectedBooking(),user=auth.currentUser;
+  if(!item||!user||portalBusy)return;
+  const id=item.id,expiresOn=portalExpiry.value,instructions=portalInstructions.value.trim(),revision=portalRevision;
+  let expected,expiresAt;
+  try{
+    expected=buildPortalSnapshot(item,instructions);
+    expiresAt=expiryDate(expiresOn);
+    if(expiresAt.getTime()<=Date.now())throw new Error('Choose a future expiry date.');
+  }catch(error){setNotice(portalNotice,error.message,'error');return;}
+  if(!window.confirm('Publish this preview to an unlisted link? Anyone with the link can view the snapshot until expiration or revocation.'))return;
+  portalBusy=true;portalFields.disabled=true;clearNotice(portalNotice);
+  try{
+    const bookingRef=doc(db,'bookings',id);
+    const freshToken=newPortalToken();
+    const saved=await runTransaction(db,async tx=>{
+      const snap=await tx.get(bookingRef);
+      if(!snap.exists())throw new Error('Booking no longer exists.');
+      const live=snap.data(),current=live.tripPortal;
+      if((current?.revision||0)!==revision)throw new Error('The portal changed in another session. Refresh the booking and review again.');
+      const snapshot=buildPortalSnapshot(live,instructions);
+      if(JSON.stringify(snapshot)!==JSON.stringify(expected))throw new Error('Booking details changed. Refresh and review the new preview before publishing.');
+      const token=portalCurrentToken(live)||freshToken;
+      const record={...snapshot,expiresAt,publishedAt:serverTimestamp()};
+      const metadata={token,expiresOn,instructions:snapshot.instructions,revision:revision+1,publishedAt:new Date().toISOString()};
+      tx.set(doc(db,'tripPortals',token),record);
+      tx.update(bookingRef,{tripPortal:metadata,updatedAt:serverTimestamp()});
+      return metadata;
+    });
+    const target=bookings.find(b=>b.id===id);
+    if(target)target.tripPortal=saved;
+    if(selectedBookingId===id&&auth.currentUser?.uid===user.uid){
+      loadPortalFields(target||{...item,tripPortal:saved});
+      setNotice(portalNotice,'Portal published. Copy the link and share it privately with the guest.','success');
+    }
+  }catch(error){
+    if(selectedBookingId===id)setNotice(portalNotice,error.code==='permission-denied'?'Permission denied. Confirm the trip portal Firestore rules have been published before using this feature.':error.message||'Could not publish portal.','error');
+  }finally{
+    portalBusy=false;portalFields.disabled=false;
+    if(selectedBooking())renderPortalPreview();
+  }
+}
+async function revokePortal(){
+  const item=selectedBooking(),user=auth.currentUser,token=portalCurrentToken(item);
+  if(!item||!user||!token||portalBusy)return;
+  if(!window.confirm('Revoke this customer trip link? The old link will stop working on its next online read. Previously viewed copies cannot be retracted.'))return;
+  const id=item.id,revision=portalRevision;
+  portalBusy=true;portalFields.disabled=true;clearNotice(portalNotice);
+  try{
+    const ref=doc(db,'bookings',id);
+    const metadata=await runTransaction(db,async tx=>{
+      const snap=await tx.get(ref);
+      if(!snap.exists())throw new Error('Booking no longer exists.');
+      const live=snap.data();
+      if(portalCurrentToken(live)!==token||live.tripPortal?.revision!==revision)throw new Error('The portal changed in another session. Refresh before revoking.');
+      const revoked={token:'',expiresOn:'',instructions:live.tripPortal.instructions||'',revision:revision+1,publishedAt:''};
+      tx.delete(doc(db,'tripPortals',token));
+      tx.update(ref,{tripPortal:revoked,updatedAt:serverTimestamp()});
+      return revoked;
+    });
+    const target=bookings.find(b=>b.id===id);
+    if(target)target.tripPortal=metadata;
+    if(selectedBookingId===id&&auth.currentUser?.uid===user.uid){
+      loadPortalFields(target||{...item,tripPortal:metadata});
+      setNotice(portalNotice,'Link revoked. Publish again to generate a new link.','success');
+    }
+  }catch(error){if(selectedBookingId===id)setNotice(portalNotice,error.message||'Could not revoke link.','error');}
+  finally{portalBusy=false;portalFields.disabled=false;if(selectedBooking())renderPortalPreview();}
+}
+async function copyPortal(){
+  const link=portalLink(portalCurrentToken(selectedBooking()),location.origin);
+  if(!link)return;
+  try{await copyText(link);setNotice(portalNotice,'Private trip link copied.','success');}
+  catch{setNotice(portalNotice,'Could not copy link. Select and copy the displayed text.','error');}
 }
 
 function addExpenseRow(entry={},markDirty=true) {
@@ -765,6 +888,7 @@ async function saveOperations(){
     if(target){target.tripOperations=saved;renderBookings();}
     if(selectedBookingId===id && auth.currentUser?.uid===user.uid){
       loadOperationsFields(target||{...item,tripOperations:saved});
+      renderPortalPreview(target||{...item,tripOperations:saved});
       setNotice(opsNotice,'Trip operations saved. Nothing was sent to the customer.','success');
     }
   }catch(error){if(selectedBookingId===id)setNotice(opsNotice,error.message||'Could not save the trip plan.','error');}
@@ -782,7 +906,7 @@ async function reloadOperations(){
     const latest={id:item.id,...snapshot.data()};
     const target=bookings.find(b=>b.id===item.id);
     if(target)target.tripOperations=latest.tripOperations;
-    loadOperationsFields(target||latest);renderBookings();
+    loadOperationsFields(target||latest);renderBookings();renderPortalPreview(target||latest);
     setNotice(opsNotice,'Saved plan reloaded.','success');
   }catch(error){if(selectedBookingId===item.id)setNotice(opsNotice,error.message||'Could not reload the plan.','error');}
   finally{opsBusy=false;opsFields.disabled=false;}
@@ -830,7 +954,7 @@ async function recordPayment() {
       return result;
     });
     const target=bookings.find(b=>b.id===id);
-    if(target){target.paymentLedger=ledger;renderBookings();}
+    if(target){target.paymentLedger=ledger;renderBookings();if(selectedBookingId===id)renderPortalPreview(target);}
     if(selectedBookingId===id && auth.currentUser?.uid===user.uid){resetPaymentFields();setNotice(paymentNotice,'Transaction recorded. No money was transferred.','success');}
   } catch(error) {
     if(selectedBookingId===id) setNotice(paymentNotice,error.message||'Could not record the transaction. Refresh before retrying.','error');
@@ -876,6 +1000,7 @@ async function saveBookingOperations() {
     if(selectedBookingId!==id)return;
     renderPayments(item);
     renderOperationsCosts(item);
+    renderPortalPreview(item);
     regenerateCustomerMessage();
     setNotice(detailNotice, 'Quote and internal notes saved.', 'success');
   } catch (error) {
@@ -1003,6 +1128,7 @@ async function loadBookings(append = false) {
         renderPayments(refreshedSelected);
         if(!opsDirty&&!opsBusy)loadOperationsFields(refreshedSelected);
         else renderOperationsCosts(refreshedSelected);
+        if(!portalDirty&&!portalBusy)loadPortalFields(refreshedSelected);else renderPortalPreview(refreshedSelected);
         customerMessage.value = buildCustomerFollowup(refreshedSelected);
       }
     }
@@ -1065,6 +1191,12 @@ document.addEventListener('keydown', event => {
   }
   keepFocusInsideDetailModal(event);
 });
+portalInstructions.addEventListener('input',()=>{portalDirty=true;renderPortalPreview();});
+portalExpiry.addEventListener('change',()=>{portalDirty=true;});
+document.getElementById('portalPublish').addEventListener('click',publishPortal);
+document.getElementById('portalRevoke').addEventListener('click',revokePortal);
+document.getElementById('portalCopy').addEventListener('click',copyPortal);
+document.getElementById('portalOpen').addEventListener('click',()=>{const link=portalLink(portalCurrentToken(selectedBooking()),location.origin);if(link)window.open(link,'_blank','noopener,noreferrer');});
 analyticsPanel.addEventListener('toggle',renderAnalytics);
 analyticsFrom.addEventListener('change',renderAnalytics);
 analyticsTo.addEventListener('change',renderAnalytics);

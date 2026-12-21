@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css?v=analytics-20261221">
+  <link rel="stylesheet" href="/admin.css?v=portal-20261221">
 </head>
 <body>
   <header class="admin-topbar">
@@ -472,6 +472,27 @@
         <div class="notice" id="quoteNotice" role="status"></div>
       </section>
 
+      <details class="customer-portal" id="customerPortal">
+        <summary>Customer trip portal <span id="portalSummaryLabel"></span></summary>
+        <p>Publish a read-only snapshot for your guest. Anyone with the unlisted link can view it until it expires or is revoked. Changes to a booking do not automatically update the portal; republish when dates, status, quotation or payments change.</p>
+        <fieldset id="portalFields">
+          <legend>Customer-visible trip information</legend>
+          <div class="portal-controls">
+            <label>Link expires on (Nepal time)<input type="date" id="portalExpiry"></label>
+            <label>Pre-departure instructions<textarea id="portalInstructions" maxlength="3000" rows="4" placeholder="Meeting point, arrival information, what to bring, and how to contact the team. Only enter information suitable for your guest."></textarea></label>
+          </div>
+          <div class="portal-preview" id="portalPreview"></div>
+          <div class="portal-actions">
+            <button type="button" class="btn btn-primary" id="portalPublish">Publish trip portal</button>
+            <button type="button" class="btn btn-outline" id="portalOpen" disabled>Open link</button>
+            <button type="button" class="btn btn-outline" id="portalCopy" disabled>Copy link</button>
+            <button type="button" class="btn btn-outline" id="portalRevoke" disabled>Revoke link</button>
+          </div>
+          <p class="portal-link" id="portalLinkText"></p>
+        </fieldset>
+        <div class="notice" id="portalNotice" role="status"></div>
+      </details>
+
       <section class="followup-box">
         <div class="followup-head">
           <div>
@@ -497,7 +518,7 @@
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/site-content.js?v=homepage-20261221"></script>
   <script type="module" src="/admin-content.js?v=homepage-20261221"></script>
-  <script type="module" src="/admin.js?v=analytics-20261221"></script>
+  <script type="module" src="/admin.js?v=portal-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>

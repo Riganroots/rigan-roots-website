@@ -644,3 +644,22 @@ td { font-size: 13px; }
 .portal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .portal-link{overflow-wrap:anywhere}
 @media(max-width:600px){.customer-portal{padding:12px}.portal-controls input,.portal-controls textarea{font-size:16px}.portal-preview dl div{grid-template-columns:1fr;gap:2px}}
+
+/* Staff and supplier records */
+.resource-directory{padding:18px;margin-bottom:18px}
+.resource-directory>summary{font-weight:800;color:var(--green);font-size:17px;cursor:pointer}
+.resource-directory p{font-size:13px;color:var(--muted);line-height:1.55}
+.resource-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:15px 0}
+.resource-toolbar label,.resource-form-grid label{font-weight:700;font-size:12px;color:var(--green)}
+.resource-toolbar input:not([type=checkbox]),.resource-toolbar select,.resource-form-grid input,.resource-form-grid select,.resource-form-grid textarea{display:block;width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);margin-top:5px}
+.resource-archive-toggle{display:flex;align-items:center;align-self:center;gap:6px}
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;max-height:420px;overflow:auto;margin-bottom:16px}
+.resource-card{min-width:0;padding:12px;border:1px solid var(--border);border-radius:11px;overflow-wrap:anywhere;background:#f8faf7}
+.resource-card strong{display:block;color:var(--green);font-size:15px}
+.resource-card small{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin:4px 0}
+.resource-card button{margin-top:6px}
+.resource-directory fieldset{border:1px solid var(--border);border-radius:10px;padding:12px;margin:0;min-width:0}
+.resource-directory legend{font-size:14px;font-weight:800;color:var(--green)}
+.resource-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.resource-wide{grid-column:1/-1}
+.resource-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.resource-directory{padding:12px}.resource-form-grid{grid-template-columns:1fr}.resource-toolbar{align-items:stretch;flex-direction:column}.resource-archive-toggle{align-self:flex-start}.resource-directory input,.resource-directory select,.resource-directory textarea{font-size:16px!important}}

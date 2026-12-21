@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+        && firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+    match /website-media/{fileName} {
+      allow get: if true;
+      allow create: if isAdmin()
+        && fileName.matches('^[a-f0-9-]{36}[.](jpg|png|webp)$')
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow update, delete, list: if false;
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

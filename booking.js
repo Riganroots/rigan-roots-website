@@ -36,6 +36,7 @@ function findExperience(id) {
   return null;
 }
 
+window.riganContent?.applyExperiences(await window.riganContentReady);
 const selected = findExperience(experienceId) || {
   id: experienceId,
   name: 'Custom Nepal Trip',

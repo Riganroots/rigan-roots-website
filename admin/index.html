@@ -14,7 +14,7 @@
   <header class="admin-topbar">
     <div class="admin-brand">
       <img src="/rigan-logo.svg" alt="Rigan Roots & Routes" onerror="this.style.display='none'">
-      <div class="admin-brand-text"><strong>Rigan Roots & Routes</strong><span>Booking Admin</span></div>
+      <div class="admin-brand-text"><strong>Rigan Roots & Routes</strong><span>Website & Booking Admin</span></div>
     </div>
     <div class="admin-actions">
       <span id="adminEmail" class="small"></span>
@@ -46,7 +46,7 @@
     </div>
 
     <details class="card admin-editor">
-      <summary>Website content and design</summary>
+      <summary>Website content and photo editor</summary>
       <form id="contentEditor">
         <fieldset disabled>
           <legend>Homepage and site colours</legend>
@@ -57,9 +57,19 @@
             <label>Homepage introduction
               <textarea name="subtitle" rows="2" maxlength="300" placeholder="Use the current introduction"></textarea>
             </label>
-            <label>Homepage hero photo
+            <div><label>Homepage hero photo
               <input name="homePhoto" type="text" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…">
-            </label>
+            </label><div class="admin-media-actions" data-photo-target="homePhoto">
+                <label>Choose an existing website photo
+                  <select data-photo-library><option value="">Browse existing photos…</option></select>
+                </label>
+                <label>Upload a new photo (JPEG, PNG or WebP, up to 5 MB)
+                  <input type="file" data-photo-file accept="image/jpeg,image/png,image/webp">
+                </label>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button>
+                <button type="button" class="btn btn-outline btn-small" data-photo-clear>Restore original photo</button>
+                <img class="admin-photo-preview" id="homePhotoPreview" alt="Homepage photo preview" hidden>
+              </div></div>
             <label>Site colour palette
               <select name="theme">
                 <option value="forest">Forest and gold (original)</option>
@@ -77,12 +87,35 @@
               <label>Experience cover photo
                 <input name="photo" type="text" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…">
               </label>
-              <button id="previewExperiencePhoto" class="btn btn-outline btn-small" type="button">Preview photo</button>
+              <button id="previewExperiencePhoto" class="btn btn-outline btn-small" type="button">Preview photo</button><div class="admin-media-actions" data-photo-target="photo">
+                <label>Choose an existing website photo
+                  <select data-photo-library><option value="">Browse existing photos…</option></select>
+                </label>
+                <label>Upload a new photo (JPEG, PNG or WebP, up to 5 MB)
+                  <input type="file" data-photo-file accept="image/jpeg,image/png,image/webp">
+                </label>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button>
+                <button type="button" class="btn btn-outline btn-small" data-photo-clear>Restore original photo</button>
+                
+              </div>
             </div>
             <label>Photo description for screen readers
               <input name="alt" type="text" maxlength="180">
             </label>
             <img id="contentPhotoPreview" class="admin-photo-preview" alt="" hidden>
+          </div>
+          <p class="admin-photo-help">Use an existing photo, paste a hosted photo URL, or upload a new file. Uploaded files are public media immediately; website text and photo selections go live only when you publish. New uploads require Firebase Storage setup.</p>
+          <h2>Trip details</h2>
+          <p>Leave fields blank to keep the original content. These edits update the English experience catalog; existing translated copy is maintained separately.</p>
+          <div class="admin-editor-grid">
+            <label>Short description<textarea name="subtitle" rows="3" maxlength="300"></textarea></label>
+            <label>Full overview<textarea name="overview" rows="5" maxlength="2500"></textarea></label>
+            <label>Duration<input name="duration" maxlength="120"></label>
+            <label>Location<input name="location" maxlength="160"></label>
+            <label>Travel style<input name="style" maxlength="160"></label>
+            <label>Best season<input name="season" maxlength="120"></label>
+            <label>Difficulty<input name="difficulty" maxlength="120"></label>
+            <label>Group size<input name="groupSize" maxlength="120"></label>
           </div>
           <div class="quote-field-head">
             <label for="contentItinerary">Itinerary</label>

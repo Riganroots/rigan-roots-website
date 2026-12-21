@@ -22,6 +22,12 @@ Important: changing `firestore.rules` in GitHub does **not** automatically publi
 
 After publishing the rules, sign in at `/admin/` and open **Website content and design**. Edit a homepage field or an experience, save a draft, then publish to update the public site. Clearing a field restores its bundled value. Experience photos accept HTTPS image URLs or existing paths under `/assets/images/` or `/photos/`. Staff should keep draft notes within the approved fields because publishing makes the saved website content public.
 
+### Photo library and uploads
+
+The editor now includes a photo picker for existing repository and catalog photos, plus a preview and restore-original button. Use these without changing Storage settings. Uploaded URLs become reusable when saved in the website draft or published overrides. Existing English experience descriptions, duration, location, group size, travel style, difficulty and season can also be edited; translated copy is maintained separately.
+
+To enable direct photo upload from a phone or computer, open Firebase Console → Storage, create/verify the bucket in the project's plan, and publish the supplied `storage.rules` **after reviewing any existing Storage rules** (merge this media path into existing rules if other applications use the bucket). Enable the Firebase Storage rules' cross-service permission for Firestore access when prompted. The Storage rules restrict creation to active admins and JPEG/PNG/WebP files up to 5 MB. Photos are public media immediately upon upload; avoid uploading private or sensitive images. Uploaded paths are immutable, so old photo links remain valid. Check usage and billing in Firebase before enabling uploads. Test using an admin account and verify a public visitor cannot upload. No secret key is needed in the website.
+
 **Quote payment defaults** stores an optional deposit percentage and payment instructions for staff. Enter the quote total, then use **Use payment defaults** to apply them. Customer payment is arranged through the approved method in their quotation, with status updated after receipt is verified. Online checkout requires a provider account and server-side payment confirmation.
 
 ## 2. Enable admin authentication

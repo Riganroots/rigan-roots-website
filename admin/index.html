@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css?v=payments-20261221">
+  <link rel="stylesheet" href="/admin.css?v=operations-20261221">
 </head>
 <body>
   <header class="admin-topbar">
@@ -260,6 +260,7 @@
       <input id="searchInput" type="search" placeholder="Search name, booking ref, phone, package…">
       <select id="statusFilter" aria-label="Filter bookings by status"><option value="All">All statuses</option><option>New</option><option>Contacted</option><option>Quoted</option><option>Confirmed</option><option>Paid</option><option>Completed</option><option>Cancelled</option></select>
       <select id="paymentFilter" aria-label="Filter by recorded payments"><option value="All">All payment records</option><option>No quote</option><option>Not recorded</option><option>Partially received</option><option>Fully received</option><option>Overpaid</option><option>Refunded</option><option>Review ledger</option></select>
+      <select id="operationsFilter" aria-label="Filter by trip operations"><option value="All">All operations</option><option>Not planned</option><option>Planning</option><option>Ready</option><option>In progress</option><option>Completed</option></select>
       <button class="btn btn-outline" id="clearFilters" type="button">Clear</button>
       <span class="result-count" id="resultCount">Showing 0 bookings</span>
     </section>
@@ -267,7 +268,7 @@
     <section class="table-card card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Reference</th><th>Traveller</th><th>Experience</th><th>Travel</th><th>Contact</th><th>Status</th><th>Payment record</th><th>Next action</th><th>Created</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Reference</th><th>Traveller</th><th>Experience</th><th>Travel</th><th>Contact</th><th>Status</th><th>Payment record</th><th>Trip operations</th><th>Next action</th><th>Created</th><th>Actions</th></tr></thead>
           <tbody id="bookingRows"></tbody>
         </table>
       </div>
@@ -328,6 +329,37 @@
       <div class="modal-footer">
         <button class="btn btn-primary modal-save" id="saveOpsBtn" type="button">Save amount & notes</button>
       </div>
+
+      <details class="trip-operations" id="tripOperations">
+        <summary>Trip operations <span id="operationsSummaryLabel"></span></summary>
+        <p>Private trip plan for this booking and its travellers. Save assignments, departure details and supplier costs independently from the customer quotation.</p>
+        <fieldset id="operationsFields">
+          <legend>Departure and assignments</legend>
+          <div class="operations-grid">
+            <label>Operations status<select id="opsStatus"><option>Not planned</option><option>Planning</option><option>Ready</option><option>In progress</option><option>Completed</option></select></label>
+            <label>Travellers in booking<output id="opsTravellers"></output></label>
+            <label>Departure date<input id="opsDeparture" type="date"></label>
+            <label>End date<input id="opsEndDate" type="date"></label>
+            <label>Guide / host<input id="opsGuide" maxlength="160" placeholder="Name / assignment"></label>
+            <label>Driver / transport supplier<input id="opsDriver" maxlength="160" placeholder="Name / vehicle arrangement"></label>
+            <label class="ops-wide">Accommodation / hotels<textarea id="opsHotel" maxlength="300" rows="2"></textarea></label>
+            <label class="ops-wide">Operations notes<textarea id="opsNotes" maxlength="3000" rows="3" placeholder="Pickup location, meeting point, supplier arrangements"></textarea></label>
+          </div>
+          <h3>Preparation checklist</h3>
+          <div class="ops-checklist" id="opsChecklist"></div>
+          <h3>Supplier expenses</h3>
+          <p>Enter planned costs and actual recorded costs separately. Use the original expense currency; foreign-currency costs are not automatically converted.</p>
+          <div class="ops-expense-list" id="opsExpenseList"></div>
+          <button type="button" id="opsAddExpense" class="btn btn-outline btn-small">Add expense</button>
+          <div class="ops-cost-summary" id="opsCostSummary"></div>
+          <p class="ops-caption">Margin is the saved quotation minus entered supplier costs, not verified profit or cash collected. A margin appears only if every cost has the relevant amount and the same currency as the quote.</p>
+          <div class="ops-actions">
+            <button type="button" id="opsSave" class="btn btn-primary">Save trip plan</button>
+            <button type="button" id="opsReload" class="btn btn-outline">Reload saved plan</button>
+          </div>
+        </fieldset>
+        <div class="notice" id="opsNotice" role="status"></div>
+      </details>
 
       <section class="payment-ledger" aria-labelledby="paymentLedgerTitle">
         <h3 id="paymentLedgerTitle">Payments received</h3>
@@ -429,7 +461,7 @@
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/site-content.js?v=homepage-20261221"></script>
   <script type="module" src="/admin-content.js?v=homepage-20261221"></script>
-  <script type="module" src="/admin.js?v=payments-20261221"></script>
+  <script type="module" src="/admin.js?v=operations-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>

@@ -128,3 +128,9 @@ The customer booking page currently collects contact and trip-planning details o
 ## Recommended production follow-up
 
 After the first end-to-end test succeeds, the next hardening step should be Firebase App Check / bot protection for the public booking form and a server-backed notification/payment workflow if booking volume grows.
+
+## Create new packages and destinations
+
+In **Website content and photo editor**, enter a new package name and select a category (including Signature, Trekking, Festival, Culture and Adventure), then click **Add new package**. Fill the photo, summary, overview, duration, location and optional lists/itinerary. New products remain quotation-based. For a destination, enter a name and region category, add it, and complete its description, duration, season, best-for and photo. The editor assigns stable URLs automatically; renaming does not change the URL. Use the dropdowns to edit saved additions. Save draft to keep the content private, publish to make complete, visible items appear in the existing catalog, destination list and Plan My Trip choices. Check **Keep unpublished / remove from public website** and publish to hide an addition; the draft retains it for reuse. Uploaded photo files remain public. The homepage's curated cards and existing translations are not automatically altered.
+
+The existing Firestore rules and revision-controlled draft/publish documents are reused. A 200 KB content limit applies across all draft entries, including hidden items. The editor displays saved content size; for a substantially larger catalog, migrate to per-entry documents rather than enlarging the payload indefinitely. Test an unpublished addition and a published addition, including its public detail URL, booking form, destination search and planning options, from an authenticated admin account and a private browser window before production use. Storage setup is unchanged.

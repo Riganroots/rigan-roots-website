@@ -7,6 +7,8 @@ import { bundledPhotos } from './admin-media-library.js';
 const editor = document.querySelector('#contentEditor');
 const payments = document.querySelector('#paymentEditor');
 const experience = document.querySelector('#contentExperience');
+const destination = document.querySelector('#contentDestination');
+const schema = window.riganContent;
 const preview = document.querySelector('#contentPhotoPreview');
 const field = name => editor.elements.namedItem(name);
 const paymentField = name => payments.elements.namedItem(name);
@@ -18,10 +20,12 @@ const catalog = new Map();
 let content;
 let revision = 0;
 let activeExperience;
+let activeDestination = '';
 let session = 0;
 let paymentRevision = 0;
 const detailFields = window.riganContent.experienceFields;
 const library = new Map();
+const baseGroups = new Map();
 
 function notice(form, message, type = 'info') {
   const status = form.querySelector('[role="status"]');
@@ -48,11 +52,13 @@ function setupCatalog() {
     const name = url.split('/').slice(-2).join(' / ').replace(/[-_]/g, ' ');
     addPhoto(url, name);
   }
-  for (const group of Object.values(window.experienceDataV2 || {})) {
+  for (const [key, group] of Object.entries(window.experienceDataV2 || {})) {
     const options = document.createElement('optgroup');
     options.label = group.title || group.name || 'Experiences';
+    baseGroups.set(key, { label: options.label, ids: [] });
     for (const item of group.items || []) {
       catalog.set(item.id, structuredClone(item));
+      baseGroups.get(key).ids.push(item.id);
       addPhoto(item.image, item.name + ' — cover');
       (item.gallery || []).forEach((url, index) => addPhoto(url, item.name + ' — gallery ' + (index + 1)));
       options.append(new Option(item.name, item.id));
@@ -62,6 +68,33 @@ function setupCatalog() {
   refreshPhotoLibrary();
 }
 
+function refreshExperienceOptions(selected = activeExperience) {
+  experience.replaceChildren();
+  for (const [key, group] of baseGroups) {
+    const options = document.createElement('optgroup');
+    options.label = group.label;
+    for (const id of group.ids) options.append(new Option(catalog.get(id).name, id));
+    for (const [id, entry] of Object.entries(content.packages)) {
+      if (entry.category === key) options.append(new Option((entry.name || id) + (entry.hidden ? ' (unpublished)' : ' (added)'), id));
+    }
+    experience.append(options);
+  }
+  if ([...experience.options].some(option => option.value === selected)) experience.value = selected;
+}
+function refreshDestinationOptions(selected = activeDestination) {
+  destination.replaceChildren(new Option('Select a destination…', ''));
+  for (const [id, entry] of Object.entries(content.destinations)) destination.append(new Option((entry.name || id) + (entry.hidden ? ' (unpublished)' : ''), id));
+  destination.value = selected || '';
+}
+function readList(name) {
+  const lines = field(name).value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (lines.length > 30 || lines.some(line => line.length > 300)) throw new Error('Use up to 30 lines per list, with no more than 300 characters per line.');
+  return lines;
+}
+function updateCapacity() {
+  const bytes = new TextEncoder().encode(JSON.stringify(content)).length;
+  editor.querySelector('#contentCapacity').textContent = 'Saved content size: ' + Math.ceil(bytes / 1000) + ' / 200 KB (including draft entries).';
+}
 function updatePreview() {
   const typed = field('photo').value.trim();
   const url = window.riganContent.imageUrl(typed || catalog.get(activeExperience)?.image);
@@ -74,7 +107,18 @@ function updatePreview() {
 
 function selectExperience(id) {
   activeExperience = id;
-  const entry = content.experiences[id];
+  const custom = content.packages[id];
+  const entry = custom || content.experiences[id];
+  editor.querySelector('#customPackageFields').hidden = !custom;
+  editor.querySelector('#copyOriginalItinerary').hidden = Boolean(custom);
+  editor.querySelector('[data-photo-target="photo"] [data-photo-clear]').textContent = custom ? 'Clear photo' : 'Restore original photo';
+  if (custom) {
+    field('packageName').value = custom.name;
+    field('packageCategory').value = custom.category;
+    field('packageHidden').checked = custom.hidden;
+    for (const key of schema.listFields) field('package_' + key).value = (custom[key] || []).join('\n');
+    editor.querySelector('#packagePath').textContent = 'Public link after publishing: /experiences/detail/?experience=' + id;
+  }
   const original = catalog.get(id);
   field('photo').value = entry?.photo || '';
   field('photo').placeholder = original?.image || 'https://…';
@@ -112,10 +156,39 @@ function saveExperienceFields() {
   const photo = photoInput('photo');
   const alt = field('alt').value.trim();
   const details = Object.fromEntries(Object.keys(detailFields).map(key => [key, field(key).value.trim()]).filter(([, value]) => value));
+  if (content.packages[activeExperience]) {
+    content.packages[activeExperience] = schema.cleanPackage({ name: field('packageName').value, category: field('packageCategory').value, hidden: field('packageHidden').checked, photo, alt, itinerary, ...details, ...Object.fromEntries(schema.listFields.map(key => [key, readList('package_' + key)])) });
+    return;
+  }
   if (photo || alt || itinerary.length || Object.keys(details).length) content.experiences[activeExperience] = { photo, alt, itinerary, ...details };
   else delete content.experiences[activeExperience];
 }
 
+function updateDestinationPreview() {
+  const image = editor.querySelector('#destinationPhotoPreview');
+  const url = schema.imageUrl(field('destinationPhoto').value);
+  image.hidden = !url;
+  image.removeAttribute('src');
+  if (url) image.src = url;
+}
+function selectDestination(id) {
+  activeDestination = id;
+  const entry = content.destinations[id];
+  editor.querySelector('#destinationFields').hidden = !entry;
+  if (!entry) return;
+  for (const key of ['name','category','description','duration','season','bestFor','photo']) {
+    field('destination' + key[0].toUpperCase() + key.slice(1)).value = entry[key] || '';
+  }
+  field('destinationHighlights').value = (entry.highlights || []).join('\n');
+  field('destinationHidden').checked = entry.hidden;
+  editor.querySelector('#destinationPath').textContent = 'Public link after publishing: /regions/?region=' + id;
+  updateDestinationPreview();
+}
+function saveDestinationFields() {
+  if (!content.destinations[activeDestination]) return;
+  const entry = Object.fromEntries(['name','category','description','duration','season','bestFor'].map(key => [key, field('destination' + key[0].toUpperCase() + key.slice(1)).value.trim()]));
+  content.destinations[activeDestination] = schema.cleanDestination({ ...entry, photo: photoInput('destinationPhoto'), highlights: readList('destinationHighlights'), hidden: field('destinationHidden').checked });
+}
 async function loadEditor(version) {
   try {
     const [draft, published] = await Promise.all([getDoc(draftRef), getDoc(publicRef)]);
@@ -129,9 +202,14 @@ async function loadEditor(version) {
     field('theme').value = content.design.theme;
     addPhoto(content.design.photo, 'Saved homepage photo');
     for (const [id, entry] of Object.entries(content.experiences)) addPhoto(entry.photo, (catalog.get(id)?.name || id) + ' — saved photo');
+    for (const entry of [...Object.values(content.packages), ...Object.values(content.destinations)]) addPhoto(entry.photo, (entry.name || 'Added entry') + ' — saved photo');
     refreshPhotoLibrary();
     updateHomePreview();
+    refreshExperienceOptions('');
     selectExperience(experience.value);
+    refreshDestinationOptions('');
+    selectDestination('');
+    updateCapacity();
     const pending = Boolean(draft.exists() && draft.data().revision !== published.data()?.revision);
     notice(editor, pending ? 'An unpublished draft is available.' : 'Ready to edit. The live site uses the last published version.');
     busy(editor, false);
@@ -160,6 +238,7 @@ async function saveEditor(event) {
   const version = session;
   try {
     saveExperienceFields();
+    saveDestinationFields();
     content.design = {
       heading: field('heading').value.trim(),
       subtitle: field('subtitle').value.trim(),
@@ -167,6 +246,8 @@ async function saveEditor(event) {
       theme: field('theme').value
     };
     const payload = JSON.stringify(content);
+    const publicPayload = publish ? JSON.stringify(schema.publishable(content)) : null;
+    updateCapacity();
     if (new TextEncoder().encode(payload).length > 200000) {
       throw new Error('Website edits exceed the storage limit. Shorten or remove some itinerary overrides.');
     }
@@ -179,10 +260,12 @@ async function saveEditor(event) {
       }
       const data = { revision: expected + 1, payload, updatedAt: serverTimestamp() };
       transaction.set(draftRef, data);
-      if (publish) transaction.set(publicRef, data);
+      if (publish) transaction.set(publicRef, { ...data, payload: publicPayload });
     });
     if (version !== session) return;
     revision = expected + 1;
+    refreshExperienceOptions();
+    refreshDestinationOptions();
     notice(editor, publish ? 'Published. Visitors will see these edits on their next page load.' : 'Draft saved. Publish when the edits are ready.', 'success');
   } catch (error) {
     if (version === session) notice(editor, error.message, 'error');
@@ -226,6 +309,7 @@ function updateHomePreview() {
 }
 function refreshPreview(target) {
   if (target === 'homePhoto') updateHomePreview();
+  else if (target === 'destinationPhoto') updateDestinationPreview();
   else updatePreview();
 }
 setupCatalog();
@@ -278,10 +362,56 @@ for (const controls of editor.querySelectorAll('[data-photo-target]')) {
 editor.querySelector('#homePhotoPreview').addEventListener('error', event => { event.target.hidden = true; });
 experience.addEventListener('change', () => {
   try {
+    const selected = experience.value;
     saveExperienceFields();
-    selectExperience(experience.value);
+    refreshExperienceOptions(selected);
+    selectExperience(selected);
+    updateCapacity();
   } catch (error) {
     experience.value = activeExperience;
+    notice(editor, error.message, 'error');
+  }
+});
+editor.querySelector('#destinationPhotoPreview').addEventListener('error', event => { event.target.hidden = true; });
+editor.querySelector('#createPackage').addEventListener('click', () => {
+  try {
+    const name = field('newPackageName').value.trim();
+    if (!name) throw new Error('Enter a name for the new package.');
+    saveExperienceFields();
+    const id = schema.availableId(name, new Set([...catalog.keys(), ...Object.keys(content.packages)]));
+    content.packages[id] = schema.cleanPackage({ name, category: field('newPackageCategory').value });
+    refreshExperienceOptions(id);
+    selectExperience(id);
+    field('newPackageName').value = '';
+    field('packageName').focus();
+    updateCapacity();
+    notice(editor, 'New package added to this editor. Fill the details and save draft or publish.');
+  } catch (error) { notice(editor, error.message, 'error'); }
+});
+editor.querySelector('#createDestination').addEventListener('click', () => {
+  try {
+    const name = field('newDestinationName').value.trim();
+    if (!name) throw new Error('Enter a name for the new destination.');
+    saveDestinationFields();
+    const id = schema.availableId(name, new Set(Object.keys(content.destinations)));
+    content.destinations[id] = schema.cleanDestination({ name, category: field('newDestinationCategory').value });
+    refreshDestinationOptions(id);
+    selectDestination(id);
+    field('newDestinationName').value = '';
+    field('destinationName').focus();
+    updateCapacity();
+    notice(editor, 'New destination added to this editor. Fill the details and save draft or publish.');
+  } catch (error) { notice(editor, error.message, 'error'); }
+});
+destination.addEventListener('change', () => {
+  const selected = destination.value;
+  try {
+    saveDestinationFields();
+    refreshDestinationOptions(selected);
+    selectDestination(selected);
+    updateCapacity();
+  } catch (error) {
+    destination.value = activeDestination;
     notice(editor, error.message, 'error');
   }
 });
@@ -313,6 +443,8 @@ onAuthStateChanged(auth, async user => {
   editor.reset();
   payments.reset();
   preview.hidden = true;
+  editor.querySelector('#customPackageFields').hidden = true;
+  editor.querySelector('#destinationFields').hidden = true;
   if (!user) return;
   try {
     const access = (await getDoc(doc(db, 'admins', user.uid))).data();

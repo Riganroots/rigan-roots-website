@@ -1,0 +1,73 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+function runtime() {
+  const context = vm.createContext({
+    URL, AbortSignal, location: { origin: 'https://riganrootsroutes.com' },
+    window: {}, document: { addEventListener() {} }, fetch: async () => ({ ok: false })
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'site-content.js'), 'utf8'), context);
+  return { api: context.window.riganContent, window: context.window };
+}
+const photo = '/assets/images/treks/poon-hill.webp';
+const pkg = { name: 'Patan workshop', category: 'signature', subtitle: 'Engrave metal', overview: 'Meet a local artisan', location: 'Patan', duration: '3 hours', photo, itinerary: [{day:'Morning',text:'Meet the artisan'}], includes:['Artisan session'], bestFor:['Art lovers'] };
+const destination = {name:'Khalchet',category:'hidden',description:'Coffee village',duration:'2 days',season:'Autumn',bestFor:'Coffee lovers',photo,highlights:['Coffee farms']};
+const envelope = value => JSON.stringify({design:{},...value});
+
+test('legacy overrides retain originals and new maps safely default empty', () => {
+  const {api,window} = runtime();
+  const content = api.readPayload(envelope({experiences:{old:{duration:'2 days'}}}));
+  window.experienceDataV2 = {signature:{items:[{id:'old',name:'Original',duration:'1 day',location:'Nepal'}]}};
+  api.applyExperiences(content);
+  assert.equal(window.experienceDataV2.signature.items[0].duration,'2 days');
+  assert.equal(window.experienceDataV2.signature.items[0].location,'Nepal');
+  assert.equal(Object.keys(content.packages).length,0);
+  assert.equal(Object.keys(content.destinations).length,0);
+});
+
+test('new experience uses stable ID, selected category and request-quote pricing', () => {
+  const {api,window} = runtime();
+  const id = api.availableId(pkg.name,new Set());
+  assert.equal(id,'custom-patan-workshop');
+  assert.equal(api.availableId(pkg.name,new Set([id])),id+'-2');
+  assert.equal(api.availableId('Nepal trip',new Set()),'custom-nepal-trip-2');
+  const data = api.readPayload(envelope({packages:{[id]:pkg,'custom-festival':{...pkg,category:'festival',name:'Festival'},'custom-hidden':{...pkg,hidden:true},'custom-incomplete':{name:'Draft',category:'trek'}}}));
+  window.experienceDataV2 = {signature:{items:[]}, festival:{items:[]},trek:{items:[]}};
+  api.applyExperiences(data);
+  api.applyExperiences(data);
+  assert.equal(window.experienceDataV2.signature.items.length,1);
+  assert.equal(window.experienceDataV2.festival.items.length,1);
+  assert.equal(window.experienceDataV2.trek.items.length,0);
+  const saved = window.experienceDataV2.signature.items[0];
+  assert.equal(saved.id,id);
+  assert.equal(saved.price,'Request Quote');
+  assert.equal(saved.image,photo);
+  assert.equal(saved.itinerary[0].day,'Morning');
+  assert.equal(saved.includes[0],'Artisan session');
+});
+
+test('private and incomplete entries do not publish; destinations map to valid categories', () => {
+  const {api} = runtime();
+  const data = api.readPayload(envelope({packages:{'custom-visible':pkg,'custom-hidden':{...pkg,hidden:true},'custom-draft':{category:'trek',name:'Incomplete'}},destinations:{'custom-khalchet':destination,'custom-destination-hidden':{...destination,hidden:true}}}));
+  assert.throws(()=>api.publishable(data),/Complete/);
+  data.packages['custom-draft'].hidden=true;
+  const published=api.publishable(data);
+  assert.equal(Object.keys(published.packages).join(','),'custom-visible');
+  assert.equal(Object.keys(published.destinations).join(','),'custom-khalchet');
+  assert.equal(Object.keys(data.packages).length,3);
+  assert.equal(api.publicDestinations(published)[0].slug,'custom-khalchet');
+  assert.equal(api.publicDestinations(published)[0].type,'Hidden Trails & Remote Valleys');
+});
+
+test('unsafe URLs, unknown categories and invalid IDs do not become public listings', () => {
+  const {api,window} = runtime();
+  const data=api.readPayload(envelope({packages:{'bad-id':pkg,'custom-unsafe':{...pkg,photo:"javascript:alert(1)"},'custom-bad-category':{...pkg,category:'__proto__'}},destinations:{'custom-bad':{...destination,photo:"http://example.com/p.jpg"}}}));
+  window.experienceDataV2={signature:{items:[]}};
+  api.applyExperiences(data);
+  assert.equal(window.experienceDataV2.signature.items.length,0);
+  assert.equal(api.publicDestinations(data).length,0);
+  assert.equal(Object.keys(data.packages).join(','),'custom-unsafe');
+});

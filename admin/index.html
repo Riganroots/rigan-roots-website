@@ -78,7 +78,14 @@
               </select>
             </label>
           </div>
-          <h2>Experiences</h2>
+          <h2>Experiences and travel packages</h2>
+          <div class="admin-create-panel">
+            <div class="admin-editor-grid">
+              <label>New package or experience name<input name="newPackageName" maxlength="160" placeholder="e.g. Patan metalworking workshop"></label>
+              <label>Category<select name="newPackageCategory"><option value="signature">Signature experience</option><option value="village">Village / homestay</option><option value="trek">Trekking package</option><option value="food">Food</option><option value="culture">Culture &amp; heritage</option><option value="wellness">Wellness</option><option value="festival">Festival</option><option value="adventure">Adventure</option></select></label>
+            </div>
+            <button id="createPackage" type="button" class="btn btn-primary btn-small">Add new package</button>
+          </div>
           <div class="admin-editor-grid">
             <label>Experience
               <select id="contentExperience" name="experience"></select>
@@ -105,8 +112,25 @@
             <img id="contentPhotoPreview" class="admin-photo-preview" alt="" hidden>
           </div>
           <p class="admin-photo-help">Use an existing photo, paste a hosted photo URL, or upload a new file. Uploaded files are public media immediately; website text and photo selections go live only when you publish. New uploads require Firebase Storage setup.</p>
+          <div id="customPackageFields" class="admin-custom-fields" hidden>
+            <h2>New package settings</h2>
+            <div class="admin-editor-grid">
+              <label>Package name<input name="packageName" maxlength="160"></label>
+              <label>Category<select name="packageCategory"><option value="signature">Signature experience</option><option value="village">Village / homestay</option><option value="trek">Trekking package</option><option value="food">Food</option><option value="culture">Culture &amp; heritage</option><option value="wellness">Wellness</option><option value="festival">Festival</option><option value="adventure">Adventure</option></select></label>
+            </div>
+            <label class="admin-check"><input type="checkbox" name="packageHidden"> Keep unpublished / remove from public website</label>
+            <p class="admin-entry-link" id="packagePath"></p>
+            <div class="admin-editor-grid">
+              <label>Highlights (one per line)<textarea name="package_highlights" rows="3" maxlength="9300"></textarea></label>
+<label>Best for (one per line)<textarea name="package_bestFor" rows="3" maxlength="9300"></textarea></label>
+<label>What's included (one per line)<textarea name="package_includes" rows="3" maxlength="9300"></textarea></label>
+<label>Not included (one per line)<textarea name="package_excludes" rows="3" maxlength="9300"></textarea></label>
+<label>What to bring (one per line)<textarea name="package_packing" rows="3" maxlength="9300"></textarea></label>
+<label>Good to know (one per line)<textarea name="package_goodToKnow" rows="3" maxlength="9300"></textarea></label>
+            </div>
+          </div>
           <h2>Trip details</h2>
-          <p>Leave fields blank to keep the original content. These edits update the English experience catalog; existing translated copy is maintained separately.</p>
+          <p>For existing packages, leave fields blank to keep the original. New packages require a short description, full overview, duration, location and cover photo before publishing. New and edited text is in English; translations are maintained separately.</p>
           <div class="admin-editor-grid">
             <label>Short description<textarea name="subtitle" rows="3" maxlength="300"></textarea></label>
             <label>Full overview<textarea name="overview" rows="5" maxlength="2500"></textarea></label>
@@ -123,6 +147,37 @@
           </div>
           <textarea id="contentItinerary" name="itinerary" rows="9" maxlength="125000" aria-describedby="itineraryHelp"></textarea>
           <p id="itineraryHelp">Put each stage heading on its own line, followed by its description. Leave a blank line between stages. Clear a field to use the original website content.</p>
+          <h2>Destinations and regions</h2>
+          <div class="admin-create-panel">
+            <div class="admin-editor-grid">
+              <label>New destination name<input name="newDestinationName" maxlength="160" placeholder="e.g. Khalchet Coffee Village"></label>
+              <label>Region category<select name="newDestinationCategory"><option value="classic">Classic Nepal</option><option value="basecamp">Himalayan Base Camps</option><option value="hidden">Hidden Trails &amp; Remote Valleys</option><option value="culture">Culture, Heritage &amp; Villages</option><option value="wildlife">Wildlife, Wetlands &amp; Terai</option><option value="farwest">Far-West Nepal</option></select></label>
+            </div>
+            <button id="createDestination" type="button" class="btn btn-primary btn-small">Add new destination</button>
+          </div>
+          <label>Manage added destinations<select id="contentDestination" name="destination"><option value="">Select a destination…</option></select></label>
+          <div id="destinationFields" class="admin-custom-fields" hidden>
+            <div class="admin-editor-grid">
+              <label>Destination name<input name="destinationName" maxlength="160"></label>
+              <label>Region category<select name="destinationCategory"><option value="classic">Classic Nepal</option><option value="basecamp">Himalayan Base Camps</option><option value="hidden">Hidden Trails &amp; Remote Valleys</option><option value="culture">Culture, Heritage &amp; Villages</option><option value="wildlife">Wildlife, Wetlands &amp; Terai</option><option value="farwest">Far-West Nepal</option></select></label>
+              <label>Full description<textarea name="destinationDescription" rows="4" maxlength="2500"></textarea></label>
+              <label>Suggested duration<input name="destinationDuration" maxlength="120"></label>
+              <label>Best season<input name="destinationSeason" maxlength="120"></label>
+              <label>Best for<input name="destinationBestFor" maxlength="300"></label>
+              <label>Highlights (one per line)<textarea name="destinationHighlights" rows="5" maxlength="9300"></textarea></label>
+              <div><label>Cover photo<input name="destinationPhoto" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label><div class="admin-media-actions" data-photo-target="destinationPhoto">
+  <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+  <label>Upload a photo (JPEG, PNG or WebP, up to 5 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+  <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button>
+  <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
+  <img id="destinationPhotoPreview" class="admin-photo-preview" alt="Destination photo preview" hidden>
+</div></div>
+            </div>
+            <label class="admin-check"><input type="checkbox" name="destinationHidden"> Keep unpublished / remove from public website</label>
+            <p class="admin-entry-link" id="destinationPath"></p>
+          </div>
+          <p>Save the draft to keep changes private, or publish all visible, complete entries and website edits together. Unpublished entries stay in your admin draft.</p>
+          <p id="contentCapacity" aria-live="polite"></p>
           <div class="admin-editor-actions">
             <button class="btn btn-outline" type="submit" value="draft">Save draft</button>
             <button class="btn btn-primary" type="submit" value="publish">Publish website edits</button>

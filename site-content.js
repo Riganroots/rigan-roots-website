@@ -2,6 +2,8 @@
 (function () {
   const themes = new Set(['forest', 'clay', 'slate']);
 
+  const experienceFields = Object.freeze({"subtitle":300,"overview":2500,"duration":120,"location":160,"style":160,"season":120,"difficulty":120,"groupSize":120});
+
   function imageUrl(value) {
     if (typeof value !== 'string' || value.length > 1500) return '';
     try {
@@ -32,7 +34,7 @@
     };
     for (const [id, entry] of Object.entries(data?.experiences || {})) {
       if (!/^[a-z0-9-]{1,120}$/.test(id) || !entry) continue;
-      content.experiences[id] = {
+      const cleaned = content.experiences[id] = {
         photo: imageUrl(entry.photo),
         alt: text(entry.alt, 180),
         itinerary: Array.isArray(entry.itinerary) ? entry.itinerary.slice(0, 60).map(step => ({
@@ -40,6 +42,10 @@
           text: text(step?.text, 2000)
         })).filter(step => step.day) : []
       };
+      for (const [key, limit] of Object.entries(experienceFields)) {
+        const value = text(entry[key], limit);
+        if (value) cleaned[key] = value;
+      }
     }
     return content;
   }
@@ -57,6 +63,9 @@
           item.imageAlt = entry.alt;
         }
         if (entry.itinerary.length) item.itinerary = entry.itinerary;
+        for (const key of Object.keys(experienceFields)) {
+          if (entry[key]) item[key] = entry[key];
+        }
       }
     }
   }
@@ -110,7 +119,7 @@
     }
   }
 
-  window.riganContent = { imageUrl, readPayload, applyExperiences };
+  window.riganContent = { imageUrl, readPayload, applyExperiences, experienceFields };
   window.riganContentReady = loadPublished();
   document.addEventListener('DOMContentLoaded', async () => {
     if (document.body.dataset.riganPage) applyDesign(await window.riganContentReady);

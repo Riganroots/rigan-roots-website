@@ -523,3 +523,9 @@ td { font-size: 13px; }
   .admin-editor { padding: 0 14px; }
   .admin-editor-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Photo editor controls */
+.admin-media-actions { display: grid; gap: 8px; margin-top: 10px; }
+.admin-media-actions input[type=file] { font-size: .85rem; }
+.admin-media-actions .btn { justify-self: start; }
+.admin-photo-help { font-size: .88rem; color: #475467; }

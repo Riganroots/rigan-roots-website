@@ -1,6 +1,8 @@
-import { auth, db } from './firebase-config.js';
+import { app, auth, db } from './firebase-config.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { doc, getDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+import { bundledPhotos } from './admin-media-library.js';
 
 const editor = document.querySelector('#contentEditor');
 const payments = document.querySelector('#paymentEditor');
@@ -18,6 +20,8 @@ let revision = 0;
 let activeExperience;
 let session = 0;
 let paymentRevision = 0;
+const detailFields = window.riganContent.experienceFields;
+const library = new Map();
 
 function notice(form, message, type = 'info') {
   const status = form.querySelector('[role="status"]');
@@ -29,16 +33,33 @@ function busy(form, value) {
   form.querySelector('fieldset').disabled = value;
 }
 
+function addPhoto(raw, label) {
+  const url = window.riganContent.imageUrl(raw);
+  if (url && !library.has(url)) library.set(url, label);
+}
+function refreshPhotoLibrary() {
+  for (const select of editor.querySelectorAll('[data-photo-library]')) {
+    select.replaceChildren(new Option('Browse existing photos…', ''));
+    for (const [url, label] of library) select.append(new Option(label, url));
+  }
+}
 function setupCatalog() {
+  for (const url of bundledPhotos) {
+    const name = url.split('/').slice(-2).join(' / ').replace(/[-_]/g, ' ');
+    addPhoto(url, name);
+  }
   for (const group of Object.values(window.experienceDataV2 || {})) {
     const options = document.createElement('optgroup');
     options.label = group.title || group.name || 'Experiences';
     for (const item of group.items || []) {
-      catalog.set(item.id, item);
+      catalog.set(item.id, structuredClone(item));
+      addPhoto(item.image, item.name + ' — cover');
+      (item.gallery || []).forEach((url, index) => addPhoto(url, item.name + ' — gallery ' + (index + 1)));
       options.append(new Option(item.name, item.id));
     }
     experience.append(options);
   }
+  refreshPhotoLibrary();
 }
 
 function updatePreview() {
@@ -62,6 +83,10 @@ function selectExperience(id) {
   field('itinerary').value = (entry?.itinerary.length ? entry.itinerary : []).map(
     step => [step.day, step.text].filter(Boolean).join('\n')
   ).join('\n\n');
+  for (const key of Object.keys(detailFields)) {
+    field(key).value = entry?.[key] || '';
+    field(key).placeholder = original?.[key] || 'Use original content';
+  }
   updatePreview();
 }
 
@@ -86,7 +111,8 @@ function saveExperienceFields() {
   if (itinerary.length > 60) throw new Error('Use up to 60 itinerary stages.');
   const photo = photoInput('photo');
   const alt = field('alt').value.trim();
-  if (photo || alt || itinerary.length) content.experiences[activeExperience] = { photo, alt, itinerary };
+  const details = Object.fromEntries(Object.keys(detailFields).map(key => [key, field(key).value.trim()]).filter(([, value]) => value));
+  if (photo || alt || itinerary.length || Object.keys(details).length) content.experiences[activeExperience] = { photo, alt, itinerary, ...details };
   else delete content.experiences[activeExperience];
 }
 
@@ -101,6 +127,10 @@ async function loadEditor(version) {
     field('subtitle').value = content.design.subtitle;
     field('homePhoto').value = content.design.photo;
     field('theme').value = content.design.theme;
+    addPhoto(content.design.photo, 'Saved homepage photo');
+    for (const [id, entry] of Object.entries(content.experiences)) addPhoto(entry.photo, (catalog.get(id)?.name || id) + ' — saved photo');
+    refreshPhotoLibrary();
+    updateHomePreview();
     selectExperience(experience.value);
     const pending = Boolean(draft.exists() && draft.data().revision !== published.data()?.revision);
     notice(editor, pending ? 'An unpublished draft is available.' : 'Ready to edit. The live site uses the last published version.');
@@ -187,7 +217,65 @@ async function savePayments(event) {
   }
 }
 
+function updateHomePreview() {
+  const image = editor.querySelector('#homePhotoPreview');
+  const url = window.riganContent.imageUrl(field('homePhoto').value.trim() || '/assets/images/treks/poon-hill.webp');
+  image.hidden = !url;
+  image.removeAttribute('src');
+  if (url) image.src = url;
+}
+function refreshPreview(target) {
+  if (target === 'homePhoto') updateHomePreview();
+  else updatePreview();
+}
 setupCatalog();
+for (const controls of editor.querySelectorAll('[data-photo-target]')) {
+  const target = controls.dataset.photoTarget;
+  const chooser = controls.querySelector('[data-photo-library]');
+  const fileInput = controls.querySelector('[data-photo-file]');
+  chooser.addEventListener('change', () => {
+    if (!chooser.value) return;
+    field(target).value = chooser.value;
+    refreshPreview(target);
+    chooser.value = '';
+  });
+  field(target).addEventListener('change', () => refreshPreview(target));
+  controls.querySelector('[data-photo-clear]').addEventListener('click', () => {
+    field(target).value = '';
+    refreshPreview(target);
+  });
+  controls.querySelector('[data-photo-upload]').addEventListener('click', async () => {
+    const version = session;
+    const file = fileInput.files[0];
+    const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    if (!file || !extensions[file.type] || !file.size || file.size > 5 * 1024 * 1024) {
+      notice(editor, 'Choose a JPEG, PNG or WebP image smaller than 5 MB.', 'error');
+      return;
+    }
+    busy(editor, true);
+    notice(editor, 'Uploading photo…');
+    try {
+      const { getStorage, ref, uploadBytes, getDownloadURL } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js');
+      if (version !== session || !auth.currentUser) return;
+      const key = crypto.randomUUID() + '.' + extensions[file.type];
+      const object = ref(getStorage(app), 'website-media/' + key);
+      await uploadBytes(object, file, { contentType: file.type, cacheControl: 'public,max-age=86400' });
+      const url = await getDownloadURL(object);
+      if (version !== session) return;
+      field(target).value = url;
+      addPhoto(url, file.name);
+      refreshPhotoLibrary();
+      refreshPreview(target);
+      fileInput.value = '';
+      notice(editor, 'Photo uploaded. Save draft or publish to update the website.', 'success');
+    } catch (error) {
+      if (version === session) notice(editor, 'Upload failed. Check Firebase Storage setup and admin access. You can still use an existing photo or paste an HTTPS URL.', 'error');
+    } finally {
+      if (version === session) busy(editor, false);
+    }
+  });
+}
+editor.querySelector('#homePhotoPreview').addEventListener('error', event => { event.target.hidden = true; });
 experience.addEventListener('change', () => {
   try {
     saveExperienceFields();

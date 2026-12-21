@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css?v=portal-20261221">
+  <link rel="stylesheet" href="/admin.css?v=resources-20261221">
 </head>
 <body>
   <header class="admin-topbar">
@@ -248,6 +248,33 @@
       </form>
     </details>
 
+    <details class="card resource-directory" id="resourceDirectory">
+      <summary>Staff and supplier directory</summary>
+      <p>Manage business contacts and link them to trip assignments. These records do not create login accounts or grant access to the dashboard.</p>
+      <div class="resource-toolbar">
+        <label>Find a resource<input type="search" id="resourceSearch" placeholder="Name, area, contact"></label>
+        <label>Type<select id="resourceFilter"><option value="All">All types</option><option>Guide / host</option><option>Driver / transport</option><option>Hotel / accommodation</option><option>Activity provider</option><option>Other supplier</option></select></label>
+        <label class="resource-archive-toggle"><input type="checkbox" id="resourceShowArchived"> Include archived</label>
+        <button type="button" class="btn btn-outline btn-small" id="resourceReload">Reload directory</button>
+      </div>
+      <div class="resource-grid" id="resourceList"></div>
+      <fieldset id="resourceFields" disabled>
+        <legend id="resourceLegend">Add resource</legend>
+        <div class="resource-form-grid">
+          <label>Name<input id="resourceName" maxlength="120" placeholder="Guide, transport company or hotel"></label>
+          <label>Type<select id="resourceType"><option>Guide / host</option><option>Driver / transport</option><option>Hotel / accommodation</option><option>Activity provider</option><option>Other supplier</option></select></label>
+          <label>Availability<select id="resourceAvailability"><option>Available</option><option>Unavailable</option><option>Archived</option></select></label>
+          <label>Service area<input id="resourceArea" maxlength="160" placeholder="Kathmandu, Everest, Pokhara…"></label>
+          <label>Business phone<input type="tel" id="resourcePhone" maxlength="60"></label>
+          <label>Business email<input type="email" id="resourceEmail" maxlength="160"></label>
+          <label class="resource-wide">Private supplier notes<textarea id="resourceNotes" rows="3" maxlength="1000"></textarea></label>
+        </div>
+        <p>Availability is a manual label, not a live calendar. Archive records rather than deleting them; existing trip links remain intact.</p>
+        <div class="resource-actions"><button type="button" class="btn btn-primary" id="resourceSave">Save resource</button><button type="button" class="btn btn-outline" id="resourceNew">Add another / clear</button></div>
+      </fieldset>
+      <div class="notice" id="resourceNotice" role="status"></div>
+    </details>
+
     <details class="card business-analytics" id="businessAnalytics">
       <summary>Business analytics</summary>
       <div class="analytics-header">
@@ -376,11 +403,15 @@
             <label>Travellers in booking<output id="opsTravellers"></output></label>
             <label>Departure date<input id="opsDeparture" type="date"></label>
             <label>End date<input id="opsEndDate" type="date"></label>
+            <label>Guide from directory<select id="opsGuideResource"><option value="">Manual assignment</option></select></label>
+            <label>Driver from directory<select id="opsDriverResource"><option value="">Manual assignment</option></select></label>
             <label>Guide / host<input id="opsGuide" maxlength="160" placeholder="Name / assignment"></label>
             <label>Driver / transport supplier<input id="opsDriver" maxlength="160" placeholder="Name / vehicle arrangement"></label>
+            <label class="ops-wide">Primary hotel from directory<select id="opsHotelResource"><option value="">Manual assignment</option></select></label>
             <label class="ops-wide">Accommodation / hotels<textarea id="opsHotel" maxlength="300" rows="2"></textarea></label>
             <label class="ops-wide">Operations notes<textarea id="opsNotes" maxlength="3000" rows="3" placeholder="Pickup location, meeting point, supplier arrangements"></textarea></label>
           </div>
+          <p class="ops-caption" id="resourceAssignmentHint">Directory assignment checks use only loaded booking records and are advisory.</p>
           <h3>Preparation checklist</h3>
           <div class="ops-checklist" id="opsChecklist"></div>
           <h3>Supplier expenses</h3>
@@ -518,7 +549,7 @@
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/site-content.js?v=homepage-20261221"></script>
   <script type="module" src="/admin-content.js?v=homepage-20261221"></script>
-  <script type="module" src="/admin.js?v=portal-20261221"></script>
+  <script type="module" src="/admin.js?v=resources-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>

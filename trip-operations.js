@@ -1,5 +1,6 @@
 // Internal per-booking operations plan. No public or customer-visible fields.
 import { CURRENCIES, minor, paymentSummary, formatMinor } from './booking-payments.js?v=payments-20261221';
+import {normalizeAssignments} from './resource-directory.js?v=resources-20261221';
 export const OPS_STATES=['Not planned','Planning','Ready','In progress','Completed'];
 export const COST_TYPES=['Guide','Driver / transport','Accommodation','Permits','Meals','Activity','Other'];
 export const CHECKLIST=[
@@ -12,7 +13,7 @@ export function validDate(value) {
   return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;
 }
 export function emptyPlan(booking={}) {
-  return {revision:0,status:'Not planned',departure:validDate(booking.travelDate||'')?booking.travelDate:'',endDate:'',guide:'',driver:'',hotel:'',notes:'',checks:[],expenses:[]};
+  return {revision:0,status:'Not planned',departure:validDate(booking.travelDate||'')?booking.travelDate:'',endDate:'',guide:'',driver:'',hotel:'',notes:'',checks:[],expenses:[],resourceAssignments:normalizeAssignments(null)};
 }
 export function getPlan(booking) {
   return {...emptyPlan(booking),...(booking.tripOperations||{})};
@@ -30,7 +31,7 @@ export function normalizePlan(input) {
     if((e.planned!==null&&e.planned!==''&&planned===null)||(e.actual!==null&&e.actual!==''&&actual===null)||(planned===null&&actual===null))throw new Error('Expense '+(index+1)+': enter a valid planned or actual amount in the selected currency.');
     return {category:e.category,currency:e.currency,supplier:txt(e.supplier,120),plannedMinor:planned,actualMinor:actual};
   });
-  return {status:input.status,departure,endDate,guide:txt(input.guide,160),driver:txt(input.driver,160),hotel:txt(input.hotel,300),notes:txt(input.notes,3000),checks:CHECKLIST.map(([key])=>key).filter(key=>input.checks?.includes(key)),expenses};
+  return {resourceAssignments:normalizeAssignments(input.resourceAssignments),status:input.status,departure,endDate,guide:txt(input.guide,160),driver:txt(input.driver,160),hotel:txt(input.hotel,300),notes:txt(input.notes,3000),checks:CHECKLIST.map(([key])=>key).filter(key=>input.checks?.includes(key)),expenses};
 }
 export function costSummary(booking,plan=getPlan(booking)) {
   const quote=paymentSummary(booking);

@@ -21,12 +21,21 @@ import {
 
 import { paymentSummary, minor, formatMinor, appendPayment } from './booking-payments.js?v=payments-20261221';
 
-import { OPS_STATES, COST_TYPES, CHECKLIST, CURRENCIES, getPlan, normalizePlan, costSummary, costExport } from './trip-operations.js?v=operations-20261221';
+import { OPS_STATES, COST_TYPES, CHECKLIST, CURRENCIES, getPlan, normalizePlan, costSummary, costExport } from './trip-operations.js?v=resources-20261221';
 
 import { buildAnalytics } from './business-analytics.js?v=analytics-20261221';
 
 import { PORTAL_TOKEN, buildPortalSnapshot, newPortalToken, defaultExpiry, expiryDate, portalLink } from './trip-portal.js?v=portal-20261221';
 
+import { RESOURCE_ID, ASSIGNMENT_TYPES, normalizeResource, parseDirectory, setResource, normalizeAssignments, overlappingAssignments } from './resource-directory.js?v=resources-20261221';
+
+const resourcePanel=document.getElementById('resourceDirectory');
+const resourceFields=document.getElementById('resourceFields');
+const resourceNotice=document.getElementById('resourceNotice');
+const resourceRef=doc(db,'adminSettings','resources');
+let resourceRecords=Object.create(null),resourceRevision=0,resourceReady=false,resourceBusy=false,resourceEditedId='',resourceDirty=false,resourceSession=0;
+const resourceEl=id=>document.getElementById(id);
+const assignmentControls={guide:['opsGuideResource','opsGuide'],driver:['opsDriverResource','opsDriver'],hotel:['opsHotelResource','opsHotel']};
 const portalPanel=document.getElementById('customerPortal');
 const portalFields=document.getElementById('portalFields');
 const portalNotice=document.getElementById('portalNotice');
@@ -519,6 +528,8 @@ function resetAnalytics(){
 
 function renderBookings() {
   renderAnalytics();
+  if(resourcePanel.open)renderResourceList();
+  if(selectedBooking())renderAssignmentHint();
   const filtered = currentFilteredBookings();
 
   rowsEl.innerHTML = filtered.map(item => {
@@ -825,8 +836,110 @@ function addExpenseRow(entry={},markDirty=true) {
   opsList.append(row);
   if(markDirty){markOperationsDirty();field('supplier').focus();}
 }
+function resourceInput(){
+  return {name:resourceEl('resourceName').value,type:resourceEl('resourceType').value,availability:resourceEl('resourceAvailability').value,area:resourceEl('resourceArea').value,phone:resourceEl('resourcePhone').value,email:resourceEl('resourceEmail').value,notes:resourceEl('resourceNotes').value};
+}
+function resourceEditor(id=''){
+  resourceEditedId=id;resourceDirty=false;
+  const entry=resourceRecords[id]||{name:'',type:'Guide / host',availability:'Available',area:'',phone:'',email:'',notes:''};
+  for(const [key,field] of Object.entries({name:'resourceName',type:'resourceType',availability:'resourceAvailability',area:'resourceArea',phone:'resourcePhone',email:'resourceEmail',notes:'resourceNotes'}))resourceEl(field).value=entry[key]||'';
+  resourceEl('resourceType').disabled=Boolean(id);
+  resourceEl('resourceLegend').textContent=id?'Edit resource':'Add resource';
+}
+function resourceAssignedCount(id){
+  return bookings.filter(b=>!['Cancelled','Completed'].includes(b.status)&&b.tripOperations?.status!=='Completed'&&Object.values(b.tripOperations?.resourceAssignments||{}).includes(id)).length;
+}
+function renderResourceList(){
+  const list=resourceEl('resourceList');
+  if(!resourceReady){list.textContent='Load the directory to view staff and suppliers.';return;}
+  const search=resourceEl('resourceSearch').value.trim().toLowerCase(),type=resourceEl('resourceFilter').value,archived=resourceEl('resourceShowArchived').checked;
+  const matches=Object.entries(resourceRecords).filter(([,r])=>(archived||r.availability!=='Archived')&&(type==='All'||r.type===type)&&[r.name,r.area,r.phone,r.email,r.type].join(' ').toLowerCase().includes(search)).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+  list.innerHTML=matches.map(([id,r])=>'<article class="resource-card"><strong>'+escapeHtml(r.name)+'</strong><small>'+escapeHtml(r.type+' · '+r.availability)+'</small><small>'+escapeHtml(r.area||'Area not specified')+'</small><small>'+escapeHtml([r.phone,r.email].filter(Boolean).join(' · '))+'</small><small>'+resourceAssignedCount(id)+' active assignments in loaded bookings</small><button type="button" class="btn btn-outline btn-small" data-edit-resource="'+id+'">Edit</button></article>').join('')||'<p>No matching resources. Add a guide, driver, hotel or supplier below.</p>';
+}
+function currentAssignments(){
+  return normalizeAssignments(Object.fromEntries(Object.entries(assignmentControls).map(([role,[select]])=>[role,resourceEl(select).value])));
+}
+function refreshAssignmentOptions(assignments=currentAssignments()){
+  if(!selectedBooking())return;
+  for(const [role,[selectId]] of Object.entries(assignmentControls)){
+    const select=resourceEl(selectId),current=assignments?.[role]||'';
+    select.replaceChildren(new Option('Manual assignment',''));
+    for(const [id,r] of Object.entries(resourceRecords).sort((a,b)=>a[1].name.localeCompare(b[1].name))){
+      if(r.type!==ASSIGNMENT_TYPES[role]||(r.availability==='Archived'&&id!==current))continue;
+      select.append(new Option(r.name+(r.availability==='Available'?'':' ('+r.availability+')'),id));
+    }
+    if(RESOURCE_ID.test(current)&&![...select.options].some(o=>o.value===current))select.append(new Option('Saved linked resource (directory unavailable or archived)',current));
+    select.value=RESOURCE_ID.test(current)?current:'';
+  }
+  renderAssignmentHint();
+}
+function renderAssignmentHint(){
+  const item=selectedBooking();if(!item)return;
+  const assignments=currentAssignments(),plan={departure:opEl('opsDeparture').value,endDate:opEl('opsEndDate').value},notes=[];
+  if(!resourceReady)notes.push('Directory not loaded; saved references are preserved and manual assignment is available.');
+  if(!plan.endDate&&Object.values(assignments).some(Boolean))notes.push('No end date: overlaps are checked for departure day only.');
+  for(const [role,id] of Object.entries(assignments)){
+    if(!id)continue;
+    const resource=resourceRecords[id];
+    if(resource&&resource.availability!=='Available')notes.push(resource.name+' is marked '+resource.availability+'.');
+    if(resourceReady&&!resource)notes.push('A saved '+role+' resource could not be found.');
+    const matches=overlappingAssignments(bookings,item.id,plan,role,id);
+    if(matches.length)notes.push((resource?.name||role)+' overlaps '+matches.map(m=>m.reference+' ('+m.departure+' to '+m.endDate+')').join(', ')+'.');
+  }
+  notes.push('Advisory only: guide/driver overlap checks use '+bookings.length+' loaded bookings; hotel capacity and outside assignments are not checked.');
+  resourceEl('resourceAssignmentHint').textContent=notes.join(' ');
+}
+async function loadResources(force=false){
+  if(resourceBusy||(!force&&resourceReady))return;
+  if(force&&resourceDirty&&!window.confirm('Discard unsaved resource edits and reload?'))return;
+  const uid=auth.currentUser?.uid,session=resourceSession;if(!uid)return;
+  resourceBusy=true;resourceFields.disabled=true;resourceEl('resourceReload').disabled=true;clearNotice(resourceNotice);
+  try{
+    const snapshot=await getDoc(resourceRef);
+    if(auth.currentUser?.uid!==uid||resourceSession!==session)return;
+    const data=snapshot.exists()?snapshot.data():null;
+    const records=data?parseDirectory(data.payload):Object.create(null);
+    if(data&&(!Number.isInteger(data.revision)||data.revision<1))throw new Error('Directory revision is invalid.');
+    resourceRecords=records;resourceRevision=data?.revision||0;resourceReady=true;
+    resourceEditor(resourceRecords[resourceEditedId]?resourceEditedId:'');
+    renderResourceList();refreshAssignmentOptions();
+    setNotice(resourceNotice,Object.keys(records).length+' staff and supplier records loaded.','success');
+  }catch(error){
+    if(auth.currentUser?.uid!==uid||resourceSession!==session)return;
+    setNotice(resourceNotice,error.code==='permission-denied'?'Directory access denied. Publish the private resources Firestore rule before using it.':error.message||'Could not load directory.','error');
+    refreshAssignmentOptions();
+  }finally{
+    if(resourceSession===session){resourceBusy=false;resourceFields.disabled=!resourceReady;resourceEl('resourceReload').disabled=false;}
+  }
+}
+async function saveResource(){
+  const uid=auth.currentUser?.uid,session=resourceSession;
+  if(!uid||!resourceReady||resourceBusy)return;
+  const id=resourceEditedId||crypto.randomUUID().replaceAll('-',''),revision=resourceRevision;
+  let value;try{value=normalizeResource(resourceInput());setResource(resourceRecords,id,value);}catch(error){setNotice(resourceNotice,error.message,'error');return;}
+  resourceBusy=true;resourceFields.disabled=true;resourceEl('resourceReload').disabled=true;
+  try{
+    const result=await runTransaction(db,async tx=>{
+      const snap=await tx.get(resourceRef);
+      const data=snap.exists()?snap.data():null;
+      if((data?.revision||0)!==revision)throw new Error('Another session changed the directory. Reload before saving.');
+      const next=setResource(data?parseDirectory(data.payload):Object.create(null),id,value);
+      tx.set(resourceRef,{revision:revision+1,payload:next.payload,updatedAt:serverTimestamp()});
+      return next.records;
+    });
+    if(auth.currentUser?.uid!==uid||resourceSession!==session)return;
+    resourceRecords=result;resourceRevision=revision+1;resourceEditor(id);renderResourceList();refreshAssignmentOptions();
+    setNotice(resourceNotice,'Resource saved privately. No staff account was created.','success');
+  }catch(error){if(resourceSession===session)setNotice(resourceNotice,error.message||'Could not save resource.','error');}
+  finally{if(resourceSession===session){resourceBusy=false;resourceFields.disabled=false;resourceEl('resourceReload').disabled=false;}}
+}
+function resetResources(){
+  resourceSession++;resourceRecords=Object.create(null);resourceRevision=0;resourceReady=false;resourceDirty=false;resourceBusy=false;
+  resourcePanel.open=false;resourceEditor();resourceFields.disabled=true;resourceEl('resourceReload').disabled=false;resourceEl('resourceList').replaceChildren();clearNotice(resourceNotice);
+}
+
 function readOperationsFields(){
-  return {status:opEl('opsStatus').value,departure:opEl('opsDeparture').value,endDate:opEl('opsEndDate').value,
+  return {resourceAssignments:currentAssignments(),status:opEl('opsStatus').value,departure:opEl('opsDeparture').value,endDate:opEl('opsEndDate').value,
     guide:opEl('opsGuide').value,driver:opEl('opsDriver').value,hotel:opEl('opsHotel').value,notes:opEl('opsNotes').value,
     checks:[...opEl('opsChecklist').querySelectorAll('input:checked')].map(input=>input.value),
     expenses:[...opsList.children].map(row=>Object.fromEntries([...row.querySelectorAll('[data-expense]')].map(field=>[field.dataset.expense,field.value])))};
@@ -847,6 +960,7 @@ function markOperationsDirty(){
   opsDirty=true;
   opEl('operationsSummaryLabel').textContent='Unsaved changes';
   renderOperationsCosts();
+  renderAssignmentHint();
 }
 function loadOperationsFields(item){
   const plan=getPlan(item);
@@ -854,6 +968,7 @@ function loadOperationsFields(item){
   opsDirty=false;
   opsFields.disabled=opsBusy;
   for(const [key,id] of Object.entries({status:'opsStatus',departure:'opsDeparture',endDate:'opsEndDate',guide:'opsGuide',driver:'opsDriver',hotel:'opsHotel',notes:'opsNotes'}))opEl(id).value=plan[key]||'';
+  refreshAssignmentOptions(normalizeAssignments(plan.resourceAssignments));
   opEl('opsTravellers').textContent=String(item.travellers||'—');
   opEl('opsChecklist').replaceChildren();
   for(const [key,label] of CHECKLIST){
@@ -1191,6 +1306,25 @@ document.addEventListener('keydown', event => {
   }
   keepFocusInsideDetailModal(event);
 });
+resourcePanel.addEventListener('toggle',()=>{if(resourcePanel.open)loadResources();});
+opsPanel.addEventListener('toggle',()=>{if(opsPanel.open&&selectedBooking())loadResources();});
+resourceEl('resourceReload').addEventListener('click',()=>loadResources(true));
+resourceEl('resourceSave').addEventListener('click',saveResource);
+resourceEl('resourceNew').addEventListener('click',()=>{if(!resourceDirty||window.confirm('Discard unsaved resource changes?'))resourceEditor();});
+resourceFields.addEventListener('input',()=>{resourceDirty=true;});
+resourceFields.addEventListener('change',()=>{resourceDirty=true;});
+resourceEl('resourceSearch').addEventListener('input',renderResourceList);
+resourceEl('resourceFilter').addEventListener('change',renderResourceList);
+resourceEl('resourceShowArchived').addEventListener('change',renderResourceList);
+resourceEl('resourceList').addEventListener('click',event=>{const button=event.target.closest('[data-edit-resource]');if(button&&!resourceBusy&&(!resourceDirty||window.confirm('Discard unsaved resource changes?'))){resourceEditor(button.dataset.editResource);resourceEl('resourceName').focus();}});
+for(const [role,[selectId,nameId]] of Object.entries(assignmentControls)){
+  const select=resourceEl(selectId),name=resourceEl(nameId);
+  select.addEventListener('change',()=>{
+    const entry=resourceRecords[select.value];if(entry){name.value=entry.name;}
+    markOperationsDirty();
+  });
+  name.addEventListener('input',()=>{const entry=resourceRecords[select.value];if(select.value&&(!entry||name.value!==entry.name))select.value='';markOperationsDirty();});
+}
 portalInstructions.addEventListener('input',()=>{portalDirty=true;renderPortalPreview();});
 portalExpiry.addEventListener('change',()=>{portalDirty=true;});
 document.getElementById('portalPublish').addEventListener('click',publishPortal);
@@ -1240,6 +1374,7 @@ onAuthStateChanged(auth, async user => {
     adminEmail.textContent = '';
     bookings = [];
     resetAnalytics();
+    resetResources();
     closeBookingDetails();
     return;
   }

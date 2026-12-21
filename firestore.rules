@@ -227,6 +227,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Private reusable business contacts; existing admins only. No staff login privileges are granted.
+    match /adminSettings/resources {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['revision', 'payload', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['revision', 'payload', 'updatedAt'])
+        && request.resource.data.revision is int
+        && request.resource.data.revision > 0
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 200000
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /admins/{userId} {
       allow read: if signedIn() && request.auth.uid == userId;
       allow write: if false;

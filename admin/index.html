@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css?v=resources-20261221">
+  <link rel="stylesheet" href="/admin.css?v=staff-20261221">
 </head>
 <body>
   <header class="admin-topbar">
@@ -246,6 +246,25 @@
         </fieldset>
         <div class="notice" role="status"></div>
       </form>
+    </details>
+
+    <details class="card staff-management" id="staffManagement">
+      <summary>Staff accounts and assigned tasks</summary>
+      <p>Staff use a separate <a href="/staff/" target="_blank" rel="noopener">staff workspace</a>. Create their email/password account in Firebase Authentication first, then register its UID here. Do not create an admins document for a staff user. Staff only see their explicitly assigned task snapshots.</p>
+      <button type="button" class="btn btn-outline btn-small" id="staffReload">Reload staff accounts</button>
+      <div id="staffProfileList" class="staff-list"></div>
+      <fieldset id="staffProfileFields" disabled>
+        <legend id="staffProfileLegend">Register staff account</legend>
+        <div class="staff-grid">
+          <label>Firebase Authentication UID<input id="staffUid" maxlength="128" autocomplete="off"></label>
+          <label>Staff display name<input id="staffName" maxlength="120"></label>
+          <label>Role<select id="staffRole"><option value="sales">Sales</option><option value="operations">Operations</option><option value="guide">Guide</option></select></label>
+          <label class="staff-active"><input id="staffActive" type="checkbox" checked> Active account</label>
+        </div>
+        <div class="staff-actions"><button type="button" class="btn btn-primary" id="staffSave">Save staff profile</button><button type="button" class="btn btn-outline" id="staffNew">Register another</button></div>
+      </fieldset>
+      <section id="staffTaskReview" hidden><h3>Assigned tasks</h3><p>Withdraw a task to remove its instructions and prevent further staff updates. Previously viewed information cannot be retracted.</p><div id="staffTaskList"></div><button type="button" class="btn btn-outline btn-small" id="staffTaskReload">Reload tasks</button></section>
+      <div class="notice" id="staffNotice" role="status"></div>
     </details>
 
     <details class="card resource-directory" id="resourceDirectory">
@@ -503,6 +522,23 @@
         <div class="notice" id="quoteNotice" role="status"></div>
       </section>
 
+      <details class="staff-management staff-task-panel" id="staffTaskPanel">
+        <summary>Assign staff task</summary>
+        <p>Share only the task instructions and the selected booking's reference, experience, departure and party size. Do not enter private financial information or unnecessary customer details.</p>
+        <fieldset id="staffTaskFields" disabled>
+          <legend>New task</legend>
+          <div class="staff-grid">
+            <label>Assigned staff<select id="staffAssignee"><option value="">Choose an active staff account</option></select></label>
+            <label>Task type<select id="staffTaskCategory"></select></label>
+            <label class="staff-wide">Task title<input id="staffTaskTitle" maxlength="120"></label>
+            <label class="staff-wide">Staff-facing instructions<textarea id="staffTaskInstructions" maxlength="2500" rows="4"></textarea></label>
+          </div>
+          <div class="staff-preview" id="staffTaskPreview"></div>
+          <button type="button" class="btn btn-primary" id="staffAssign">Assign task</button>
+        </fieldset>
+        <div class="notice" id="staffAssignNotice" role="status"></div>
+      </details>
+
       <details class="customer-portal" id="customerPortal">
         <summary>Customer trip portal <span id="portalSummaryLabel"></span></summary>
         <p>Publish a read-only snapshot for your guest. Anyone with the unlisted link can view it until it expires or is revoked. Changes to a booking do not automatically update the portal; republish when dates, status, quotation or payments change.</p>
@@ -549,7 +585,7 @@
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/site-content.js?v=homepage-20261221"></script>
   <script type="module" src="/admin-content.js?v=homepage-20261221"></script>
-  <script type="module" src="/admin.js?v=resources-20261221"></script>
+  <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>

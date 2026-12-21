@@ -663,3 +663,22 @@ td { font-size: 13px; }
 .resource-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.resource-wide{grid-column:1/-1}
 .resource-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.resource-directory{padding:12px}.resource-form-grid{grid-template-columns:1fr}.resource-toolbar{align-items:stretch;flex-direction:column}.resource-archive-toggle{align-self:flex-start}.resource-directory input,.resource-directory select,.resource-directory textarea{font-size:16px!important}}
+
+.staff-management{padding:18px;margin-bottom:18px}
+.staff-management>summary{cursor:pointer;font-size:16px;font-weight:800;color:var(--green)}
+.staff-management p{font-size:13px;line-height:1.55;color:var(--muted)}
+.staff-management fieldset{border:1px solid var(--border);border-radius:12px;padding:12px;margin:14px 0;min-width:0}
+.staff-management legend,.staff-grid label{font-size:13px;font-weight:700;color:var(--green)}
+.staff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.staff-wide{grid-column:1/-1}
+.staff-grid input:not([type=checkbox]),.staff-grid textarea,.staff-grid select{display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--text);margin-top:5px}
+.staff-active{display:flex;align-items:center;gap:8px}
+.staff-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.staff-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px;max-height:320px;overflow:auto}
+.staff-card,.staff-task-row,.staff-preview{padding:12px;border:1px solid var(--border);border-radius:10px;background:#f8faf7;overflow-wrap:anywhere;font-size:13px}
+.staff-card strong,.staff-task-row strong{display:block;color:var(--green)}
+.staff-card small,.staff-task-row small{display:block;margin:5px 0;color:var(--muted)}
+.staff-task-row{margin:8px 0;white-space:pre-wrap}
+.staff-task-panel{margin-top:22px;border:1px solid #d8e3d9;border-radius:18px;background:#f8faf7}
+.staff-preview{margin:12px 0;white-space:pre-wrap;background:#fff}
+@media(max-width:600px){.staff-management{padding:12px}.staff-grid{grid-template-columns:1fr}.staff-grid input,.staff-grid select,.staff-grid textarea{font-size:16px!important}}

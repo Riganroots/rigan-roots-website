@@ -29,6 +29,16 @@ import { PORTAL_TOKEN, buildPortalSnapshot, newPortalToken, defaultExpiry, expir
 
 import { RESOURCE_ID, ASSIGNMENT_TYPES, normalizeResource, parseDirectory, setResource, normalizeAssignments, overlappingAssignments } from './resource-directory.js?v=resources-20261221';
 
+import { validUid, ROLES, ROLE_LABELS, CATEGORIES, normalizeProfile, taskSnapshot } from './staff-access.js?v=staff-20261221';
+
+const staffPanel=document.getElementById('staffManagement');
+const staffFields=document.getElementById('staffProfileFields');
+const staffTaskPanel=document.getElementById('staffTaskPanel');
+const staffTaskFields=document.getElementById('staffTaskFields');
+const staffNotice=document.getElementById('staffNotice');
+const staffAssignNotice=document.getElementById('staffAssignNotice');
+const staffEl=id=>document.getElementById(id);
+let staffProfiles=new Map(),staffReady=false,staffBusy=false,staffEditUid='',staffProfileDirty=false,staffTaskDirty=false,staffTaskBusy=false,staffSession=0;
 const resourcePanel=document.getElementById('resourceDirectory');
 const resourceFields=document.getElementById('resourceFields');
 const resourceNotice=document.getElementById('resourceNotice');
@@ -668,6 +678,8 @@ function openBookingDetails(id) {
   loadOperationsFields(item);
   portalPanel.open=false;
   loadPortalFields(item);
+  staffTaskPanel.open=false;
+  resetStaffTaskFields();
   detailModal.hidden = false;
   detailModal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -678,7 +690,8 @@ function openBookingDetails(id) {
 
 function closeBookingDetails() {
   if (detailModal.hidden) return;
-  if (auth.currentUser && ((opsDirty&&!opsBusy)||(portalDirty&&!portalBusy)) && !window.confirm('Discard unsaved trip plan or portal changes?')) return;
+  if (auth.currentUser && ((opsDirty&&!opsBusy)||(portalDirty&&!portalBusy)||(staffTaskDirty&&!staffTaskBusy)) && !window.confirm('Discard unsaved trip plan, portal or staff task changes?')) return;
+  staffTaskDirty=false;staffTaskPanel.open=false;staffEl('staffTaskInstructions').value='';staffEl('staffTaskTitle').value='';clearNotice(staffAssignNotice);
   portalDirty=false;portalPanel.open=false;portalInstructions.value='';portalExpiry.value='';
   document.getElementById('portalPreview').replaceChildren();document.getElementById('portalLinkText').textContent='';clearNotice(portalNotice);
   opsDirty=false;
@@ -836,6 +849,136 @@ function addExpenseRow(entry={},markDirty=true) {
   opsList.append(row);
   if(markDirty){markOperationsDirty();field('supplier').focus();}
 }
+function staffProfileEditor(uid=''){
+  staffEditUid=uid;staffProfileDirty=false;
+  const p=staffProfiles.get(uid);
+  staffEl('staffUid').value=uid;staffEl('staffUid').disabled=Boolean(uid);
+  staffEl('staffName').value=p?.name||'';
+  staffEl('staffRole').value=p?.role||'sales';
+  staffEl('staffActive').checked=p?.active??true;
+  staffEl('staffProfileLegend').textContent=uid?'Edit staff profile':'Register staff account';
+  staffEl('staffTaskReview').hidden=!uid;
+  staffEl('staffTaskList').replaceChildren();
+  if(uid)loadAssignedTasks(uid);
+}
+function renderStaffProfiles(){
+  const list=staffEl('staffProfileList');
+  if(!staffReady){list.textContent='Load staff accounts first.';return;}
+  list.innerHTML=[...staffProfiles.entries()].sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name))).map(([uid,p])=>'<div class="staff-card"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml((ROLE_LABELS[p.role]||p.role)+' · '+(p.active?'Active':'Inactive'))+'</small><button type="button" class="btn btn-outline btn-small" data-staff-edit="'+escapeHtml(uid)+'">Manage profile and tasks</button></div>').join('')||'<p>No staff profiles registered. Create a Firebase Auth account, then register its UID.</p>';
+  if(staffProfiles.size>=100)list.insertAdjacentHTML('beforeend','<p>Showing up to 100 staff accounts.</p>');
+}
+function refreshStaffAssignees(){
+  if(!selectedBooking())return;
+  const select=staffEl('staffAssignee'),previous=select.value;
+  select.replaceChildren(new Option('Choose an active staff account',''));
+  for(const [uid,p] of staffProfiles){if(p.active&&ROLES.includes(p.role))select.append(new Option(p.name+' · '+ROLE_LABELS[p.role],uid));}
+  select.value=[...select.options].some(o=>o.value===previous)?previous:'';
+  refreshStaffCategories();
+  staffTaskFields.disabled=!staffReady||staffTaskBusy;
+}
+function refreshStaffCategories(){
+  const p=staffProfiles.get(staffEl('staffAssignee').value),select=staffEl('staffTaskCategory'),previous=select.value;
+  select.replaceChildren(new Option('Choose task type',''));
+  if(p)for(const type of CATEGORIES[p.role]||[])select.append(new Option(type,type));
+  if([...select.options].some(o=>o.value===previous))select.value=previous;
+  renderStaffTaskPreview();
+}
+function renderStaffTaskPreview(){
+  const booking=selectedBooking(),p=staffProfiles.get(staffEl('staffAssignee').value);
+  if(!booking)return;
+  staffEl('staffTaskPreview').textContent='Shared booking context: '+[booking.bookingRef,booking.experienceName,booking.tripOperations?.departure||booking.travelDate,booking.travellers?booking.travellers+' traveller(s)':''].filter(Boolean).join(' · ')+(p?'\nAssigned to: '+p.name+' ('+ROLE_LABELS[p.role]+')':'');
+  staffEl('staffAssign').disabled=staffTaskBusy||!staffReady||!p?.active;
+}
+async function loadStaff(force=false){
+  if(staffBusy||(!force&&staffReady))return;
+  if(force&&staffProfileDirty&&!window.confirm('Discard unsaved staff profile edits?'))return;
+  const uid=auth.currentUser?.uid,session=staffSession;if(!uid)return;
+  staffBusy=true;staffFields.disabled=true;staffEl('staffReload').disabled=true;
+  try{
+    const snapshot=await getDocs(query(collection(db,'staffProfiles'),limit(100)));
+    if(auth.currentUser?.uid!==uid||session!==staffSession)return;
+    staffProfiles=new Map(snapshot.docs.map(d=>[d.id,d.data()]));staffReady=true;
+    staffProfileEditor(staffProfiles.has(staffEditUid)?staffEditUid:'');
+    renderStaffProfiles();refreshStaffAssignees();
+    setNotice(staffNotice,staffProfiles.size+' staff profiles loaded.','success');
+  }catch(error){
+    if(session===staffSession)setNotice(staffNotice,error.code==='permission-denied'?'Staff access rules are not active. Deploy the scoped Firestore rules first.':error.message||'Could not load staff profiles.','error');
+  }finally{if(session===staffSession){staffBusy=false;staffFields.disabled=!staffReady;staffEl('staffReload').disabled=false;}}
+}
+async function saveStaffProfile(){
+  const admin=auth.currentUser,session=staffSession;if(!admin||!staffReady||staffBusy)return;
+  const uid=staffEl('staffUid').value.trim(),existing=staffProfiles.get(uid);
+  if(!validUid(uid)||uid===admin.uid){setNotice(staffNotice,'Enter a valid Firebase UID belonging to a separate staff account.','error');return;}
+  let profile;try{profile=normalizeProfile({name:staffEl('staffName').value,role:staffEl('staffRole').value,active:staffEl('staffActive').checked});}catch(error){setNotice(staffNotice,error.message,'error');return;}
+  if(!window.confirm('Save '+ROLE_LABELS[profile.role]+' access for '+profile.name+'? '+(profile.active?'They can view their explicitly assigned tasks.':'Their staff task access will be disabled.')))return;
+  staffBusy=true;staffFields.disabled=true;
+  try{
+    const ref=doc(db,'staffProfiles',uid),revision=existing?.revision||0;
+    const next=await runTransaction(db,async tx=>{
+      const snapshot=await tx.get(ref);
+      if((snapshot.exists()?snapshot.data().revision:0)!==revision)throw new Error('Staff profile changed. Reload before saving.');
+      const value={...profile,revision:revision+1,updatedAt:serverTimestamp()};
+      tx.set(ref,value);return {...profile,revision:revision+1};
+    });
+    if(session!==staffSession||auth.currentUser?.uid!==admin.uid)return;
+    staffProfiles.set(uid,next);staffProfileEditor(uid);renderStaffProfiles();refreshStaffAssignees();
+    setNotice(staffNotice,'Staff profile saved. Firebase Authentication credentials are managed separately.','success');
+  }catch(error){if(session===staffSession)setNotice(staffNotice,error.message||'Could not save staff profile.','error');}
+  finally{if(session===staffSession){staffBusy=false;staffFields.disabled=false;}}
+}
+async function loadAssignedTasks(uid=staffEditUid){
+  if(!uid||!staffProfiles.has(uid))return;
+  const session=staffSession;
+  staffEl('staffTaskList').textContent='Loading assigned tasks…';
+  try{
+    const snapshot=await getDocs(query(collection(db,'staffProfiles',uid,'tasks'),limit(100)));
+    if(session!==staffSession||staffEditUid!==uid)return;
+    const rows=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>timestampMs(b.createdAt)-timestampMs(a.createdAt));
+    staffEl('staffTaskList').innerHTML=rows.map(task=>'<div class="staff-task-row"><strong>'+escapeHtml(task.title)+'</strong><small>'+escapeHtml([ROLE_LABELS[task.role]||task.role,task.status,task.bookingRef,task.experienceName].filter(Boolean).join(' · '))+'</small><div>'+escapeHtml(task.instructions||'Instructions withdrawn.')+'</div><small>Staff update: '+escapeHtml(task.staffNote||'—')+'</small>'+(task.status==='Withdrawn'?'':'<button type="button" class="btn btn-outline btn-small" data-withdraw-task="'+escapeHtml(task.id)+'">Withdraw task</button>')+'</div>').join('')||'<p>No tasks assigned.</p>';
+    if(rows.length===100)staffEl('staffTaskList').insertAdjacentHTML('beforeend','<p>Showing up to 100 tasks.</p>');
+  }catch(error){if(session===staffSession&&staffEditUid===uid)staffEl('staffTaskList').textContent='Could not load assigned tasks. Check staff rules.';}
+}
+async function withdrawStaffTask(taskId){
+  const uid=staffEditUid,session=staffSession;
+  if(!uid||!taskId||!window.confirm('Withdraw this task and remove its shared instructions?'))return;
+  try{
+    const ref=doc(db,'staffProfiles',uid,'tasks',taskId);
+    await updateDoc(ref,{status:'Withdrawn',instructions:'',updatedAt:serverTimestamp()});
+    if(session===staffSession&&staffEditUid===uid){await loadAssignedTasks(uid);setNotice(staffNotice,'Task withdrawn. Previously viewed information cannot be retracted.','success');}
+  }catch(error){if(session===staffSession)setNotice(staffNotice,error.message||'Could not withdraw task.','error');}
+}
+function resetStaffTaskFields(){
+  staffTaskDirty=false;
+  for(const id of ['staffAssignee','staffTaskTitle','staffTaskInstructions'])staffEl(id).value='';
+  refreshStaffAssignees();clearNotice(staffAssignNotice);
+}
+async function assignStaffTask(){
+  const booking=selectedBooking(),admin=auth.currentUser,session=staffSession;
+  if(!booking||!admin||staffTaskBusy)return;
+  const id=booking.id,uid=staffEl('staffAssignee').value,profile=staffProfiles.get(uid),category=staffEl('staffTaskCategory').value,title=staffEl('staffTaskTitle').value,instructions=staffEl('staffTaskInstructions').value;
+  let expected;try{expected=taskSnapshot(booking,profile,category,title,instructions);}catch(error){setNotice(staffAssignNotice,error.message,'error');return;}
+  if(!window.confirm('Assign this task to '+profile.name+'? They will see the previewed booking context and task instructions.'))return;
+  staffTaskBusy=true;staffTaskFields.disabled=true;
+  try{
+    const ref=doc(db,'staffProfiles',uid,'tasks',crypto.randomUUID());
+    await runTransaction(db,async tx=>{
+      const ps=await tx.get(doc(db,'staffProfiles',uid));
+      const bs=await tx.get(doc(db,'bookings',id));
+      if(!ps.exists()||!bs.exists())throw new Error('Staff profile or booking no longer exists.');
+      const current=taskSnapshot(bs.data(),ps.data(),category,title,instructions);
+      if(JSON.stringify(current)!==JSON.stringify(expected))throw new Error('Booking or staff role changed. Reload and review the new task context.');
+      tx.set(ref,{...current,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),staffUpdatedAt:null});
+    });
+    if(session===staffSession&&selectedBookingId===id){resetStaffTaskFields();setNotice(staffAssignNotice,'Task assigned. It will appear in the staff workspace. No external message was sent.','success');}
+    if(session===staffSession&&staffEditUid===uid)loadAssignedTasks(uid);
+  }catch(error){if(session===staffSession&&selectedBookingId===id)setNotice(staffAssignNotice,error.message||'Could not assign staff task.','error');}
+  finally{if(session===staffSession){staffTaskBusy=false;staffTaskFields.disabled=!staffReady;renderStaffTaskPreview();}}
+}
+function resetStaff(){
+  staffSession++;staffProfiles=new Map();staffReady=false;staffBusy=false;staffTaskBusy=false;staffProfileDirty=false;staffTaskDirty=false;
+  staffPanel.open=false;staffTaskPanel.open=false;staffProfileEditor();staffFields.disabled=true;staffTaskFields.disabled=true;staffEl('staffProfileList').replaceChildren();clearNotice(staffNotice);clearNotice(staffAssignNotice);
+}
+
 function resourceInput(){
   return {name:resourceEl('resourceName').value,type:resourceEl('resourceType').value,availability:resourceEl('resourceAvailability').value,area:resourceEl('resourceArea').value,phone:resourceEl('resourcePhone').value,email:resourceEl('resourceEmail').value,notes:resourceEl('resourceNotes').value};
 }
@@ -1306,6 +1449,20 @@ document.addEventListener('keydown', event => {
   }
   keepFocusInsideDetailModal(event);
 });
+staffPanel.addEventListener('toggle',()=>{if(staffPanel.open)loadStaff();});
+staffTaskPanel.addEventListener('toggle',()=>{if(staffTaskPanel.open&&selectedBooking())loadStaff();});
+staffEl('staffReload').addEventListener('click',()=>loadStaff(true));
+staffEl('staffSave').addEventListener('click',saveStaffProfile);
+staffEl('staffNew').addEventListener('click',()=>{if(!staffProfileDirty||window.confirm('Discard unsaved staff profile edits?'))staffProfileEditor();});
+staffFields.addEventListener('input',()=>{staffProfileDirty=true;});
+staffFields.addEventListener('change',()=>{staffProfileDirty=true;});
+staffEl('staffProfileList').addEventListener('click',e=>{const b=e.target.closest('[data-staff-edit]');if(b&&!staffBusy&&(!staffProfileDirty||window.confirm('Discard unsaved staff profile edits?')))staffProfileEditor(b.dataset.staffEdit);});
+staffEl('staffTaskReload').addEventListener('click',()=>loadAssignedTasks());
+staffEl('staffTaskList').addEventListener('click',e=>{const b=e.target.closest('[data-withdraw-task]');if(b)withdrawStaffTask(b.dataset.withdrawTask);});
+staffEl('staffAssignee').addEventListener('change',()=>{staffTaskDirty=true;refreshStaffCategories();});
+staffTaskFields.addEventListener('input',()=>{staffTaskDirty=true;renderStaffTaskPreview();});
+staffTaskFields.addEventListener('change',()=>{staffTaskDirty=true;renderStaffTaskPreview();});
+staffEl('staffAssign').addEventListener('click',assignStaffTask);
 resourcePanel.addEventListener('toggle',()=>{if(resourcePanel.open)loadResources();});
 opsPanel.addEventListener('toggle',()=>{if(opsPanel.open&&selectedBooking())loadResources();});
 resourceEl('resourceReload').addEventListener('click',()=>loadResources(true));
@@ -1375,6 +1532,7 @@ onAuthStateChanged(auth, async user => {
     bookings = [];
     resetAnalytics();
     resetResources();
+    resetStaff();
     closeBookingDetails();
     return;
   }

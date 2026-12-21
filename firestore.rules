@@ -174,17 +174,7 @@ service cloud.firestore {
     function validTripPortal(token) {
       let p = request.resource.data;
       let keys = ['schemaVersion','bookingRef','experienceName','bookingStatus','departure','endDate','travellers','duration','location','quoteNumber','quoteVersion','quoteValidUntil','currency','totalMinor','depositMinor','netMinor','outstandingMinor','creditMinor','itinerary','inclusions','exclusions','instructions','expiresAt','publishedAt'];
-      return token.matches('^[a-f0-9]{64}
-      allow read: if signedIn() && request.auth.uid == userId;
-      allow write: if false;
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
+      return token.matches('^[a-f0-9]{64}$')
         && p.keys().hasAll(keys) && p.keys().hasOnly(keys)
         && p.schemaVersion == 1
         && p.bookingRef is string && p.bookingRef.size() <= 40
@@ -210,17 +200,7 @@ service cloud.firestore {
     }
 
     match /tripPortals/{token} {
-      allow get: if isAdmin() || (token.matches('^[a-f0-9]{64}
-      allow read: if signedIn() && request.auth.uid == userId;
-      allow write: if false;
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
+      allow get: if isAdmin() || (token.matches('^[a-f0-9]{64}$')
         && resource.data.expiresAt is timestamp && resource.data.expiresAt > request.time);
       allow list: if isAdmin();
       allow create, update: if isAdmin() && validTripPortal(token);
@@ -238,6 +218,82 @@ service cloud.firestore {
         && request.resource.data.payload is string
         && request.resource.data.payload.size() <= 200000
         && request.resource.data.updatedAt == request.time;
+    }
+
+
+    // Staff access is separate from the legacy administrator collection.
+    function isStaffAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+    function validStaffProfile(uid) {
+      let p = request.resource.data;
+      let keys = ['schemaVersion','name','role','active','revision','updatedAt'];
+      return !exists(/databases/$(database)/documents/admins/$(uid))
+        && p.keys().hasAll(keys) && p.keys().hasOnly(keys)
+        && p.schemaVersion == 1 && p.name is string && p.name.size() >= 1 && p.name.size() <= 120
+        && p.role in ['sales','operations','guide'] && p.active is bool
+        && p.revision is int && p.revision > 0 && p.updatedAt == request.time;
+    }
+    function staffProfileExists(uid) {
+      return exists(/databases/$(database)/documents/staffProfiles/$(uid));
+    }
+    function staffProfile(uid) {
+      return get(/databases/$(database)/documents/staffProfiles/$(uid)).data;
+    }
+    function staffRoleMatches(uid, role) {
+      return signedIn() && request.auth.uid == uid && staffProfileExists(uid)
+        && staffProfile(uid).active == true && role in ['sales','operations','guide']
+        && staffProfile(uid).role == role;
+    }
+    function validStaffCategory(role, category) {
+      return (role == 'sales' && category in ['Enquiry follow-up','Prepare proposal','Customer follow-up'])
+        || (role == 'operations' && category in ['Supplier arrangements','Trip preparation','Coordinate logistics'])
+        || (role == 'guide' && category in ['Review assignment','Confirm availability','Pre-departure check','Trip update']);
+    }
+    function validNewStaffTask(uid) {
+      let p = request.resource.data;
+      let keys = ['schemaVersion','role','bookingRef','experienceName','departure','travellers','category','title','instructions','status','staffNote','createdAt','updatedAt','staffUpdatedAt'];
+      return staffProfileExists(uid) && staffProfile(uid).active == true
+        && p.role == staffProfile(uid).role && validStaffCategory(p.role,p.category)
+        && p.keys().hasAll(keys) && p.keys().hasOnly(keys) && p.schemaVersion == 1
+        && p.bookingRef is string && p.bookingRef.size() <= 40
+        && p.experienceName is string && p.experienceName.size() <= 160
+        && p.departure is string && p.departure.size() <= 10
+        && (p.travellers == null || (p.travellers is int && p.travellers >= 1 && p.travellers <= 100))
+        && p.title is string && p.title.size() >= 1 && p.title.size() <= 120
+        && p.instructions is string && p.instructions.size() >= 1 && p.instructions.size() <= 2500
+        && p.status == 'Assigned' && p.staffNote == ''
+        && p.createdAt == request.time && p.updatedAt == request.time && p.staffUpdatedAt == null;
+    }
+    function validStaffProgress(uid) {
+      let p = request.resource.data;
+      return staffRoleMatches(uid,resource.data.role)
+        && p.diff(resource.data).affectedKeys().hasOnly(['status','staffNote','updatedAt','staffUpdatedAt'])
+        && ((resource.data.status == 'Assigned' && p.status in ['In progress','Blocked','Completed'])
+          || (resource.data.status == 'In progress' && p.status in ['Blocked','Completed'])
+          || (resource.data.status == 'Blocked' && p.status in ['In progress','Completed']))
+        && p.staffNote is string && p.staffNote.size() <= 2000
+        && p.updatedAt == request.time && p.staffUpdatedAt == request.time;
+    }
+    function validStaffWithdrawal() {
+      let p = request.resource.data;
+      return resource.data.status != 'Withdrawn'
+        && p.diff(resource.data).affectedKeys().hasOnly(['status','instructions','updatedAt'])
+        && p.status == 'Withdrawn' && p.instructions == '' && p.updatedAt == request.time;
+    }
+    match /staffProfiles/{uid} {
+      allow get: if isStaffAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isStaffAdmin();
+      allow create: if isStaffAdmin() && validStaffProfile(uid) && request.resource.data.revision == 1;
+      allow update: if isStaffAdmin() && validStaffProfile(uid) && request.resource.data.revision == resource.data.revision + 1;
+      match /tasks/{taskId} {
+        allow get, list: if isStaffAdmin() || staffRoleMatches(uid,resource.data.role);
+        allow create: if isStaffAdmin() && validNewStaffTask(uid);
+        allow update: if (isStaffAdmin() && validStaffWithdrawal()) || validStaffProgress(uid);
+      }
     }
 
     match /admins/{userId} {

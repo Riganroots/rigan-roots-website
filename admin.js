@@ -15,9 +15,17 @@ import {
   query,
   serverTimestamp,
   startAfter,
-  updateDoc
+  updateDoc,
+  runTransaction
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
+import { paymentSummary, minor, formatMinor, appendPayment } from './booking-payments.js?v=payments-20261221';
+
+const paymentFilter = document.getElementById('paymentFilter');
+const paymentFields = document.getElementById('paymentFields');
+const paymentNotice = document.getElementById('paymentNotice');
+const paymentAmount = document.getElementById('paymentAmount');
+let paymentBusy = false;
 const loginView = document.getElementById('loginView');
 const dashboardView = document.getElementById('dashboardView');
 const loginForm = document.getElementById('loginForm');
@@ -213,7 +221,7 @@ function currentFilteredBookings() {
       item.nationality,
       item.tripType
     ].join(' ').toLowerCase();
-    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status);
+    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status) && (paymentFilter.value === 'All' || paymentFilter.value === paymentSummary(item).status);
   });
 }
 
@@ -383,6 +391,7 @@ function renderBookings() {
 
   rowsEl.innerHTML = filtered.map(item => {
     const options = STATUSES.map(s => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${s}</option>`).join('');
+    const pay = paymentSummary(item);
     const wa = bookingWhatsApp(item);
     const email = String(item.email || '').trim();
     return `
@@ -397,6 +406,7 @@ function renderBookings() {
           ${email ? `<a class="email-link" href="mailto:${encodeURIComponent(email)}">Email</a>` : ''}
         </td>
         <td><select class="status-select" data-booking-id="${escapeHtml(item.id)}">${options}</select></td>
+        <td><strong>${escapeHtml(pay.status)}</strong><div class="small">${pay.entries.length ? escapeHtml(formatMinor(pay.balance,pay.currency) + " due") : "No receipts recorded"}</div></td>
         <td><span class="next-action">${escapeHtml(nextActionFor(item))}</span></td>
         <td>${escapeHtml(formatDate(item.createdAt))}</td>
         <td><button class="btn btn-outline btn-small view-booking" type="button" data-booking-id="${escapeHtml(item.id)}">View details</button></td>
@@ -507,6 +517,8 @@ function openBookingDetails(id) {
   customerMessage.value = buildCustomerFollowup(item);
   openWhatsAppDraft.disabled = !item.phone;
   openEmailDraft.disabled = !item.email;
+  resetPaymentFields();
+  renderPayments(item);
   detailModal.hidden = false;
   detailModal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -520,6 +532,9 @@ function closeBookingDetails() {
 
   detailModal.hidden = true;
   selectedBookingId = null;
+  clearNotice(paymentNotice);
+  document.getElementById('paymentHistory').replaceChildren();
+  document.getElementById('paymentSummary').replaceChildren();
   customerMessage.value = '';
   document.body.style.overflow = '';
   clearNotice(detailNotice);
@@ -536,10 +551,63 @@ function closeBookingDetails() {
   }
 }
 
+function resetPaymentFields() {
+  document.getElementById('paymentKind').value = 'receipt';
+  paymentAmount.value = '';
+  const now = new Date();
+  document.getElementById('paymentDate').value = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  document.getElementById('paymentMethod').value = 'Bank transfer';
+  document.getElementById('paymentReference').value = '';
+  clearNotice(paymentNotice);
+}
+
+function renderPayments(item) {
+  const s=paymentSummary(item);
+  const values=[['Recorded status',s.status],['Trip total',formatMinor(s.total,s.currency)],['Requested deposit',formatMinor(s.deposit,s.currency)],['Net received',formatMinor(s.net,s.currency)],['Outstanding',formatMinor(s.balance,s.currency)]];
+  if(s.credit) values.push(['Overpayment',formatMinor(s.credit,s.currency)]);
+  document.getElementById('paymentSummary').innerHTML=values.map(([label,value])=>'<div><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong></div>').join('');
+  document.getElementById('paymentHistory').innerHTML=s.entries.length ? [...s.entries].reverse().map(e=>'<div class="payment-entry"><strong>'+escapeHtml((e.kind==='refund'?'Refund: ':'Received: ')+formatMinor(e.amountMinor,s.currency))+'</strong><small>'+escapeHtml(e.date+' · '+e.method+' · '+e.reference)+'</small><small>'+escapeHtml('Recorded by '+(e.recordedBy||'Admin')+' · '+formatDate(e.recordedAt))+'</small></div>').join('') : '<p>No verified receipts or refunds have been recorded for this booking.</p>';
+  document.getElementById('paymentCurrency').textContent='('+s.currency+')';
+  paymentAmount.step=s.currency==='JPY'?'1':'0.01';
+  paymentFields.disabled=paymentBusy||!s.total||s.status==='Review ledger';
+  document.getElementById('paymentHelp').textContent=s.entries.length?'Ledger entries are permanent. Record an actual refund separately; the quote total and currency are locked once a payment is recorded.':'Save the quoted total first. Existing booking statuses are not proof of payment.';
+}
+
+async function recordPayment() {
+  const item=selectedBooking();
+  if(!item||paymentBusy)return;
+  const id=item.id,s=paymentSummary(item),user=auth.currentUser;
+  if(!user)return;
+  const entry={id:crypto.randomUUID(),kind:document.getElementById('paymentKind').value,amountMinor:minor(paymentAmount.value,s.currency),currency:s.currency,date:document.getElementById('paymentDate').value,method:document.getElementById('paymentMethod').value,reference:document.getElementById('paymentReference').value.trim(),recordedAt:new Date().toISOString(),recordedBy:user.email||user.uid};
+  try {appendPayment(item,entry);} catch(error){setNotice(paymentNotice,error.message,'error');return;}
+  paymentBusy=true; paymentFields.disabled=true; clearNotice(paymentNotice);
+  try {
+    const ref=doc(db,'bookings',id);
+    const ledger=await runTransaction(db,async tx=>{
+      const snapshot=await tx.get(ref);
+      if(!snapshot.exists())throw new Error('Booking no longer exists.');
+      const live=snapshot.data(), current=paymentSummary(live);
+      if(current.total!==s.total||current.currency!==s.currency)throw new Error('Quote changed. Refresh and review the current total first.');
+      const result=appendPayment(live,entry);
+      tx.update(ref,{paymentLedger:result,updatedAt:serverTimestamp()});
+      return result;
+    });
+    const target=bookings.find(b=>b.id===id);
+    if(target){target.paymentLedger=ledger;renderBookings();}
+    if(selectedBookingId===id && auth.currentUser?.uid===user.uid){resetPaymentFields();setNotice(paymentNotice,'Transaction recorded. No money was transferred.','success');}
+  } catch(error) {
+    if(selectedBookingId===id) setNotice(paymentNotice,error.message||'Could not record the transaction. Refresh before retrying.','error');
+  } finally {
+    paymentBusy=false;
+    if(selectedBooking())renderPayments(selectedBooking());
+  }
+}
+
 async function saveBookingOperations() {
   if (!selectedBookingId) return;
   const item = bookings.find(booking => booking.id === selectedBookingId);
   if (!item) return;
+  const id=selectedBookingId;
   const button = document.getElementById('saveOpsBtn');
   button.disabled = true;
   clearNotice(detailNotice);
@@ -553,20 +621,28 @@ async function saveBookingOperations() {
   }
 
   try {
-    await updateDoc(doc(db, 'bookings', selectedBookingId), {
-      quotedAmount: amount,
-      quotedCurrency: quotedCurrency.value,
-      internalNotes: internalNotes.value.trim().slice(0, 5000),
-      updatedAt: serverTimestamp()
+    const currency=quotedCurrency.value, notes=internalNotes.value.trim().slice(0,5000);
+    const ref=doc(db,'bookings',id);
+    const ledger=await runTransaction(db,async tx=>{
+      const snapshot=await tx.get(ref);
+      if(!snapshot.exists())throw new Error('Booking no longer exists.');
+      const live=snapshot.data();
+      if(live.paymentLedger && (minor(amount,currency)!==live.paymentLedger.totalMinor||currency!==live.paymentLedger.currency))throw new Error('The total and currency cannot change after payments have been recorded.');
+      tx.update(ref,{quotedAmount:amount,quotedCurrency:currency,internalNotes:notes,updatedAt:serverTimestamp()});
+      return live.paymentLedger || null;
     });
     item.quotedAmount = amount;
-    item.quotedCurrency = quotedCurrency.value;
-    item.internalNotes = internalNotes.value.trim().slice(0, 5000);
+    item.quotedCurrency = currency;
+    item.internalNotes = notes;
+    if(ledger)item.paymentLedger=ledger;
+    renderBookings();
+    if(selectedBookingId!==id)return;
+    renderPayments(item);
     regenerateCustomerMessage();
     setNotice(detailNotice, 'Quote and internal notes saved.', 'success');
   } catch (error) {
     console.error(error);
-    setNotice(detailNotice, 'Could not save booking operations data.', 'error');
+    if(selectedBookingId===id)setNotice(detailNotice, error.message || 'Could not save booking operations data.', 'error');
   } finally {
     button.disabled = false;
   }
@@ -612,12 +688,13 @@ function exportCsv() {
     return;
   }
   const headers = [
-    'Booking Ref','Status','Traveller','Nationality','Phone','Email','Experience','Travel Date','Travellers','Trip Type','Preferred Contact','Quoted Amount','Currency','Special Requests','Internal Notes','Created'
+    'Booking Ref','Status','Traveller','Nationality','Phone','Email','Experience','Travel Date','Travellers','Trip Type','Preferred Contact','Quoted Amount','Currency','Payment Record Status','Net Received','Outstanding','Overpayment','Ledger Currency','Special Requests','Internal Notes','Created'
   ];
   const lines = [headers.map(csvCell).join(',')];
   filtered.forEach(item => {
+    const p=paymentSummary(item);
     lines.push([
-      item.bookingRef,item.status,item.fullName,item.nationality,item.phone,item.email,item.experienceName,item.travelDate,item.travellers,item.tripType,item.preferredContact,item.quotedAmount ?? '',item.quotedCurrency || '',item.specialRequests || '',item.internalNotes || '',formatDate(item.createdAt)
+      item.bookingRef,item.status,item.fullName,item.nationality,item.phone,item.email,item.experienceName,item.travelDate,item.travellers,item.tripType,item.preferredContact,item.quotedAmount ?? '',item.quotedCurrency || '',p.status,p.entries.length?p.net/100:'',p.entries.length&&p.balance!==null?p.balance/100:'',p.entries.length?p.credit/100:'',p.entries.length?p.currency:'',item.specialRequests || '',item.internalNotes || '',formatDate(item.createdAt)
     ].map(csvCell).join(','));
   });
   const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -680,6 +757,7 @@ async function loadBookings(append = false) {
         detailStatus.value = refreshedSelected.status || 'New';
         nextActionHint.textContent = nextActionFor(refreshedSelected);
         renderStatusHistory(refreshedSelected);
+        renderPayments(refreshedSelected);
         customerMessage.value = buildCustomerFollowup(refreshedSelected);
       }
     }
@@ -740,6 +818,8 @@ document.addEventListener('keydown', event => {
 });
 searchInput.addEventListener('input', renderBookings);
 statusFilter.addEventListener('change', renderBookings);
+paymentFilter.addEventListener('change',renderBookings);
+document.getElementById('recordPayment').addEventListener('click',recordPayment);
 statFilters.forEach(button => {
   button.addEventListener('click', () => {
     statusFilter.value = button.dataset.status || 'All';
@@ -753,6 +833,7 @@ saveStatusBtn.addEventListener('click', async () => {
 document.getElementById('clearFilters').addEventListener('click', () => {
   searchInput.value = '';
   statusFilter.value = 'All';
+  paymentFilter.value = 'All';
   renderBookings();
 });
 

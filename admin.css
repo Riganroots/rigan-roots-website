@@ -546,3 +546,23 @@ td { font-size: 13px; }
 .admin-home-visibility{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin-bottom:14px}
 .admin-home-manager [data-home-edit-field][hidden]{display:none!important}
 @media (max-width:700px){.admin-home-manager .admin-home-features,.admin-home-visibility{grid-template-columns:minmax(0,1fr)}}
+
+/* Manual payment ledger */
+@media (min-width: 801px) {.controls{grid-template-columns:minmax(200px,1fr) minmax(135px,180px) minmax(160px,205px) auto}}
+.payment-ledger{margin-top:22px;padding:20px;border:1px solid #d8e3d9;border-radius:20px;background:#f7faf7}
+.payment-ledger h3{margin:0 0 6px;color:var(--green)}
+.payment-ledger p{font-size:13px;line-height:1.5;color:var(--muted)}
+.payment-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0}
+.payment-summary div{background:white;border:1px solid var(--border);padding:12px;border-radius:10px;overflow-wrap:anywhere}
+.payment-summary span{display:block;font-size:12px;color:var(--muted)}
+.payment-summary strong{display:block;margin-top:5px;color:var(--green)}
+.payment-history{display:grid;gap:8px;margin-bottom:16px;max-height:290px;overflow:auto}
+.payment-entry{background:#fff;border:1px solid var(--border);border-radius:9px;padding:10px;overflow-wrap:anywhere}
+.payment-entry small{display:block;color:var(--muted);margin-top:4px}
+.payment-ledger fieldset{margin:0;padding:12px;border:1px solid var(--border);border-radius:12px;min-width:0}
+.payment-ledger legend,.payment-ledger label{font-size:13px;font-weight:700;color:var(--green)}
+.payment-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.payment-ledger input,.payment-ledger select{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #d7ded8;border-radius:9px;background:white;color:var(--text)}
+.payment-reference{grid-column:1/-1}
+.payment-help{margin-bottom:0}
+@media(max-width:600px){.payment-ledger{padding:14px}.payment-inputs{grid-template-columns:1fr}.payment-ledger input,.payment-ledger select{font-size:16px}}

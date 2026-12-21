@@ -21,6 +21,15 @@ import {
 
 import { paymentSummary, minor, formatMinor, appendPayment } from './booking-payments.js?v=payments-20261221';
 
+import { OPS_STATES, COST_TYPES, CHECKLIST, CURRENCIES, getPlan, normalizePlan, costSummary, costExport } from './trip-operations.js?v=operations-20261221';
+
+const opsFilter=document.getElementById('operationsFilter');
+const opsPanel=document.getElementById('tripOperations');
+const opsFields=document.getElementById('operationsFields');
+const opsNotice=document.getElementById('opsNotice');
+const opsList=document.getElementById('opsExpenseList');
+const opEl=id=>document.getElementById(id);
+let opsRevision=0,opsDirty=false,opsBusy=false;
 const paymentFilter = document.getElementById('paymentFilter');
 const paymentFields = document.getElementById('paymentFields');
 const paymentNotice = document.getElementById('paymentNotice');
@@ -221,7 +230,7 @@ function currentFilteredBookings() {
       item.nationality,
       item.tripType
     ].join(' ').toLowerCase();
-    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status) && (paymentFilter.value === 'All' || paymentFilter.value === paymentSummary(item).status);
+    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status) && (paymentFilter.value === 'All' || paymentFilter.value === paymentSummary(item).status) && (opsFilter.value === 'All' || opsFilter.value === getPlan(item).status);
   });
 }
 
@@ -392,6 +401,7 @@ function renderBookings() {
   rowsEl.innerHTML = filtered.map(item => {
     const options = STATUSES.map(s => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${s}</option>`).join('');
     const pay = paymentSummary(item);
+    const ops = getPlan(item);
     const wa = bookingWhatsApp(item);
     const email = String(item.email || '').trim();
     return `
@@ -407,6 +417,7 @@ function renderBookings() {
         </td>
         <td><select class="status-select" data-booking-id="${escapeHtml(item.id)}">${options}</select></td>
         <td><strong>${escapeHtml(pay.status)}</strong><div class="small">${pay.entries.length ? escapeHtml(formatMinor(pay.balance,pay.currency) + " due") : "No receipts recorded"}</div></td>
+        <td><strong>${escapeHtml(ops.status)}</strong><div class="small">${escapeHtml((item.tripOperations?.departure ? "Departure: " : "Requested: ") + (ops.departure || "—"))}</div></td>
         <td><span class="next-action">${escapeHtml(nextActionFor(item))}</span></td>
         <td>${escapeHtml(formatDate(item.createdAt))}</td>
         <td><button class="btn btn-outline btn-small view-booking" type="button" data-booking-id="${escapeHtml(item.id)}">View details</button></td>
@@ -519,6 +530,8 @@ function openBookingDetails(id) {
   openEmailDraft.disabled = !item.email;
   resetPaymentFields();
   renderPayments(item);
+  opsPanel.open=false;
+  loadOperationsFields(item);
   detailModal.hidden = false;
   detailModal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -529,6 +542,11 @@ function openBookingDetails(id) {
 
 function closeBookingDetails() {
   if (detailModal.hidden) return;
+  if (auth.currentUser && opsDirty && !opsBusy && !window.confirm('Discard unsaved trip plan changes?')) return;
+  opsDirty=false;
+  opsPanel.open=false;
+  opsList.replaceChildren();
+  clearNotice(opsNotice);
 
   detailModal.hidden = true;
   selectedBookingId = null;
@@ -549,6 +567,111 @@ function closeBookingDetails() {
   ) {
     focusTarget.focus({ preventScroll: true });
   }
+}
+
+function addExpenseRow(entry={},markDirty=true) {
+  if(opsList.children.length>=50){setNotice(opsNotice,'Up to 50 expense lines per booking.','error');return;}
+  const row=document.createElement('div');
+  row.className='ops-expense-row';
+  const selectOptions=(values,current)=>values.map(value=>'<option'+(value===current?' selected':'')+'>'+escapeHtml(value)+'</option>').join('');
+  const defaultCurrency=CURRENCIES.includes(selectedBooking()?.quotedCurrency)?selectedBooking().quotedCurrency:'NPR';
+  row.innerHTML='<div class="ops-expense-grid"><label>Category<select data-expense="category">'+selectOptions(COST_TYPES,entry.category)+'</select></label>'+
+    '<label>Currency<select data-expense="currency">'+selectOptions(CURRENCIES,entry.currency||defaultCurrency)+'</select></label>'+
+    '<label class="ops-wide">Supplier / description<input data-expense="supplier" maxlength="120"></label>'+
+    '<label>Planned cost<input data-expense="planned" type="number" min="0" step="0.01" inputmode="decimal"></label>'+
+    '<label>Actual cost<input data-expense="actual" type="number" min="0" step="0.01" inputmode="decimal"></label></div>'+
+    '<button type="button" class="btn btn-outline btn-small" data-remove-expense>Remove expense</button>';
+  const field=key=>row.querySelector('[data-expense="'+key+'"]');
+  field('supplier').value=entry.supplier||'';
+  field('planned').value=entry.plannedMinor===null||entry.plannedMinor===undefined?'':String(entry.plannedMinor/100);
+  field('actual').value=entry.actualMinor===null||entry.actualMinor===undefined?'':String(entry.actualMinor/100);
+  opsList.append(row);
+  if(markDirty){markOperationsDirty();field('supplier').focus();}
+}
+function readOperationsFields(){
+  return {status:opEl('opsStatus').value,departure:opEl('opsDeparture').value,endDate:opEl('opsEndDate').value,
+    guide:opEl('opsGuide').value,driver:opEl('opsDriver').value,hotel:opEl('opsHotel').value,notes:opEl('opsNotes').value,
+    checks:[...opEl('opsChecklist').querySelectorAll('input:checked')].map(input=>input.value),
+    expenses:[...opsList.children].map(row=>Object.fromEntries([...row.querySelectorAll('[data-expense]')].map(field=>[field.dataset.expense,field.value])))};
+}
+function renderOperationsCosts(item=selectedBooking()){
+  if(!item)return;
+  const container=opEl('opsCostSummary');
+  try{
+    const plan=normalizePlan(readOperationsFields()),summary=costSummary(item,plan);
+    const lines=Object.entries(summary.totals).map(([currency,t])=>'<div><strong>'+escapeHtml(currency)+'</strong> · Planned '+escapeHtml(formatMinor(t.planned,currency))+' ('+t.plannedCount+'/'+t.count+' entered) · Actual '+escapeHtml(formatMinor(t.actual,currency))+' ('+t.actualCount+'/'+t.count+' entered)</div>');
+    if(summary.plannedMargin!==null)lines.push('<div><strong>Estimated margin on planned costs:</strong> '+escapeHtml(formatMinor(summary.plannedMargin,summary.currency))+'</div>');
+    if(summary.actualMargin!==null)lines.push('<div><strong>Quote less recorded actual costs:</strong> '+escapeHtml(formatMinor(summary.actualMargin,summary.currency))+'</div>');
+    container.innerHTML=lines.join('')||'<p>No supplier costs entered.</p>';
+  }catch{container.textContent='Complete valid expense details to calculate totals.';}
+}
+function markOperationsDirty(){
+  if(!selectedBooking()||opsBusy)return;
+  opsDirty=true;
+  opEl('operationsSummaryLabel').textContent='Unsaved changes';
+  renderOperationsCosts();
+}
+function loadOperationsFields(item){
+  const plan=getPlan(item);
+  opsRevision=Number.isInteger(plan.revision)?plan.revision:0;
+  opsDirty=false;
+  opsFields.disabled=opsBusy;
+  for(const [key,id] of Object.entries({status:'opsStatus',departure:'opsDeparture',endDate:'opsEndDate',guide:'opsGuide',driver:'opsDriver',hotel:'opsHotel',notes:'opsNotes'}))opEl(id).value=plan[key]||'';
+  opEl('opsTravellers').textContent=String(item.travellers||'—');
+  opEl('opsChecklist').replaceChildren();
+  for(const [key,label] of CHECKLIST){
+    const wrap=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.value=key;input.checked=plan.checks?.includes(key)||false;
+    wrap.append(input,document.createTextNode(label));opEl('opsChecklist').append(wrap);
+  }
+  opsList.replaceChildren();
+  for(const expense of (Array.isArray(plan.expenses)?plan.expenses:[]))addExpenseRow(expense,false);
+  opEl('operationsSummaryLabel').textContent=plan.status+' · '+(plan.checks?.length||0)+'/'+CHECKLIST.length+' checks';
+  renderOperationsCosts(item);
+}
+async function saveOperations(){
+  const item=selectedBooking(),user=auth.currentUser;
+  if(!item||!user||opsBusy)return;
+  let data;
+  try{data=normalizePlan(readOperationsFields());}catch(error){setNotice(opsNotice,error.message,'error');return;}
+  const id=item.id,revision=opsRevision;
+  opsBusy=true;opsFields.disabled=true;clearNotice(opsNotice);
+  try{
+    const ref=doc(db,'bookings',id);
+    const saved=await runTransaction(db,async tx=>{
+      const snapshot=await tx.get(ref);
+      if(!snapshot.exists())throw new Error('Booking no longer exists.');
+      const live=snapshot.data(),current=getPlan(live);
+      if(current.revision!==revision)throw new Error('Another session changed this plan. Reload the saved plan before editing again.');
+      const next={...data,revision:revision+1,updatedAt:new Date().toISOString(),updatedBy:user.email||user.uid};
+      tx.update(ref,{tripOperations:next,updatedAt:serverTimestamp()});
+      return next;
+    });
+    const target=bookings.find(b=>b.id===id);
+    if(target){target.tripOperations=saved;renderBookings();}
+    if(selectedBookingId===id && auth.currentUser?.uid===user.uid){
+      loadOperationsFields(target||{...item,tripOperations:saved});
+      setNotice(opsNotice,'Trip operations saved. Nothing was sent to the customer.','success');
+    }
+  }catch(error){if(selectedBookingId===id)setNotice(opsNotice,error.message||'Could not save the trip plan.','error');}
+  finally{opsBusy=false;opsFields.disabled=false;}
+}
+async function reloadOperations(){
+  const item=selectedBooking(),user=auth.currentUser;
+  if(!item||!user||opsBusy)return;
+  if(opsDirty&&!window.confirm('Discard unsaved trip plan changes and reload?'))return;
+  opsBusy=true;opsFields.disabled=true;
+  try{
+    const snapshot=await getDoc(doc(db,'bookings',item.id));
+    if(!snapshot.exists())throw new Error('Booking no longer exists.');
+    if(selectedBookingId!==item.id||auth.currentUser?.uid!==user.uid)return;
+    const latest={id:item.id,...snapshot.data()};
+    const target=bookings.find(b=>b.id===item.id);
+    if(target)target.tripOperations=latest.tripOperations;
+    loadOperationsFields(target||latest);renderBookings();
+    setNotice(opsNotice,'Saved plan reloaded.','success');
+  }catch(error){if(selectedBookingId===item.id)setNotice(opsNotice,error.message||'Could not reload the plan.','error');}
+  finally{opsBusy=false;opsFields.disabled=false;}
 }
 
 function resetPaymentFields() {
@@ -638,6 +761,7 @@ async function saveBookingOperations() {
     renderBookings();
     if(selectedBookingId!==id)return;
     renderPayments(item);
+    renderOperationsCosts(item);
     regenerateCustomerMessage();
     setNotice(detailNotice, 'Quote and internal notes saved.', 'success');
   } catch (error) {
@@ -688,13 +812,13 @@ function exportCsv() {
     return;
   }
   const headers = [
-    'Booking Ref','Status','Traveller','Nationality','Phone','Email','Experience','Travel Date','Travellers','Trip Type','Preferred Contact','Quoted Amount','Currency','Payment Record Status','Net Received','Outstanding','Overpayment','Ledger Currency','Special Requests','Internal Notes','Created'
+    'Booking Ref','Status','Traveller','Nationality','Phone','Email','Experience','Travel Date','Travellers','Trip Type','Preferred Contact','Quoted Amount','Currency','Payment Record Status','Net Received','Outstanding','Overpayment','Ledger Currency','Operations Status','Departure','End Date','Guide / Host','Driver / Transport','Accommodation','Checklist Completed','Supplier Costs by Currency','Planned Margin','Quote Less Actual Costs','Margin Currency','Special Requests','Internal Notes','Created'
   ];
   const lines = [headers.map(csvCell).join(',')];
   filtered.forEach(item => {
-    const p=paymentSummary(item);
+    const p=paymentSummary(item),o=getPlan(item),cost=costSummary(item,o);
     lines.push([
-      item.bookingRef,item.status,item.fullName,item.nationality,item.phone,item.email,item.experienceName,item.travelDate,item.travellers,item.tripType,item.preferredContact,item.quotedAmount ?? '',item.quotedCurrency || '',p.status,p.entries.length?p.net/100:'',p.entries.length&&p.balance!==null?p.balance/100:'',p.entries.length?p.credit/100:'',p.entries.length?p.currency:'',item.specialRequests || '',item.internalNotes || '',formatDate(item.createdAt)
+      item.bookingRef,item.status,item.fullName,item.nationality,item.phone,item.email,item.experienceName,item.travelDate,item.travellers,item.tripType,item.preferredContact,item.quotedAmount ?? '',item.quotedCurrency || '',p.status,p.entries.length?p.net/100:'',p.entries.length&&p.balance!==null?p.balance/100:'',p.entries.length?p.credit/100:'',p.entries.length?p.currency:'',o.status,item.tripOperations?.departure||'',o.endDate,o.guide,o.driver,o.hotel,(o.checks?.length||0)+'/'+CHECKLIST.length,costExport(item),cost.plannedMargin===null?'':cost.plannedMargin/100,cost.actualMargin===null?'':cost.actualMargin/100,(cost.plannedMargin!==null||cost.actualMargin!==null)?cost.currency:'',item.specialRequests || '',item.internalNotes || '',formatDate(item.createdAt)
     ].map(csvCell).join(','));
   });
   const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -758,6 +882,8 @@ async function loadBookings(append = false) {
         nextActionHint.textContent = nextActionFor(refreshedSelected);
         renderStatusHistory(refreshedSelected);
         renderPayments(refreshedSelected);
+        if(!opsDirty&&!opsBusy)loadOperationsFields(refreshedSelected);
+        else renderOperationsCosts(refreshedSelected);
         customerMessage.value = buildCustomerFollowup(refreshedSelected);
       }
     }
@@ -819,6 +945,13 @@ document.addEventListener('keydown', event => {
 searchInput.addEventListener('input', renderBookings);
 statusFilter.addEventListener('change', renderBookings);
 paymentFilter.addEventListener('change',renderBookings);
+opsFilter.addEventListener('change',renderBookings);
+opsFields.addEventListener('input',markOperationsDirty);
+opsFields.addEventListener('change',markOperationsDirty);
+opEl('opsAddExpense').addEventListener('click',()=>addExpenseRow());
+opsList.addEventListener('click',event=>{const button=event.target.closest('[data-remove-expense]');if(button){button.closest('.ops-expense-row').remove();markOperationsDirty();}});
+opEl('opsSave').addEventListener('click',saveOperations);
+opEl('opsReload').addEventListener('click',reloadOperations);
 document.getElementById('recordPayment').addEventListener('click',recordPayment);
 statFilters.forEach(button => {
   button.addEventListener('click', () => {
@@ -834,6 +967,7 @@ document.getElementById('clearFilters').addEventListener('click', () => {
   searchInput.value = '';
   statusFilter.value = 'All';
   paymentFilter.value = 'All';
+  opsFilter.value = 'All';
   renderBookings();
 });
 

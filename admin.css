@@ -628,3 +628,19 @@ td { font-size: 13px; }
 .analytics-table-wrap table{min-width:530px;width:100%}
 .analytics-table-wrap td,.analytics-table-wrap th{font-size:12px;padding:9px}
 @media(max-width:700px){.business-analytics{padding:13px}.analytics-header{align-items:flex-start;flex-direction:column}.analytics-grid{grid-template-columns:1fr}.analytics-controls input{font-size:16px}.analytics-financial-grid{grid-template-columns:1fr}}
+
+/* Customer snapshot publishing */
+.customer-portal{margin-top:22px;padding:18px;border:1px solid #d8e3d9;border-radius:18px;background:#f8faf7}
+.customer-portal summary{cursor:pointer;font-weight:800;color:var(--green)}
+.customer-portal summary span{font-weight:500;font-size:12px;color:var(--muted);margin-left:8px}
+.customer-portal p{font-size:13px;color:var(--muted);line-height:1.6}
+.customer-portal fieldset{border:0;padding:0;margin:0;min-width:0}
+.customer-portal legend,.customer-portal label{font-size:13px;font-weight:700;color:var(--green)}
+.portal-controls{display:grid;gap:12px;margin:10px 0}
+.portal-controls input,.portal-controls textarea{display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:white;color:var(--text);margin-top:6px}
+.portal-preview{background:white;border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.portal-preview dl{margin:0}.portal-preview dl div{display:grid;grid-template-columns:minmax(100px,140px) 1fr;gap:10px;padding:5px 0;border-bottom:1px solid #edf0ec}
+.portal-preview dt{font-weight:700;color:var(--green)}.portal-preview dd{margin:0;white-space:pre-wrap}
+.portal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.portal-link{overflow-wrap:anywhere}
+@media(max-width:600px){.customer-portal{padding:12px}.portal-controls input,.portal-controls textarea{font-size:16px}.portal-preview dl div{grid-template-columns:1fr;gap:2px}}

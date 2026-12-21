@@ -166,6 +166,67 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // Unlisted trip snapshot: high-entropy bearer token, server-side expiry, no public listing or writes.
+    function nullablePortalAmount(value) {
+      return value == null || (value is int && value >= 0 && value <= 10000000000000);
+    }
+
+    function validTripPortal(token) {
+      let p = request.resource.data;
+      let keys = ['schemaVersion','bookingRef','experienceName','bookingStatus','departure','endDate','travellers','duration','location','quoteNumber','quoteVersion','quoteValidUntil','currency','totalMinor','depositMinor','netMinor','outstandingMinor','creditMinor','itinerary','inclusions','exclusions','instructions','expiresAt','publishedAt'];
+      return token.matches('^[a-f0-9]{64}
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && p.keys().hasAll(keys) && p.keys().hasOnly(keys)
+        && p.schemaVersion == 1
+        && p.bookingRef is string && p.bookingRef.size() <= 40
+        && p.experienceName is string && p.experienceName.size() <= 160
+        && p.bookingStatus in ['Quoted','Confirmed','Paid','Completed','Cancelled']
+        && p.departure is string && p.departure.size() <= 10
+        && p.endDate is string && p.endDate.size() <= 10
+        && (p.travellers == null || (p.travellers is int && p.travellers >= 1 && p.travellers <= 100))
+        && p.duration is string && p.duration.size() <= 120
+        && p.location is string && p.location.size() <= 160
+        && p.quoteNumber is string && p.quoteNumber.size() <= 80
+        && (p.quoteVersion == null || (p.quoteVersion is int && p.quoteVersion >= 1))
+        && p.quoteValidUntil is string && p.quoteValidUntil.size() <= 10
+        && p.currency in ['','USD','NPR','EUR','GBP','JPY','INR']
+        && nullablePortalAmount(p.totalMinor) && nullablePortalAmount(p.depositMinor)
+        && nullablePortalAmount(p.netMinor) && nullablePortalAmount(p.outstandingMinor) && nullablePortalAmount(p.creditMinor)
+        && p.itinerary is string && p.itinerary.size() <= 12000
+        && p.inclusions is string && p.inclusions.size() <= 6000
+        && p.exclusions is string && p.exclusions.size() <= 6000
+        && p.instructions is string && p.instructions.size() <= 3000
+        && p.expiresAt is timestamp && p.expiresAt > request.time
+        && p.publishedAt == request.time;
+    }
+
+    match /tripPortals/{token} {
+      allow get: if isAdmin() || (token.matches('^[a-f0-9]{64}
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && resource.data.expiresAt is timestamp && resource.data.expiresAt > request.time);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && validTripPortal(token);
+      allow delete: if isAdmin();
+    }
+
     match /admins/{userId} {
       allow read: if signedIn() && request.auth.uid == userId;
       allow write: if false;

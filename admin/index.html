@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css?v=operations-20261221">
+  <link rel="stylesheet" href="/admin.css?v=analytics-20261221">
 </head>
 <body>
   <header class="admin-topbar">
@@ -248,6 +248,42 @@
       </form>
     </details>
 
+    <details class="card business-analytics" id="businessAnalytics">
+      <summary>Business analytics</summary>
+      <div class="analytics-header">
+        <div>
+          <h2>Business overview</h2>
+          <p id="analyticsCoverage" role="status">Open the report to review the bookings loaded in this dashboard.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-small" id="analyticsLoadHistory">Load more history</button>
+      </div>
+      <div class="analytics-controls">
+        <label>From month<input type="month" id="analyticsFrom"></label>
+        <label>Through month<input type="month" id="analyticsTo"></label>
+        <button type="button" class="btn btn-outline btn-small" id="analyticsReset">All loaded dates</button>
+        <button type="button" class="btn btn-outline btn-small" id="analyticsExport">Export report CSV</button>
+      </div>
+      <p class="analytics-caption">Booking reports use the month the enquiry was created (Nepal time). Cash movements use the recorded payment date. Blank dates include all loaded history.</p>
+      <div id="analyticsNotice" class="notice" role="status"></div>
+      <div id="analyticsResults">
+        <div class="analytics-kpis" id="analyticsKpis"></div>
+        <div class="analytics-grid">
+          <section><h3>Monthly enquiries and confirmed bookings</h3><div id="analyticsMonthly" class="analytics-chart"></div></section>
+          <section><h3>Current booking pipeline</h3><div id="analyticsStatuses" class="analytics-chart"></div></section>
+          <section><h3>Most requested experiences</h3><div id="analyticsPackages" class="analytics-chart"></div></section>
+          <section><h3>Guest nationality · bookings</h3><div id="analyticsNationalities" class="analytics-chart"></div></section>
+        </div>
+        <section class="analytics-finance"><h3>Booking financial summary · by currency</h3>
+          <p class="analytics-caption">Saved quote totals exclude cancelled bookings. Receipts and refunds include all booking statuses. Outstanding balances cover confirmed bookings with a valid payment ledger only. Supplier amounts are recorded expenses; margins are estimates for comparable, complete cost lines and are not verified profit.</p>
+          <div id="analyticsFinance" class="analytics-financial-grid"></div>
+        </section>
+        <section class="analytics-finance"><h3>Recorded cash movements by payment month</h3>
+          <p class="analytics-caption">Includes receipts and refunds recorded within the selected months, even if their booking was created earlier. No bank account or payment gateway is connected.</p>
+          <div id="analyticsCash" class="analytics-table-wrap"></div>
+        </section>
+      </div>
+    </details>
+
     <section class="stats" aria-label="Booking pipeline filters">
       <button class="stat card stat-filter is-active" type="button" data-status="All"><span>Loaded</span><strong id="statTotal">0</strong><small>Bookings in view</small></button>
       <button class="stat card stat-filter" type="button" data-status="New"><span>New</span><strong id="statNew">0</strong><small>Needs first contact</small></button>
@@ -461,7 +497,7 @@
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/site-content.js?v=homepage-20261221"></script>
   <script type="module" src="/admin-content.js?v=homepage-20261221"></script>
-  <script type="module" src="/admin.js?v=operations-20261221"></script>
+  <script type="module" src="/admin.js?v=analytics-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>

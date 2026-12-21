@@ -23,6 +23,17 @@ import { paymentSummary, minor, formatMinor, appendPayment } from './booking-pay
 
 import { OPS_STATES, COST_TYPES, CHECKLIST, CURRENCIES, getPlan, normalizePlan, costSummary, costExport } from './trip-operations.js?v=operations-20261221';
 
+import { buildAnalytics } from './business-analytics.js?v=analytics-20261221';
+
+const analyticsPanel=document.getElementById('businessAnalytics');
+const analyticsFrom=document.getElementById('analyticsFrom');
+const analyticsTo=document.getElementById('analyticsTo');
+const analyticsNotice=document.getElementById('analyticsNotice');
+const analyticsLoadHistory=document.getElementById('analyticsLoadHistory');
+const analyticsExport=document.getElementById('analyticsExport');
+let analyticsLoading=false;
+let analyticsReady=false;
+let analyticsLoadedAt='';
 const opsFilter=document.getElementById('operationsFilter');
 const opsPanel=document.getElementById('tripOperations');
 const opsFields=document.getElementById('operationsFields');
@@ -395,7 +406,110 @@ async function updateBookingStatus(id, newStatus, control = null) {
   }
 }
 
+function analyticsEmpty(message='No matching records.') {
+  return '<p class="analytics-caption">'+escapeHtml(message)+'</p>';
+}
+function analyticsBars(rows){
+  if(!rows.length||!rows.some(row=>row[1]>0))return analyticsEmpty();
+  const max=Math.max(...rows.map(row=>row[1]),1);
+  return rows.map(([label,count])=>'<div class="analytics-bar-row"><div class="analytics-bar-label"><span>'+escapeHtml(label)+'</span><strong>'+count+'</strong></div><div class="analytics-bar-track" aria-hidden="true"><div class="analytics-bar-total" style="width:'+(100*count/max)+'%"></div></div></div>').join('');
+}
+function analyticsFinancialRows(currency,f){
+  const money=value=>formatMinor(value,currency);
+  return [
+    ['Saved quotes (non-cancelled)',f.quotedCount?money(f.quoteTotal)+' · '+f.quotedCount+' bookings':'—'],
+    ['Confirmed / paid / completed quotes',f.confirmedQuoteCount?money(f.confirmedQuote)+' · '+f.confirmedQuoteCount:'—'],
+    ['Recorded receipts',f.ledgerCount?money(f.received):'—'],
+    ['Recorded refunds',f.ledgerCount?money(f.refunded):'—'],
+    ['Net recorded receipts',f.ledgerCount?money(f.net):'—'],
+    ['Tracked outstanding · confirmed',f.trackedConfirmed?money(f.outstanding)+' · '+f.trackedConfirmed+' bookings':'—'],
+    ['Tracked overpayments · confirmed',f.trackedConfirmed?money(f.credit):'—'],
+    ['Planned supplier costs',f.plannedCount?money(f.plannedCost)+' · '+f.plannedCount+'/'+f.costCount+' lines':'—'],
+    ['Actual supplier costs',f.actualCount?money(f.actualCost)+' · '+f.actualCount+'/'+f.costCount+' lines':'—'],
+    ['Estimated margin · planned costs',f.plannedMarginCount?money(f.plannedMargin)+' · '+f.plannedMarginCount+' bookings':'—'],
+    ['Quote less actual costs',f.actualMarginCount?money(f.actualMargin)+' · '+f.actualMarginCount+' bookings':'—']
+  ];
+}
+function renderAnalytics(){
+  if(!analyticsPanel.open)return;
+  const coverage=document.getElementById('analyticsCoverage');
+  analyticsLoadHistory.hidden=analyticsReady&&!hasMoreBookings;
+  analyticsLoadHistory.disabled=analyticsLoading||!analyticsReady||isLoadingBookings;
+  analyticsExport.disabled=!analyticsReady;
+  if(!analyticsReady){
+    coverage.textContent='Load bookings before using the report.';
+    document.getElementById('analyticsResults').hidden=true;
+    return;
+  }
+  coverage.textContent=bookings.length+' booking records loaded. '+(hasMoreBookings?'More history may be available; results are partial.':'No older records remain in this query.')+' Last fetched: '+analyticsLoadedAt+'. Independent of table filters.';
+  let report;
+  try{report=buildAnalytics(bookings,{from:analyticsFrom.value,to:analyticsTo.value});}
+  catch(error){setNotice(analyticsNotice,error.message,'error');document.getElementById('analyticsResults').hidden=true;analyticsExport.disabled=true;return;}
+  document.getElementById('analyticsResults').hidden=false;
+  if(!analyticsLoading)clearNotice(analyticsNotice);
+  const kpis=[
+    ['Enquiries',report.total,'In selected booking cohort'],
+    ['Current confirmed share',report.rate===null?'—':report.rate.toFixed(1)+'%',report.confirmed+' confirmed, paid or completed'],
+    ['Travellers',report.travellers,report.confirmedTravellers+' on confirmed / paid / completed bookings'],
+    ['Confirmed without receipts',report.confirmedWithoutLedger,'No valid payment ledger; balance not assumed']
+  ];
+  document.getElementById('analyticsKpis').innerHTML=kpis.map(([label,value,note])=>'<div><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong><small>'+escapeHtml(note)+'</small></div>').join('');
+  const max=Math.max(1,...report.monthly.map(row=>row.total));
+  document.getElementById('analyticsMonthly').innerHTML=(report.monthly.length?report.monthly.map(row=>'<div class="analytics-bar-row"><div class="analytics-bar-label"><span>'+escapeHtml(row.month)+'</span><strong>'+row.confirmed+' confirmed / '+row.total+' enquiries</strong></div><div class="analytics-bar-track" aria-hidden="true"><div class="analytics-bar-total" style="width:'+(row.total/max*100)+'%"><div class="analytics-bar-confirmed" style="width:'+(row.confirmed/row.total*100)+'%"></div></div></div></div>').join(''):analyticsEmpty())+(report.missingDate?'<p class="analytics-caption">'+report.missingDate+' loaded records have no valid creation date and cannot appear in monthly trends.</p>':'');
+  document.getElementById('analyticsStatuses').innerHTML=analyticsBars(report.status);
+  document.getElementById('analyticsPackages').innerHTML=analyticsBars(report.packages.slice(0,10))+(report.packages.length>10?'<p class="analytics-caption">Top 10 shown; full ranking in CSV.</p>':'');
+  document.getElementById('analyticsNationalities').innerHTML=analyticsBars(report.nationalities.slice(0,10))+(report.nationalities.length>10?'<p class="analytics-caption">Top 10 shown; full ranking in CSV.</p>':'');
+  document.getElementById('analyticsFinance').innerHTML=report.finance.length?report.finance.map(([currency,f])=>'<div class="analytics-currency-card"><h4>'+escapeHtml(currency)+'</h4><dl>'+analyticsFinancialRows(currency,f).map(([label,value])=>'<div><dt>'+escapeHtml(label)+'</dt><dd>'+escapeHtml(value)+'</dd></div>').join('')+'</dl></div>').join(''):analyticsEmpty('No saved quotes, payments or supplier costs in this booking cohort.');
+  if(report.unavailableLedger)document.getElementById('analyticsFinance').insertAdjacentHTML('beforeend','<p class="analytics-caption">'+report.unavailableLedger+' ledger records need review and are excluded from receipt totals.</p>');
+  document.getElementById('analyticsCash').innerHTML=(report.cash.length?'<table><thead><tr><th>Month</th><th>Currency</th><th>Received</th><th>Refunded</th><th>Net</th></tr></thead><tbody>'+report.cash.map(row=>'<tr><td>'+escapeHtml(row.month)+'</td><td>'+escapeHtml(row.currency)+'</td>'+[row.received,row.refunded,row.net].map(v=>'<td>'+escapeHtml(formatMinor(v,row.currency))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':analyticsEmpty('No dated payment records in the selected period.'))+(report.unknownCashDates?'<p class="analytics-caption">'+report.unknownCashDates+' payment entries lack a valid date and are excluded from the monthly cash report.</p>':'');
+}
+async function loadAnalyticsHistory(){
+  if(analyticsLoading||isLoadingBookings||!analyticsReady||!hasMoreBookings)return;
+  const uid=auth.currentUser?.uid;
+  if(!uid)return;
+  analyticsLoading=true;
+  analyticsLoadHistory.disabled=true;
+  const buttonText=analyticsLoadHistory.textContent;
+  analyticsLoadHistory.textContent='Loading…';
+  let failed=false;
+  try{
+    for(let i=0;i<5&&hasMoreBookings&&auth.currentUser?.uid===uid;i++){
+      const before=bookings.length;
+      await loadBookings(true);
+      if(auth.currentUser?.uid!==uid)return;
+      if(bookings.length===before&&hasMoreBookings){failed=true;break;}
+      setNotice(analyticsNotice,bookings.length+' booking records loaded.','info');
+    }
+  }finally{
+    analyticsLoading=false;
+    analyticsLoadHistory.textContent=buttonText;
+    if(auth.currentUser?.uid===uid){renderAnalytics();if(failed)setNotice(analyticsNotice,'Some older pages could not be loaded. Try again; this report is partial.','error');}
+  }
+}
+function exportAnalytics(){
+  if(!analyticsReady)return;
+  let r;
+  try{r=buildAnalytics(bookings,{from:analyticsFrom.value,to:analyticsTo.value});}
+  catch(error){setNotice(analyticsNotice,error.message,'error');return;}
+  const rows=[['Rigan Roots & Routes — aggregate business analytics'],['Loaded records',bookings.length],['Coverage',hasMoreBookings?'Partial — more history may be available':'No older records remain in query'],['Booking month start',analyticsFrom.value||'All'],['Booking month end',analyticsTo.value||'All'],['Booking timezone','Asia/Kathmandu'],['Current confirmed share percent',r.rate===null?'':Number(r.rate.toFixed(2))],['Enquiries',r.total],['Confirmed / paid / completed',r.confirmed],['Travellers',r.travellers],['Confirmed travellers',r.confirmedTravellers],['Confirmed without valid receipts',r.confirmedWithoutLedger],['Loaded missing creation dates',r.missingDate],['Loaded payment entries with missing dates',r.unknownCashDates],['Cohort ledgers requiring review',r.unavailableLedger],[],['Booking month','Enquiries','Currently confirmed'],...r.monthly.map(m=>[m.month,m.total,m.confirmed]),[],['Current status','Booking count'],...r.status,[],['Experience','Booking count'],...r.packages,[],['Nationality','Booking count'],...r.nationalities,[],['Cohort financial currency','Saved quote total','Confirmed quote total','Received','Refunded','Net receipts','Tracked confirmed outstanding','Tracked confirmed overpayment','Planned costs','Actual costs','Planned margin','Quote less actual costs','Saved quotes count','Confirmed quotes count','Ledger bookings','Tracked confirmed bookings','Expense lines','Planned lines','Actual lines','Planned margin bookings','Actual margin bookings'],...r.finance.map(([currency,f])=>[currency,f.quotedCount?f.quoteTotal/100:'',f.confirmedQuoteCount?f.confirmedQuote/100:'',f.ledgerCount?f.received/100:'',f.ledgerCount?f.refunded/100:'',f.ledgerCount?f.net/100:'',f.trackedConfirmed?f.outstanding/100:'',f.trackedConfirmed?f.credit/100:'',f.plannedCount?f.plannedCost/100:'',f.actualCount?f.actualCost/100:'',f.plannedMarginCount?f.plannedMargin/100:'',f.actualMarginCount?f.actualMargin/100:'',f.quotedCount,f.confirmedQuoteCount,f.ledgerCount,f.trackedConfirmed,f.costCount,f.plannedCount,f.actualCount,f.plannedMarginCount,f.actualMarginCount]),[],['Payment month','Currency','Received','Refunded','Net'],...r.cash.map(m=>[m.month,m.currency,m.received/100,m.refunded/100,m.net/100])];
+  // Protect spreadsheet users from user-supplied formula strings while keeping numeric values numeric.
+  const cell=value=>typeof value==='number'?String(value):'"'+(/^[\s]*[=+\-@]/.test(String(value??''))?"'":'')+String(value??'').replaceAll('"','""')+'"';
+  const blob=new Blob(['\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='rigan-business-analytics-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
+function resetAnalytics(){
+  analyticsReady=false;
+  analyticsLoadedAt='';
+  analyticsPanel.open=false;
+  analyticsFrom.value='';analyticsTo.value='';
+  clearNotice(analyticsNotice);
+  for(const id of ['analyticsKpis','analyticsMonthly','analyticsStatuses','analyticsPackages','analyticsNationalities','analyticsFinance','analyticsCash'])document.getElementById(id).replaceChildren();
+}
+
 function renderBookings() {
+  renderAnalytics();
   const filtered = currentFilteredBookings();
 
   rowsEl.innerHTML = filtered.map(item => {
@@ -835,6 +949,8 @@ function exportCsv() {
 async function loadBookings(append = false) {
   if (isLoadingBookings) return;
   isLoadingBookings = true;
+  const requestUid=auth.currentUser?.uid;
+  const previousCursor=lastBookingDoc,previousHasMore=hasMoreBookings;
 
   const buttonText = loadMoreBtn.textContent;
   if (append) {
@@ -858,6 +974,7 @@ async function loadBookings(append = false) {
     }
 
     const snapshot = await getDocs(query(collection(db, 'bookings'), ...constraints));
+    if(!requestUid||auth.currentUser?.uid!==requestUid)return;
     const page = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
     if (append) {
@@ -871,6 +988,8 @@ async function loadBookings(append = false) {
       ? snapshot.docs[snapshot.docs.length - 1]
       : lastBookingDoc;
     hasMoreBookings = snapshot.docs.length === PAGE_SIZE;
+    analyticsReady=true;
+    analyticsLoadedAt=new Date().toLocaleString();
 
     renderStats();
     renderBookings();
@@ -890,6 +1009,9 @@ async function loadBookings(append = false) {
 
     clearNotice(dashboardNotice);
   } catch (error) {
+    if(auth.currentUser?.uid!==requestUid)return;
+    lastBookingDoc=previousCursor;
+    hasMoreBookings=previousHasMore;
     console.error(error);
     setNotice(
       dashboardNotice,
@@ -902,6 +1024,7 @@ async function loadBookings(append = false) {
     isLoadingBookings = false;
     loadMoreBtn.disabled = false;
     loadMoreBtn.textContent = buttonText;
+    renderAnalytics();
   }
 }
 
@@ -942,6 +1065,12 @@ document.addEventListener('keydown', event => {
   }
   keepFocusInsideDetailModal(event);
 });
+analyticsPanel.addEventListener('toggle',renderAnalytics);
+analyticsFrom.addEventListener('change',renderAnalytics);
+analyticsTo.addEventListener('change',renderAnalytics);
+document.getElementById('analyticsReset').addEventListener('click',()=>{analyticsFrom.value='';analyticsTo.value='';renderAnalytics();});
+analyticsLoadHistory.addEventListener('click',loadAnalyticsHistory);
+analyticsExport.addEventListener('click',exportAnalytics);
 searchInput.addEventListener('input', renderBookings);
 statusFilter.addEventListener('change', renderBookings);
 paymentFilter.addEventListener('change',renderBookings);
@@ -978,6 +1107,7 @@ onAuthStateChanged(auth, async user => {
     logoutBtn.hidden = true;
     adminEmail.textContent = '';
     bookings = [];
+    resetAnalytics();
     closeBookingDetails();
     return;
   }

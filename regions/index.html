@@ -1539,6 +1539,8 @@
   </div>
 
   <script>
+    document.addEventListener('DOMContentLoaded', async function () {
+    const published = await window.riganContentReady;
     const regionData = [
       {
         name: "Kathmandu Valley",
@@ -2261,6 +2263,14 @@
       }
     ];
 
+    const knownRegions = new Set(regionData.map(region => region.slug));
+    for (const region of window.riganContent?.publicDestinations(published) || []) {
+      if (!knownRegions.has(region.slug)) {
+        regionData.unshift(region);
+        knownRegions.add(region.slug);
+      }
+    }
+
     const categoryInformation = {
       classic: {
         title: "Classic Nepal",
@@ -2400,7 +2410,7 @@
     let activeFilter = selectedRegion?.category || "classic";
 
     function getRegionImage(region) {
-      return regionImageOverrides[region.slug] ||
+      return region.photo || regionImageOverrides[region.slug] ||
         regionCategoryImages[region.category] ||
         regionCategoryImages.classic;
     }
@@ -2715,6 +2725,7 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
     if (selectedRegion) {
       document.querySelector(".region-result-section").scrollIntoView({ block: "start" });
     }
+    });
   </script>
 
 </body>

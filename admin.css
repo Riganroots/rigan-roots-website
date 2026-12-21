@@ -529,3 +529,12 @@ td { font-size: 13px; }
 .admin-media-actions input[type=file] { font-size: .85rem; }
 .admin-media-actions .btn { justify-self: start; }
 .admin-photo-help { font-size: .88rem; color: #475467; }
+
+/* Content creation and catalog management */
+.admin-create-panel,.admin-custom-fields { background: #f7f9f5; border: 1px solid #d9e4d6; border-radius: 12px; padding: 15px; margin: 12px 0 18px; }
+.admin-create-panel .btn { margin-top: 12px; }
+.admin-custom-fields[hidden] { display:none; }
+.admin-editor .admin-check { display:flex; align-items:center; gap:8px; margin-top:12px; }
+.admin-editor .admin-check input { width:auto; margin:0; }
+.admin-entry-link { overflow-wrap:anywhere; font-size:.85rem; }
+#contentCapacity { font-size:.85rem; color:#475467; }

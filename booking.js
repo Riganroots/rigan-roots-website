@@ -37,7 +37,9 @@ function findExperience(id) {
 }
 
 window.riganContent?.applyExperiences(await window.riganContentReady);
-const selected = findExperience(experienceId) || {
+const matchedExperience = findExperience(experienceId);
+const unavailableAddedExperience = !matchedExperience && experienceId.startsWith('custom-') && !['custom-nepal-trip','custom-trip','custom-nepal-region'].includes(experienceId);
+const selected = matchedExperience || {
   id: experienceId,
   name: 'Custom Nepal Trip',
   subtitle: 'A tailor-made Nepal journey designed around your dates and travel style.',
@@ -291,6 +293,7 @@ calendarButton.addEventListener('click', () => {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (unavailableAddedExperience) { setMessage('This experience is not currently available. Please select another experience or contact us.', 'error'); return; }
 
   if (!form.checkValidity()) {
     form.reportValidity();
@@ -403,3 +406,10 @@ setMinimumDate();
 prefillFromQuery();
 restoreDetailBookingDraft();
 renderSummary();
+if (unavailableAddedExperience) {
+  submitButton.disabled = true;
+  document.getElementById('summaryTitle').textContent = 'Experience unavailable';
+  const back = document.getElementById('backToExperience');
+  back.href = '/experiences/';
+  setMessage('This experience is not currently available. Please select another experience or contact us.', 'error');
+}

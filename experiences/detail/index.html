@@ -2813,7 +2813,7 @@ Please send me more information about availability, itinerary, inclusions, and p
       }
 
       if (selectedCategory.key === "culture") {
-        document.getElementById("fitSummary").textContent = selected.bestFor[0];
+        document.getElementById("fitSummary").textContent = selected.bestFor?.[0] || 'Travellers interested in this experience';
         document.getElementById("seasonSummary").textContent = "Ask about opening hours and guide availability for your preferred date.";
         document.getElementById("planningSummary").textContent = "Confirm the meeting point, admission, transfers and any workshop or monastery access with your quote.";
         document.getElementById("tripBookingPolicy").innerHTML = `
@@ -2823,7 +2823,7 @@ Please send me more information about availability, itinerary, inclusions, and p
       }
 
       if (selectedCategory.key === "festival") {
-        document.getElementById("fitSummary").textContent = selected.bestFor[0];
+        document.getElementById("fitSummary").textContent = selected.bestFor?.[0] || 'Travellers interested in this experience';
         document.getElementById("seasonSummary").textContent = selected.season;
         document.getElementById("planningSummary").textContent = "Share your dates, group size and the events you hope to see. We’ll confirm the programme and any host arrangements with your quote.";
         document.getElementById("tripBookingPolicy").innerHTML = `

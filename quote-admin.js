@@ -295,6 +295,7 @@ async function publishQuote() {
       }
 
       const liveBooking = { id: bookingSnapshot.id, ...bookingSnapshot.data() };
+      if (liveBooking.paymentLedger) throw new Error('PAYMENT_LEDGER_LOCKED');
       if (['Paid', 'Completed', 'Cancelled'].includes(liveBooking.status)) {
         throw new Error(`BOOKING_LOCKED:${liveBooking.status}`);
       }
@@ -432,7 +433,9 @@ async function publishQuote() {
   } catch (error) {
     console.error('Quote publish failed:', error);
     const code = String(error?.message || '');
-    if (code === 'QUOTE_ALREADY_ACCEPTED') {
+    if (code === 'PAYMENT_LEDGER_LOCKED') {
+      setQuoteNotice('Payments have been recorded. The current quotation is locked to preserve the payment history.', 'error');
+    } else if (code === 'QUOTE_ALREADY_ACCEPTED') {
       setQuoteNotice('The current quotation has already been accepted. Refresh the booking before making any further changes.', 'error');
     } else if (code === 'BOOKING_NOT_FOUND') {
       setQuoteNotice('This booking no longer exists. Refresh the dashboard.', 'error');

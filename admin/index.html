@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin.css?v=homepage-20261221">
+  <link rel="stylesheet" href="/admin.css?v=payments-20261221">
 </head>
 <body>
   <header class="admin-topbar">
@@ -259,6 +259,7 @@
     <section class="controls card">
       <input id="searchInput" type="search" placeholder="Search name, booking ref, phone, package…">
       <select id="statusFilter" aria-label="Filter bookings by status"><option value="All">All statuses</option><option>New</option><option>Contacted</option><option>Quoted</option><option>Confirmed</option><option>Paid</option><option>Completed</option><option>Cancelled</option></select>
+      <select id="paymentFilter" aria-label="Filter by recorded payments"><option value="All">All payment records</option><option>No quote</option><option>Not recorded</option><option>Partially received</option><option>Fully received</option><option>Overpaid</option><option>Refunded</option><option>Review ledger</option></select>
       <button class="btn btn-outline" id="clearFilters" type="button">Clear</button>
       <span class="result-count" id="resultCount">Showing 0 bookings</span>
     </section>
@@ -266,7 +267,7 @@
     <section class="table-card card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Reference</th><th>Traveller</th><th>Experience</th><th>Travel</th><th>Contact</th><th>Status</th><th>Next action</th><th>Created</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Reference</th><th>Traveller</th><th>Experience</th><th>Travel</th><th>Contact</th><th>Status</th><th>Payment record</th><th>Next action</th><th>Created</th><th>Actions</th></tr></thead>
           <tbody id="bookingRows"></tbody>
         </table>
       </div>
@@ -327,6 +328,26 @@
       <div class="modal-footer">
         <button class="btn btn-primary modal-save" id="saveOpsBtn" type="button">Save amount & notes</button>
       </div>
+
+      <section class="payment-ledger" aria-labelledby="paymentLedgerTitle">
+        <h3 id="paymentLedgerTitle">Payments received</h3>
+        <p>Record money already received or refunded outside the website. This does not collect payments or change booking status.</p>
+        <div id="paymentSummary" class="payment-summary"></div>
+        <div id="paymentHistory" class="payment-history"></div>
+        <fieldset id="paymentFields">
+          <legend>Record a transaction</legend>
+          <div class="payment-inputs">
+            <label>Type<select id="paymentKind"><option value="receipt">Payment received</option><option value="refund">Refund issued</option></select></label>
+            <label>Amount <span id="paymentCurrency"></span><input id="paymentAmount" type="number" min="0" step="0.01" inputmode="decimal"></label>
+            <label>Date received / refunded<input id="paymentDate" type="date"></label>
+            <label>Method<select id="paymentMethod"><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Other</option></select></label>
+            <label class="payment-reference">Reference / receipt number<input id="paymentReference" type="text" maxlength="120" placeholder="Bank reference or internal receipt ID"></label>
+          </div>
+          <button type="button" class="btn btn-primary" id="recordPayment">Record transaction</button>
+        </fieldset>
+        <p id="paymentHelp" class="payment-help"></p>
+        <div class="notice" id="paymentNotice" role="status"></div>
+      </section>
 
       <section class="quote-builder" id="quoteBuilder">
         <div class="quote-builder-head">
@@ -408,7 +429,7 @@
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/site-content.js?v=homepage-20261221"></script>
   <script type="module" src="/admin-content.js?v=homepage-20261221"></script>
-  <script type="module" src="/admin.js"></script>
-  <script type="module" src="/quote-admin.js"></script>
+  <script type="module" src="/admin.js?v=payments-20261221"></script>
+  <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>

@@ -8,13 +8,28 @@
 
     const toggle = nav.querySelector(".rigan-menu-toggle");
     const links = nav.querySelector(".rigan-nav-links");
-    const compact = window.matchMedia(document.body.classList.contains("home-page") ? "(max-width: 1199px)" : "(max-width: 980px)");
+    if (!toggle || !links) return;
+    const compact = window.matchMedia("(max-width: 1199px)");
     const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
 
-    function setOpen(open) {
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    const labels = {
+      en: ["Open navigation menu", "Close navigation menu", "Menu"],
+      de: ["Navigationsmenü öffnen", "Navigationsmenü schließen", "Menü"],
+      ja: ["ナビゲーションメニューを開く", "ナビゲーションメニューを閉じる", "メニュー"]
+    };
+    function updateLabel() {
+      const lang = (document.documentElement.lang || "en").split("-")[0];
+      const copy = labels[lang] || labels.en;
+      toggle.setAttribute("aria-label", copy[isOpen() ? 1 : 0]);
+      const visibleLabel = toggle.querySelector("span:last-child");
+      if (visibleLabel) visibleLabel.textContent = copy[2];
     }
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded", String(open && compact.matches));
+      updateLabel();
+    }
+    updateLabel();
+    document.addEventListener("rigan:languagechange", updateLabel);
 
     toggle.addEventListener("click", () => setOpen(!isOpen()));
     links.addEventListener("click", event => {
@@ -29,7 +44,14 @@
         toggle.focus();
       }
     });
-    compact.addEventListener("change", () => setOpen(false));
+    nav.addEventListener("focusout", event => {
+      if (isOpen() && event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
+    });
+    compact.addEventListener("change", () => {
+      const focusWasInLinks = links.contains(document.activeElement);
+      setOpen(false);
+      if (compact.matches && focusWasInLinks) toggle.focus();
+    });
   }
 
   function initRiganSiteRuntime() {

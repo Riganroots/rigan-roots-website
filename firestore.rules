@@ -79,17 +79,30 @@ service cloud.firestore {
         && request.resource.data.language in ['en', 'ja', 'de', 'hi', 'es']
         && request.resource.data.sourceUrl is string
         && request.resource.data.sourceUrl.size() <= 500
+        && (request.resource.data.sourceUrl == '' || request.resource.data.sourceUrl.matches('^https?://.*$'))
         && request.resource.data.pageUrl is string
         && request.resource.data.pageUrl.size() <= 500
+        && request.resource.data.pageUrl.matches('^https?://.*$')
         && request.resource.data.consent == true
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
     }
 
-    function validQuoteAcceptance() {
+    function validQuoteAcceptance(bookingId) {
+      let quotePath = /databases/$(database)/documents/publicQuotes/$(resource.data.publicQuoteToken);
+      let quote = get(quotePath).data;
+      let accepted = getAfter(quotePath).data;
       return resource.data.status == 'Quoted'
         && resource.data.publicQuoteToken is string
+        && resource.data.publicQuoteToken.matches('^[a-f0-9]{48}$')
         && resource.data.quoteVersion is int
+        && quote.status == 'active'
+        && quote.bookingId == bookingId
+        && quote.version == resource.data.quoteVersion
+        && quote.validUntilAt is timestamp && quote.validUntilAt >= request.time
+        && accepted.status == 'accepted'
+        && accepted.acceptedName == request.resource.data.quoteAcceptedName
+        && accepted.acceptedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status',
           'quoteAcceptedName',
@@ -108,8 +121,20 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
-    function validPublicQuoteAcceptance() {
-      return resource.data.status == 'active'
+    function validPublicQuoteAcceptance(quoteToken) {
+      let bookingPath = /databases/$(database)/documents/bookings/$(resource.data.bookingId);
+      let booking = get(bookingPath).data;
+      let confirmed = getAfter(bookingPath).data;
+      return quoteToken.matches('^[a-f0-9]{48}$')
+        && resource.data.status == 'active'
+        && booking.status == 'Quoted'
+        && booking.publicQuoteToken == quoteToken
+        && booking.quoteVersion == resource.data.version
+        && confirmed.status == 'Confirmed'
+        && confirmed.quoteAcceptedToken == quoteToken
+        && confirmed.quoteAcceptedVersion == resource.data.version
+        && confirmed.quoteAcceptedName == request.resource.data.acceptedName
+        && confirmed.quoteAcceptedAt == request.time
         && resource.data.validUntilAt is timestamp
         && resource.data.validUntilAt >= request.time
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -129,14 +154,21 @@ service cloud.firestore {
     match /bookings/{bookingId} {
       allow create: if validPublicBooking();
       allow read, delete: if isAdmin();
-      allow update: if isAdmin() || validQuoteAcceptance();
+      allow update: if isAdmin() || validQuoteAcceptance(bookingId);
     }
 
     match /publicQuotes/{quoteToken} {
-      allow get: if true;
+      // A quotation URL is a bearer credential. Expired, superseded and
+      // cancelled quotations are not readable by unauthenticated visitors.
+      allow get: if isAdmin() || (quoteToken.matches('^[a-f0-9]{48}$')
+        && resource.data.status in ['active', 'accepted']
+        && resource.data.validUntilAt is timestamp
+        && resource.data.validUntilAt >= request.time
+        && get(/databases/$(database)/documents/bookings/$(resource.data.bookingId)).data.publicQuoteToken == quoteToken
+        && get(/databases/$(database)/documents/bookings/$(resource.data.bookingId)).data.status in ['Quoted', 'Confirmed', 'Paid', 'Completed']);
       allow list: if isAdmin();
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || validPublicQuoteAcceptance();
+      allow update: if isAdmin() || validPublicQuoteAcceptance(quoteToken);
     }
 
     match /siteContent/{contentId} {
@@ -307,4 +339,5 @@ service cloud.firestore {
     }
   }
 }
+
 

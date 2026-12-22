@@ -44,7 +44,7 @@ function readValue(value,type){
 }
 function defaultsFor(group,key){
   if(group==='hero')return window.RiganTranslationDefaults?.[activeLang]?.hero||{};
-  if(group==='experiences')return defaults?.[key]||{};
+  if(group==='experiences')return {...schema.practical(sourceFor(group,key),activeLang),...defaults?.[key]};
   return window.RiganTranslationDefaults?.[activeLang]?.[group]?.[key]||{};
 }
 function saveCurrent(){
@@ -149,3 +149,4 @@ onAuthStateChanged(auth,async user=>{
     await loadLanguage($('translationLanguage').value,version);
   }catch(error){if(version===session)notice('Unable to load translation editor: '+error.message,true);}
 });
+

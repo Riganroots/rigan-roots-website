@@ -125,7 +125,8 @@
   }
 
   function installTrekFacts(facts) {
-    if (!facts || document.querySelector('.trek-facts-panel')) return;
+    if (!facts) return;
+    document.querySelector('.trek-facts-panel')?.remove();
     const infoBar = document.querySelector('#experienceContainer .info-bar');
     if (!infoBar) return;
 
@@ -239,7 +240,19 @@
     }
     const itinerary = data.itinerary !== base.itinerary ? normalizeItinerary(data.itinerary) : original.itinerary;
     applyItinerary(itinerary);
-    installTrekFacts(base.trekFacts);
+    const translate = value => window.RiganI18n?.translate(value,lang) || value;
+    const category = Object.entries(window.experienceDataV2 || {}).find(([,group])=>(group.items||[]).some(item=>item.id===base.id))?.[0];
+    if (base.id !== 'marriage-in-nepal') {
+      if (['culture','festival'].includes(category)) {
+        setText('fitSummary',data.bestFor?.[0] || translate('Travellers interested in this experience'));
+        if(category==='festival')setText('seasonSummary',data.season);
+      } else {
+        setText('fitSummary',[data.difficulty,data.duration,data.style].filter(Boolean).join(' · ')+'. '+translate('We can adjust the pace where the route allows.'));
+        setText('seasonSummary',data.season+'. '+translate('Ask us about weather, trail conditions and availability for your exact dates.'));
+      }
+    }
+    if(!data.accommodation) setText('accommodationNote',translate('For journeys with overnight stays, tell us your preferred accommodation and comfort level. Specific properties and services will be confirmed in your quotation.'));
+    if (base.trekFacts) installTrekFacts(Object.fromEntries(Object.entries(base.trekFacts).map(([key,value])=>[key,window.RiganTranslations?.phrase(value,lang) ?? value])));
     repairPremiumNavigation();
     if (data.name) document.title = `${data.name} | Rigan Roots & Routes`;
   }
@@ -258,3 +271,4 @@
 
   window.RiganExperienceLocalizer = { apply: applyExperienceLocale };
 })();
+

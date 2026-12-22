@@ -67,6 +67,10 @@
     if (!bundlePromises.has(lang)) bundlePromises.set(lang,(async()=>{
       if (!window.RiganExperienceLocales?.[lang]) await script('/experience-locale-'+lang+'.js');
       await script('/experience-locale-'+lang+'-extra.js');
+      if (languages.includes(lang)) {
+        await Promise.all([script('/experience-locales-complete.js'),script('/experience-practical-locales.js')]);
+        return {...(window.RiganExperienceLocales?.[lang] || {}),...(window.RiganCompleteExperienceLocales?.[lang] || {})};
+      }
       return window.RiganExperienceLocales?.[lang] || {};
     })());
     return bundlePromises.get(lang);
@@ -98,14 +102,33 @@
     }
     return value;
   }
+  function phrase(value,lang) {
+    return typeof value === 'string' ? window.RiganPracticalLocales?.[lang]?.[value] ?? value : value;
+  }
+  function practical(base,lang,manual={}) {
+    const result = {};
+    for (const key of Object.keys(experienceFields)) {
+      if (own(manual,key) || key === 'itinerary') continue;
+      const value=base[key];
+      if (Array.isArray(value)) {
+        const translated=value.map(item=>phrase(item,lang));
+        if (translated.some((item,index)=>item!==value[index])) result[key]=translated;
+      } else if (phrase(value,lang)!==value) result[key]=phrase(value,lang);
+    }
+    return result;
+  }
   function experience(base, english, locale) {
-    return mergeFields(base,locale?.experienceDefaults?.[base.id],locale?.data?.experiences?.[base.id],english?.experiences?.[base.id],experienceFields);
+    const changes=locale?.data?.experiences?.[base.id] || {};
+    const defaults={...practical(base,locale?.lang),...locale?.experienceDefaults?.[base.id]};
+    const value=mergeFields(base,defaults,changes,english?.experiences?.[base.id],experienceFields);
+    return {...value,...practical(value,locale?.lang,changes)};
   }
   function destination(base, english, locale) {
     const original = window.RiganRegions?.regions?.find(region=>region.slug===base.slug);
     const edited = english?.destinations?.[base.slug];
     const override = edited ? Object.fromEntries(Object.entries(edited).filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(original?.[key]))) : {};
-    return mergeFields(base,locale?.defaults?.destinations?.[base.slug],locale?.data?.destinations?.[base.slug],override,destinationFields);
+    const value=mergeFields(base,locale?.defaults?.destinations?.[base.slug],locale?.data?.destinations?.[base.slug],override,destinationFields);
+    return {...value,type:phrase(value.type,locale?.lang)};
   }
   function home(base, english, locale, key) {
     return mergeFields(base,locale?.defaults?.home?.[key],locale?.data?.home?.[key],english?.home?.blocks?.[key],homeFields);
@@ -114,5 +137,6 @@
     const override = Object.fromEntries(Object.entries(english?.design||{}).filter(([,v])=>v));
     return mergeFields(base,locale?.defaults?.hero,locale?.data?.hero,override,heroFields);
   }
-  window.RiganTranslations={languages,experienceFields,destinationFields,homeFields,heroFields,cleanEntry,parse,load,bundled,language,experience,destination,home,hero};
+  window.RiganTranslations={languages,experienceFields,destinationFields,homeFields,heroFields,cleanEntry,parse,load,bundled,language,phrase,practical,experience,destination,home,hero};
 })();
+

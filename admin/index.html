@@ -224,7 +224,7 @@
             </div>
             <button id="createDestination" type="button" class="btn btn-primary btn-small">Add new destination</button>
           </div>
-          <label>Manage added destinations<select id="contentDestination" name="destination"><option value="">Select a destination…</option></select></label>
+          <label>Manage destinations (existing and added)<select id="contentDestination" name="destination"><option value="">Select a destination…</option></select></label>
           <div id="destinationFields" class="admin-custom-fields" hidden>
             <div class="admin-editor-grid">
               <label>Destination name<input name="destinationName" maxlength="160"></label>
@@ -234,6 +234,14 @@
               <label>Best season<input name="destinationSeason" maxlength="120"></label>
               <label>Best for<input name="destinationBestFor" maxlength="300"></label>
               <label>Highlights (one per line)<textarea name="destinationHighlights" rows="5" maxlength="9300"></textarea></label>
+              <label>Local story (optional)<textarea name="destinationStory" rows="5" maxlength="2500" placeholder="People, traditions, places and your own observations"></textarea></label>
+              <label>Travel notes (optional)<textarea name="destinationTravelNotes" rows="4" maxlength="1800" placeholder="Access, suggested planning, responsible travel"></textarea></label>
+              <label>Map reference name<input name="destinationMapLabel" maxlength="160" placeholder="Town or landmark, Nepal"></label>
+              <label>Map latitude (optional)<input name="destinationLatitude" type="number" step="any" min="26" max="31"></label>
+              <label>Map longitude (optional)<input name="destinationLongitude" type="number" step="any" min="80" max="89"></label>
+              <label>Related experience 1<select name="destinationRelated1"></select></label>
+              <label>Related experience 2<select name="destinationRelated2"></select></label>
+              <label>Related experience 3<select name="destinationRelated3"></select></label>
               <div><label>Cover photo<input name="destinationPhoto" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label><div class="admin-media-actions" data-photo-target="destinationPhoto">
   <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
   <label>Upload a photo (JPEG, PNG or WebP, up to 5 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
@@ -242,8 +250,9 @@
   <img id="destinationPhotoPreview" class="admin-photo-preview" alt="Destination photo preview" hidden>
 </div></div>
             </div>
-            <label class="admin-check"><input type="checkbox" name="destinationHidden"> Keep unpublished / remove from public website</label>
+            <label class="admin-check" id="destinationHideLabel"><input type="checkbox" name="destinationHidden"> Keep unpublished / remove from public website</label>
             <p class="admin-entry-link" id="destinationPath"></p>
+            <button type="button" id="resetDestination" class="btn btn-outline btn-small" hidden>Restore original destination</button>
           </div>
           <p>Save the draft to keep changes private, or publish all visible, complete entries and website edits together. Unpublished entries stay in your admin draft.</p>
           <p id="contentCapacity" aria-live="polite"></p>
@@ -611,10 +620,12 @@
 
   <script src="/experience-data-v2.js"></script>
   <script src="/experience-enrichment-v3.js"></script>
-  <script src="/site-content.js?v=detail-20261222"></script>
-  <script type="module" src="/admin-content.js?v=detail-20261222"></script>
+  <script src="/regions-data.js"></script>
+  <script src="/site-content.js?v=destination-20261222"></script>
+  <script type="module" src="/admin-content.js?v=destination-20261222"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>
+
 

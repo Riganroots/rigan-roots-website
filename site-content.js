@@ -40,6 +40,7 @@
     }
   }
   const listFields = ['highlights', 'bestFor', 'includes', 'excludes', 'packing', 'goodToKnow'];
+  const builtinDestinations = new Set(["kathmandu-valley", "pokhara-annapurna", "everest-region", "chitwan-national-park", "lumbini", "bandipur", "everest-base-camp", "annapurna-base-camp", "makalu-base-camp", "kanchenjunga-base-camp", "manaslu-base-camp-circuit", "dhaulagiri-base-camp", "mardi-himal-base-camp", "upper-dolpo", "shey-phoksundo", "upper-mustang", "dho-tarap", "dolpo-to-mustang", "tsum-valley", "nar-phu-valley", "ruby-valley", "numbur-cheese-circuit", "dhorpatan", "panch-pokhari", "limi-valley", "janakpur-mithila", "tansen-palpa", "ghalegaun-ghanpokhara", "ilam-mai-pokhari", "kirtipur-newari-towns", "gorkha", "bardiya-national-park", "koshi-tappu", "parsa-wildlife-region", "tharu-villages", "khaptad-national-park", "badimalika", "api-nampa-darchula", "rara-lake-mugu", "jumla-sinja-valley"]);
   const customId = /^custom-[a-z0-9][a-z0-9-]{0,111}$/;
   const reservedIds = new Set(['custom-nepal-trip','custom-trip','custom-nepal-region']);
   const owns = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
@@ -72,13 +73,23 @@
       ...Object.fromEntries(listFields.map(key => [key, list(entry?.[key])]))
     };
   }
+  function mapCoordinate(value, min, max) {
+    if (value == null || (typeof value !== 'number' && typeof value !== 'string') || String(value).trim() === '') return null;
+    const number = Number(value);
+    return Number.isFinite(number) && number >= min && number <= max ? number : null;
+  }
   function cleanDestination(entry) {
+    const lat = mapCoordinate(entry?.latitude, 26, 31), lon = mapCoordinate(entry?.longitude, 80, 89);
     return {
       name: text(entry?.name, 160),
       category: owns(regionCategories, entry?.category) ? entry.category : 'classic',
       description: text(entry?.description, 2500), duration: text(entry?.duration, 120),
       season: text(entry?.season, 120), bestFor: text(entry?.bestFor, 300),
-      highlights: list(entry?.highlights), photo: imageUrl(entry?.photo), hidden: entry?.hidden === true
+      highlights: list(entry?.highlights), photo: imageUrl(entry?.photo), hidden: entry?.hidden === true,
+      story: text(entry?.story, 2500), travelNotes: text(entry?.travelNotes, 1800),
+      mapLabel: text(entry?.mapLabel, 160), latitude: lat !== null && lon !== null ? lat : null,
+      longitude: lat !== null && lon !== null ? lon : null,
+      related: Array.isArray(entry?.related) ? [...new Set(entry.related.slice(0, 12).filter(id => typeof id === 'string' && /^[a-z0-9-]{1,120}$/.test(id)))].slice(0, 3) : []
     };
   }
   function packageComplete(entry) {
@@ -95,7 +106,7 @@
       packages[id] = entry;
     }
     for (const [id, entry] of Object.entries(content.destinations || {})) {
-      if (entry.hidden) continue;
+      if (entry.hidden && !builtinDestinations.has(id)) continue;
       if (!destinationComplete(entry)) throw new Error('Complete the name, description, duration, season, best for and photo for “' + (entry.name || id) + '”, or hide it before publishing.');
       destinations[id] = entry;
     }
@@ -142,7 +153,10 @@
       if (customId.test(id) && !reservedIds.has(id) && entry && owns(packageCategories, entry.category)) content.packages[id] = cleanPackage(entry);
     }
     for (const [id, entry] of Object.entries(data?.destinations || {})) {
-      if (customId.test(id) && !reservedIds.has(id) && entry && owns(regionCategories, entry.category)) content.destinations[id] = cleanDestination(entry);
+      if ((builtinDestinations.has(id) || (customId.test(id) && !reservedIds.has(id))) && entry && owns(regionCategories, entry.category)) {
+        content.destinations[id] = cleanDestination(entry);
+        if (builtinDestinations.has(id)) content.destinations[id].hidden = false;
+      }
     }
     return content;
   }
@@ -237,10 +251,11 @@
     }
   }
 
-  window.riganContent = { imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured };
+  window.riganContent = { imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured };
   window.riganContentReady = loadPublished();
   document.addEventListener('DOMContentLoaded', async () => {
     if (document.body.dataset.riganPage) applyDesign(await window.riganContentReady);
   });
 })();
+
 

@@ -16,6 +16,8 @@ const draftRef = doc(db, 'siteContent', 'draft');
 const publicRef = doc(db, 'siteContent', 'published');
 const paymentRef = doc(db, 'adminSettings', 'payment');
 const catalog = new Map();
+const regionCatalog = new Map(window.RiganRegions.regions.map(region => [region.slug, region]));
+const destinationTextFields = ["name","category","description","duration","season","bestFor","story","travelNotes","mapLabel"];
 
 let content;
 let revision = 0;
@@ -55,6 +57,7 @@ function setupCatalog() {
     homeBlockSelect.append(new Option(config.label,key));
     if (config.photo) addPhoto(config.photo,'Homepage — ' + config.label);
   }
+  for (const region of regionCatalog.values()) addPhoto(region.photo, region.name + ' — region cover');
   for (const url of bundledPhotos) {
     const name = url.split('/').slice(-2).join(' / ').replace(/[-_]/g, ' ');
     addPhoto(url, name);
@@ -155,7 +158,8 @@ function loadHomeFields() {
 }
 function refreshDestinationOptions(selected = activeDestination) {
   destination.replaceChildren(new Option('Select a destination…', ''));
-  for (const [id, entry] of Object.entries(content.destinations)) destination.append(new Option((entry.name || id) + (entry.hidden ? ' (unpublished)' : ''), id));
+  for (const [id, region] of regionCatalog) destination.append(new Option(content.destinations[id]?.name || region.name, id));
+  for (const [id, entry] of Object.entries(content.destinations).filter(([id]) => !regionCatalog.has(id))) destination.append(new Option((entry.name || id) + (entry.hidden ? ' (unpublished)' : ''), id));
   destination.value = selected || '';
 }
 function readList(name) {
@@ -251,21 +255,42 @@ function updateDestinationPreview() {
 }
 function selectDestination(id) {
   activeDestination = id;
-  const entry = content.destinations[id];
+  const original = regionCatalog.get(id);
+  const entry = content.destinations[id] || original;
   editor.querySelector('#destinationFields').hidden = !entry;
   if (!entry) return;
-  for (const key of ['name','category','description','duration','season','bestFor','photo']) {
-    field('destination' + key[0].toUpperCase() + key.slice(1)).value = entry[key] || '';
+  for (const key of [...destinationTextFields, 'photo','latitude','longitude']) {
+    field('destination' + key[0].toUpperCase() + key.slice(1)).value = entry[key] ?? '';
   }
   field('destinationHighlights').value = (entry.highlights || []).join('\n');
-  field('destinationHidden').checked = entry.hidden;
-  editor.querySelector('#destinationPath').textContent = 'Public link after publishing: /regions/?region=' + id;
+  field('destinationHidden').checked = !original && entry.hidden;
+  field('destinationHidden').disabled = Boolean(original);
+  editor.querySelector('#destinationHideLabel').hidden = Boolean(original);
+  editor.querySelector('#resetDestination').hidden = !original;
+  for (let i = 1; i <= 3; i++) {
+    const select = field('destinationRelated' + i);
+    select.replaceChildren(new Option('None',''));
+    for (const [key, item] of catalog) select.append(new Option(item.name,key));
+    for (const [key, item] of Object.entries(content.packages)) {
+      select.append(new Option((item.name || key) + (item.hidden ? ' (unpublished)' : ''),key));
+    }
+    const value = entry.related?.[i-1] || '';
+    if (value && !Array.from(select.options).some(option => option.value === value)) select.append(new Option('Unavailable — '+ value,value));
+    select.value = value;
+  }
+  editor.querySelector('#destinationPath').textContent = 'Public link after publishing: /regions/detail/?region=' + id;
   updateDestinationPreview();
 }
 function saveDestinationFields() {
-  if (!content.destinations[activeDestination]) return;
-  const entry = Object.fromEntries(['name','category','description','duration','season','bestFor'].map(key => [key, field('destination' + key[0].toUpperCase() + key.slice(1)).value.trim()]));
-  content.destinations[activeDestination] = schema.cleanDestination({ ...entry, photo: photoInput('destinationPhoto'), highlights: readList('destinationHighlights'), hidden: field('destinationHidden').checked });
+  const original = regionCatalog.get(activeDestination);
+  if (!original && !content.destinations[activeDestination]) return;
+  const entry = Object.fromEntries(destinationTextFields.map(key => [key, field('destination' + key[0].toUpperCase() + key.slice(1)).value.trim()]));
+  const latitude = field('destinationLatitude').value.trim(), longitude = field('destinationLongitude').value.trim();
+  const related = [1,2,3].map(i=>field('destinationRelated'+i).value).filter(Boolean);
+  const updated = schema.cleanDestination({...entry, latitude, longitude, related, photo:photoInput('destinationPhoto'), highlights:readList('destinationHighlights'), hidden:!original && field('destinationHidden').checked});
+  if ((latitude || longitude) && (updated.latitude == null || updated.longitude == null)) throw new Error('Enter both valid Nepal map coordinates or leave both empty.');
+  if (original && JSON.stringify(updated) === JSON.stringify(schema.cleanDestination(original))) delete content.destinations[activeDestination];
+  else content.destinations[activeDestination] = updated;
 }
 async function loadEditor(version) {
   try {
@@ -516,6 +541,14 @@ editor.querySelector('#createDestination').addEventListener('click', () => {
     notice(editor, 'New destination added to this editor. Fill the details and save draft or publish.');
   } catch (error) { notice(editor, error.message, 'error'); }
 });
+editor.querySelector('#resetDestination').addEventListener('click', () => {
+  if (!content || !regionCatalog.has(activeDestination)) return;
+  delete content.destinations[activeDestination];
+  refreshDestinationOptions(activeDestination);
+  selectDestination(activeDestination);
+  updateCapacity();
+  notice(editor, 'Original destination restored in the editor. Save draft or publish to apply.');
+});
 destination.addEventListener('change', () => {
   const selected = destination.value;
   try {
@@ -567,4 +600,5 @@ onAuthStateChanged(auth, async user => {
     if (version === session) notice(editor, 'Could not verify admin access. Reload to try again.', 'error');
   }
 });
+
 

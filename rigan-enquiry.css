@@ -1,0 +1,154 @@
+/* Trip planning and contact: the same editorial language as the catalogue.
+   No changes to form endpoints, required fields, consent or booking logic. */
+body:is([data-rigan-page="plan"],[data-rigan-page="contact"]) {
+  --enquiry-display:"Cormorant Garamond","Palatino Linotype",Georgia,serif;
+  --enquiry-body:Manrope,system-ui,sans-serif;
+  --enquiry-radius:4px;
+  background:var(--rigan-cream); color:var(--rigan-ink); font-family:var(--enquiry-body);
+}
+html:lang(ja) body:is([data-rigan-page="plan"],[data-rigan-page="contact"]) {
+  --enquiry-display:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --enquiry-body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+body:is([data-rigan-page="plan"],[data-rigan-page="contact"]) .rigan-intro h1 {
+  font:600 clamp(2.8rem,6vw,5.7rem)/1.08 var(--enquiry-display)!important;
+  letter-spacing:-.015em; color:var(--rigan-forest);
+}
+body:is([data-rigan-page="plan"],[data-rigan-page="contact"]) .rigan-intro .enquiry-jump {
+  display:inline-flex; align-items:center; justify-content:center; min-height:50px;
+  padding:12px 20px; margin-top:22px; background:var(--rigan-forest); color:white;
+  font:600 .95rem/1.4 var(--enquiry-body); border-radius:var(--enquiry-radius); text-decoration:none;
+}
+body:is([data-rigan-page="plan"],[data-rigan-page="contact"]) .rigan-intro .enquiry-jump:hover { background:var(--rigan-pine); }
+body[data-rigan-page="plan"] .layout {
+  gap:clamp(20px,3vw,38px); grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+}
+body[data-rigan-page="contact"] .contact-grid {
+  gap:clamp(20px,3vw,38px); grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+}
+body[data-rigan-page="contact"] .contact-section { padding:24px 0 70px; }
+body[data-rigan-page="plan"] :is(.form-box,.preview,.info,.selected),
+body[data-rigan-page="contact"] :is(.contact-card,.form-card) {
+  min-width:0; background:var(--rigan-paper); border:1px solid var(--rigan-line);
+  border-radius:var(--enquiry-radius); box-shadow:none; overflow-wrap:anywhere;
+}
+body[data-rigan-page="plan"] :is(.form-box,.preview-body,.info),
+body[data-rigan-page="contact"] :is(.contact-card,.form-card) { padding:clamp(20px,2.8vw,34px); }
+body[data-rigan-page="plan"] .form-box { scroll-margin-top:100px; }
+body[data-rigan-page="contact"] #inquiry-form-title { scroll-margin-top:110px; }
+body[data-rigan-page="plan"] :is(.form-box h2,.preview h2,.info h3),
+body[data-rigan-page="contact"] :is(.contact-card h2,.form-card h2) {
+  font:600 clamp(2rem,3.3vw,3rem)/1.12 var(--enquiry-display);
+  color:var(--rigan-forest); margin-bottom:12px; text-wrap:balance;
+}
+body[data-rigan-page="plan"] .form-intro {
+  background:var(--rigan-cream); border-left:2px solid var(--rigan-gold);
+  border-radius:0; color:var(--rigan-forest); padding:14px 16px;
+}
+body[data-rigan-page="plan"] :is(.grid,.advanced-grid),
+body[data-rigan-page="contact"] .form-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+body[data-rigan-page="plan"] .field,
+body[data-rigan-page="contact"] .form-group { min-width:0; }
+body[data-rigan-page="plan"] .field>span,
+body[data-rigan-page="contact"] .form-group label {
+  color:var(--rigan-forest); font:600 .9rem/1.45 var(--enquiry-body);
+}
+body[data-rigan-page="plan"] #planForm :is(input:not([type="hidden"]),select,textarea),
+body[data-rigan-page="contact"] .form-group :is(input,select,textarea) {
+  display:block; min-width:0; width:100%; max-width:100%; min-height:52px;
+  padding:12px 14px; font:400 1rem/1.5 var(--enquiry-body); color:var(--rigan-ink);
+  border:1px solid var(--rigan-line); background:white; border-radius:var(--enquiry-radius);
+}
+body[data-rigan-page="plan"] #planForm textarea,
+body[data-rigan-page="contact"] .form-group textarea { min-height:136px; }
+body[data-rigan-page="plan"] .advanced-details {
+  border:1px solid var(--rigan-line); background:var(--rigan-paper); border-radius:var(--enquiry-radius);
+}
+body[data-rigan-page="plan"] .advanced-details summary {
+  flex-wrap:wrap; min-height:54px; padding:14px; color:var(--rigan-forest);
+  font:600 .94rem/1.5 var(--enquiry-body); background:var(--rigan-cream);
+}
+body[data-rigan-page="plan"] .advanced-details summary::after {
+  content:"+"; margin-left:auto; font:400 1.4rem/1.1 var(--enquiry-body);
+}
+body[data-rigan-page="plan"] .advanced-details[open] summary::after { content:"−"; }
+body[data-rigan-page="plan"] .advanced-details summary small { margin-left:0; font-weight:500; }
+body[data-rigan-page="plan"] .note,
+body[data-rigan-page="contact"] .privacy-note {
+  font-size:.87rem; line-height:1.65; text-align:start; color:var(--rigan-muted);
+}
+body[data-rigan-page="plan"] .note a,
+body[data-rigan-page="contact"] .privacy-note a { text-decoration:underline; color:var(--rigan-forest); text-underline-offset:3px; }
+body[data-rigan-page="plan"] .buttons { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+body[data-rigan-page="plan"] .buttons button,
+body[data-rigan-page="contact"] .form-card .btn {
+  display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px; width:100%;
+  padding:12px 16px; font:600 .95rem/1.45 var(--enquiry-body);
+  border-radius:var(--enquiry-radius); box-shadow:none; cursor:pointer;
+}
+body[data-rigan-page="plan"] .submit,
+body[data-rigan-page="contact"] .form-card .btn { color:white; background:var(--rigan-forest); border:1px solid var(--rigan-forest); }
+body[data-rigan-page="plan"] .submit:hover,
+body[data-rigan-page="contact"] .form-card .btn:hover { background:var(--rigan-pine); transform:none; }
+body[data-rigan-page="plan"] .wa { background:var(--rigan-paper); color:var(--rigan-forest); border:1px solid var(--rigan-line)!important; }
+body[data-rigan-page="plan"] .wa:hover { border-color:var(--rigan-gold)!important; background:var(--rigan-cream); }
+body[data-rigan-page="plan"] .preview { position:static; }
+body[data-rigan-page="plan"] .preview-img-wrap { height:auto; aspect-ratio:3/2; }
+body[data-rigan-page="plan"] .preview-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+body[data-rigan-page="plan"] .preview .badge { border-radius:var(--enquiry-radius); background:var(--rigan-paper); color:var(--rigan-forest); }
+body[data-rigan-page="plan"] .preview .meta { gap:0; border-block:1px solid var(--rigan-line); }
+body[data-rigan-page="plan"] .preview .meta div {
+  border-radius:0; padding:12px 0; background:transparent; color:var(--rigan-muted); font-size:.9rem;
+}
+body[data-rigan-page="plan"] .preview .meta div+div { border-top:1px solid var(--rigan-line); }
+body[data-rigan-page="plan"] .price { background:var(--rigan-cream); border:1px solid var(--rigan-line); border-radius:var(--enquiry-radius); }
+body[data-rigan-page="plan"] .price span { font:600 2rem/1.15 var(--enquiry-display); color:var(--rigan-forest); }
+body[data-rigan-page="plan"] .day { border-left-color:var(--rigan-gold-light); }
+body[data-rigan-page="contact"] .info-list { gap:0; border-block:1px solid var(--rigan-line); }
+body[data-rigan-page="contact"] .info-item {
+  border-radius:0; background:transparent; padding:14px 0; gap:12px;
+}
+body[data-rigan-page="contact"] .info-item+.info-item { border-top:1px solid var(--rigan-line); }
+body[data-rigan-page="contact"] .info-icon {
+  width:42px; height:42px; flex-basis:42px; border-radius:var(--enquiry-radius);
+  background:var(--rigan-cream); color:var(--rigan-forest); box-shadow:none;
+}
+body[data-rigan-page="contact"] .info-content { min-width:0; overflow-wrap:anywhere; }
+body[data-rigan-page="contact"] .info-content a { display:inline-flex; align-items:center; min-height:44px; }
+body[data-rigan-page="contact"] .contact-note { border-radius:0; border-left:2px solid var(--rigan-gold); background:var(--rigan-cream); }
+html:lang(ja) body:is([data-rigan-page="plan"],[data-rigan-page="contact"]) :is(h1,h2,h3) { line-height:1.35!important; letter-spacing:0; word-break:normal; line-break:strict; }
+@media(max-width:950px) {
+  body[data-rigan-page="plan"] .layout,
+  body[data-rigan-page="contact"] .contact-grid { grid-template-columns:minmax(0,1fr); }
+  /* Form appears first in DOM and visually; the selected experience remains above it. */
+  body[data-rigan-page="plan"] .preview { order:0; }
+  body[data-rigan-page="plan"] .preview-img-wrap { max-height:none; }
+  body[data-rigan-page="plan"] #mandala { margin:14px 0 18px; }
+}
+@media(max-width:700px) {
+  body:is([data-rigan-page="plan"],[data-rigan-page="contact"]) .rigan-intro h1 {
+    font-size:clamp(2.6rem,10vw,3.7rem)!important;
+  }
+  body[data-rigan-page="plan"] #mandala {
+    grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:8px; padding:12px!important;
+    border-radius:var(--enquiry-radius); box-shadow:none;
+  }
+  body[data-rigan-page="plan"] #mandala .mood {
+    min-height:76px; height:auto!important; border-radius:var(--enquiry-radius);
+    padding:8px 4px; box-shadow:none; font:600 .81rem/1.4 var(--enquiry-body); overflow-wrap:anywhere;
+  }
+  body[data-rigan-page="plan"] #mandala .mood small { font-size:1.3rem; }
+  body[data-rigan-page="plan"] .selected { margin-bottom:18px; padding:14px 16px; font-size:.9rem; }
+  body[data-rigan-page="plan"] :is(.grid,.advanced-grid),
+  body[data-rigan-page="contact"] .form-row { grid-template-columns:minmax(0,1fr); gap:14px; }
+  body[data-rigan-page="plan"] :is(.form-box,.preview-body,.info),
+  body[data-rigan-page="contact"] :is(.contact-card,.form-card) {
+    padding:18px!important; border-radius:var(--enquiry-radius)!important;
+  }
+  body[data-rigan-page="plan"] .preview { border-radius:var(--enquiry-radius)!important; }
+  body[data-rigan-page="plan"] .preview-img-wrap { height:auto!important; }
+  body[data-rigan-page="plan"] .advanced-grid { padding:12px; }
+}
+@media(max-width:360px) {
+  body[data-rigan-page="plan"] #mandala { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+}

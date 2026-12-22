@@ -60,12 +60,12 @@
 }
 </script>
 <script src="/site-config.js"></script>
-<script src="/site-content.js?v=premium-20261221" defer></script>
+<script src="/site-content.js?v=journey-20261222" defer></script>
 <script src="/homepage-content.js?v=premium-20261221" defer></script>
 <script src="/premium-home.js?v=20261221" defer></script>
 <script src="/site-runtime.js" defer></script>
 <link rel="stylesheet" href="/rigan-design.css">
-<link rel="stylesheet" href="/home.css?v=premium-20261221">
+<link rel="stylesheet" href="/home.css?v=journey-20261222">
 </head>
 <body class="home-page" data-rigan-page="home">
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -100,6 +100,72 @@
     <p class="body-3">From the quiet of the Himalayas to the warmth of a Nepali home, discover a country through the people who know it best.</p>
     <div class="hero-buttons"><a href="/plan/#planForm" class="btn btn-green button-md">Plan your private journey <span aria-hidden="true">↗</span></a></div>
     <div class="hero-proof caption-2">Based in Kathmandu · Personalized itineraries · Request a quotation</div>
+  </div>
+</section>
+<section class="home-search" data-home-section="search" data-home-block="search" aria-labelledby="homeSearchTitle">
+  <div class="home-search-inner">
+    <div class="journey-finder-intro">
+      <span class="editorial-kicker">Your Nepal, your way</span>
+      <h2 data-home-title id="homeSearchTitle">What would you love to experience?</h2>
+      <p data-home-description>Choose a place and an interest to discover journeys that suit you. We can help shape any of them around your travel plans.</p>
+    </div>
+    <div class="journey-finder-panel">
+      <form action="/experiences/#experience-results" method="get" class="journey-finder-form" aria-labelledby="homeSearchTitle">
+        <input type="hidden" name="scope" value="category">
+        <label>Where would you like to go?
+          <select name="search" aria-label="Preferred destination">
+            <option value="">Anywhere in Nepal</option>
+            <option value="Kathmandu">Kathmandu Valley</option>
+            <option value="Annapurna">Pokhara &amp; Annapurna</option>
+            <option value="Everest">Everest region</option>
+            <option value="Chitwan">Chitwan</option>
+            <option value="Lumbini">Lumbini</option>
+            <option value="Mustang">Mustang</option>
+            <option value="Dolpo">Dolpo</option>
+            <option value="Langtang">Langtang</option>
+          </select>
+        </label>
+        <label>What inspires you?
+          <select name="category" aria-label="Travel interest">
+            <option value="signature">Signature experiences</option>
+            <option value="trek">Himalayan trekking</option>
+            <option value="culture">Culture &amp; heritage</option>
+            <option value="food">Food &amp; gastronomy</option>
+            <option value="village">Village life</option>
+            <option value="wellness">Wellness &amp; reflection</option>
+            <option value="festival">Festivals &amp; traditions</option>
+            <option value="adventure">Adventure</option>
+          </select>
+        </label>
+        <button type="submit">Discover matching journeys <span aria-hidden="true">↗</span></button>
+      </form>
+      <form class="journey-keyword-form" action="/experiences/#experience-results" method="get" role="search">
+        <label class="home-search-label" for="homeExperienceSearch">Already have a journey in mind?</label>
+        <div class="home-search-fields">
+          <input type="search" id="homeExperienceSearch" name="search" placeholder="Everest, food walk, wedding…" required>
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <p class="journey-finder-help">Not sure yet? <a href="/plan/#planForm">Let us plan a private journey with you.</a></p>
+    </div>
+  </div>
+</section>
+<section class="home-regions" data-home-section="regions" data-home-block="regions" aria-labelledby="homeRegionsTitle">
+  <div class="home-section-row">
+    <div>
+      
+      <h2 data-home-title id="homeRegionsTitle">Explore by destination</h2>
+    </div>
+    <a class="text-link" href="/regions/">All destinations ↗</a>
+  </div>
+  <div class="home-region-strip">
+    <a data-home-block="region-photo-1" data-home-photo href="/regions/?region=kathmandu-valley" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-900,q-82,f-auto/rigan/home/kathmandu.jpg.jpg')"><span>Kathmandu Valley</span></a>
+    <a data-home-block="region-photo-2" data-home-photo href="/regions/?region=pokhara-annapurna" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-2000,q-84,f-auto,fo-auto/rigan/home/Background.jpg.jpg')"><span>Pokhara &amp; Annapurna</span></a>
+    <a data-home-block="region-photo-3" data-home-photo href="/regions/?region=everest-region" style="background-image:url('/assets/images/treks/everest-view-trek.jpg')"><span>Everest Region</span></a>
+    <a data-home-block="region-photo-4" data-home-photo href="/regions/?region=chitwan-national-park" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/chitwan.jpg.jpg')"><span>Chitwan</span></a>
+    <a data-home-block="region-photo-5" data-home-photo href="/regions/?region=lumbini" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/lumbini.jpg.jpg')"><span>Lumbini</span></a>
+    <a data-home-block="region-photo-6" data-home-photo href="/regions/?region=upper-mustang" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/mustang.jpg.jpg')"><span>Upper Mustang</span></a>
+    <a data-home-block="region-photo-7" data-home-photo href="/regions/?region=shey-phoksundo" style="background-image:url('/assets/images/regions/shey-phoksundo.jpg')"><span>Dolpo &amp; Phoksundo</span></a>
   </div>
 </section>
 <section class="home-featured" data-home-section="featured" data-home-block="featured" aria-labelledby="featuredExperiences">
@@ -166,25 +232,7 @@
     </div>
   </div>
 </section>
-<section class="home-search" data-home-section="search" data-home-block="search" aria-labelledby="homeSearchTitle">
-  <div class="home-search-inner">
-    <h2 data-home-title id="homeSearchTitle">Find a journey</h2>
-    <div>
-      <form action="/experiences/#experience-results" method="get" role="search" aria-labelledby="homeSearchTitle">
-        <label class="home-search-label" for="homeExperienceSearch">Search by experience or destination</label>
-        <div class="home-search-fields">
-          <input type="search" id="homeExperienceSearch" name="search" placeholder="Try Everest, a food walk or a celebration" required>
-          <button type="submit">Search</button>
-        </div>
-      </form>
-      <nav class="home-search-links" aria-label="Popular experience searches">
-        <a href="/experiences/?search=everest+base+camp#experience-results">Everest Base Camp</a>
-        <a href="/experiences/?search=kathmandu+food+walk#experience-results">Kathmandu Food Walk</a>
-        <a href="/experiences/?search=marriage+in+nepal#experience-results">Marriage in Nepal</a>
-      </nav>
-    </div>
-  </div>
-</section>
+
 <section class="home-editorial" data-home-section="discover" data-home-block="discover" aria-labelledby="experienceWays">
   <div class="editorial-head">
     
@@ -203,24 +251,7 @@
     <a data-home-block="category-9" data-home-photo class="editorial-cat" href="/regions/?region=chitwan-national-park" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/chitwan.jpg.jpg')"><div><strong data-home-title>Wildlife</strong><span data-home-description>Explore the lowlands →</span></div></a>
   </div>
 </section>
-<section class="home-regions" data-home-section="regions" data-home-block="regions" aria-labelledby="homeRegionsTitle">
-  <div class="home-section-row">
-    <div>
-      
-      <h2 data-home-title id="homeRegionsTitle">Explore by destination</h2>
-    </div>
-    <a class="text-link" href="/regions/">All destinations ↗</a>
-  </div>
-  <div class="home-region-strip">
-    <a data-home-block="region-photo-1" data-home-photo href="/regions/?region=kathmandu-valley" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-900,q-82,f-auto/rigan/home/kathmandu.jpg.jpg')"><span>Kathmandu Valley</span></a>
-    <a data-home-block="region-photo-2" data-home-photo href="/regions/?region=pokhara-annapurna" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-2000,q-84,f-auto,fo-auto/rigan/home/Background.jpg.jpg')"><span>Pokhara &amp; Annapurna</span></a>
-    <a data-home-block="region-photo-3" data-home-photo href="/regions/?region=everest-region" style="background-image:url('/assets/images/treks/everest-view-trek.jpg')"><span>Everest Region</span></a>
-    <a data-home-block="region-photo-4" data-home-photo href="/regions/?region=chitwan-national-park" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/chitwan.jpg.jpg')"><span>Chitwan</span></a>
-    <a data-home-block="region-photo-5" data-home-photo href="/regions/?region=lumbini" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/lumbini.jpg.jpg')"><span>Lumbini</span></a>
-    <a data-home-block="region-photo-6" data-home-photo href="/regions/?region=upper-mustang" style="background-image:url('https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/mustang.jpg.jpg')"><span>Upper Mustang</span></a>
-    <a data-home-block="region-photo-7" data-home-photo href="/regions/?region=shey-phoksundo" style="background-image:url('/assets/images/regions/shey-phoksundo.jpg')"><span>Dolpo &amp; Phoksundo</span></a>
-  </div>
-</section>
+
 <section class="editorial-feature" data-home-section="people" data-home-block="people">
   <div class="editorial-feature-grid">
     <div data-home-photo class="editorial-feature-image" role="img" aria-label="Local life in Nepal"></div>

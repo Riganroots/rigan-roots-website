@@ -10,6 +10,9 @@
   const homeBlocks = Object.freeze({"search":{"label":"Journey finder","title":"What would you love to experience?","description":"Choose a place and an interest to discover journeys that suit you. We can help shape any of them around your travel plans."},"featured":{"label":"Featured experiences heading","title":"Signature journeys"},"discover":{"label":"Experience categories section","title":"Discover Nepal by interest","description":"Find the side of Nepal that speaks to you."},"people":{"label":"People and stories feature","title":"Every journey begins with a person.","description":"Share tea in a family kitchen, walk beside a local guide or discover a craft through the hands of its maker. We believe the people you meet can be as memorable as the places you visit.","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto/rigan/home/farmers.jpg.jpg"},"regions":{"label":"Regions heading","title":"Explore by destination"},"moments":{"label":"Moments heading","title":"Travel inspiration","description":"Explore the places, traditions and moments that can shape your journey."},"journey":{"label":"Region story feature","title":"From sacred cities to the high Himalayas.","description":"Choose sacred Kathmandu, the Annapurna foothills, Everest country, Chitwan's lowlands, Mustang's high desert or the remote landscapes of Dolpo. We will help connect the places into a journey that makes sense for you.","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/mustang.jpg.jpg"},"philosophy":{"label":"Travel philosophy","title":"Nepal is not just a destination.\nIt’s a connection.","description":"The Rigan philosophy","photo":"/assets/images/treks/poon-hill.webp"},"planning":{"label":"Trip planning heading","title":"Plan your private journey"},"category-1":{"label":"Category tile: Trekking","title":"Trekking","description":"Walk into the Himalayas →","photo":"/assets/images/treks/annapurna-base-camp.jpg"},"category-2":{"label":"Category tile: Village Life","title":"Village life","description":"Share everyday Nepal →","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto/rigan/home/farmers.jpg.jpg"},"category-3":{"label":"Category tile: Food & Stories","title":"Food & gastronomy","description":"Meet Nepal around the table →","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-1100,q-82,f-auto,fo-auto/rigan/home/daal%20bhaat.jpg.jpg"},"category-4":{"label":"Category tile: Living Culture","title":"Culture & heritage","description":"Traditions that still breathe →","photo":"/assets/images/culture/cultural-journey.jpg"},"category-5":{"label":"Category tile: Festivals","title":"Festivals","description":"Celebrate with Nepal →","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/holi.jpg.jpg"},"category-6":{"label":"Category tile: Wellness","title":"Wellness","description":"Slow down and reconnect →","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/lumbini.jpg.jpg"},"category-7":{"label":"Category tile: Adventure","title":"Adventure","description":"Move through Nepal →","photo":"/assets/images/adventures/biking-nepal.jpg"},"category-8":{"label":"Category tile: Hidden Nepal","title":"Remote landscapes","description":"Go beyond the familiar →","photo":"/assets/images/regions/shey-phoksundo.jpg"},"region-photo-1":{"label":"Region photo: Kathmandu Valley","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-900,q-82,f-auto/rigan/home/kathmandu.jpg.jpg"},"region-photo-2":{"label":"Region photo: Pokhara & Annapurna","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-2000,q-84,f-auto,fo-auto/rigan/home/Background.jpg.jpg"},"region-photo-3":{"label":"Region photo: Everest Region","photo":"/assets/images/treks/everest-view-trek.jpg"},"region-photo-4":{"label":"Region photo: Chitwan","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/chitwan.jpg.jpg"},"region-photo-5":{"label":"Region photo: Lumbini","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/lumbini.jpg.jpg"},"region-photo-6":{"label":"Region photo: Upper Mustang","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/mustang.jpg.jpg"},"region-photo-7":{"label":"Region photo: Dolpo & Phoksundo","photo":"/assets/images/regions/shey-phoksundo.jpg"},"moment-1":{"label":"Moment tile: Mountain Mornings","title":"Mountain Mornings","photo":"/assets/images/treks/poon-hill.webp"},"moment-2":{"label":"Moment tile: Food Shared Together","title":"Food Shared Together","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/momo.jpg.jpg"},"moment-3":{"label":"Moment tile: Living Festivals","title":"Living Festivals","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/holi.jpg.jpg"},"moment-4":{"label":"Moment tile: Hidden Nepal","title":"Hidden Nepal","photo":"/assets/images/regions/shey-phoksundo.jpg"},"story":{"label":"The Rigan story","title":"A name with roots.","description":"Rigan takes its name from Rita and Ganesh, our parents. What began with family is at the heart of the journeys we imagine: meaningful connections, genuine encounters and a love for Nepal."},"responsible":{"label":"Responsible travel","title":"Travel with care.","description":"Choose experiences that respect local traditions, give artisans and hosts space to tell their own stories, and help preserve the places we visit. Ask us how to make these choices part of your journey."},"category-9":{"label":"Category tile: Wildlife","title":"Wildlife","description":"Explore the lowlands →","photo":"https://ik.imagekit.io/hl26wgmok/tr:w-700,q-80,f-auto,fo-auto/rigan/home/chitwan.jpg.jpg"}});
   const homeSections = Object.freeze({"search":"Journey finder","featured":"Featured experiences","discover":"Experience categories","people":"People and stories","regions":"Regions","moments":"Moments","journey":"Region story","philosophy":"Travel philosophy","planning":"Trip planning","story":"The Rigan story","responsible":"Responsible travel"});
   const defaultFeatured = Object.freeze(['marriage-in-nepal','live-like-a-nepali','women-guided-trek']);
+  // Fixed choices, not arbitrary CSS supplied by the editor.
+  const photoPositions = new Set(['center','top','bottom','left','right','left top','right top','left bottom','right bottom']);
+  function photoPosition(value) { return photoPositions.has(value) ? value : ''; }
   function cleanHome(raw) {
     const blocks = Object.create(null);
     for (const [key, config] of Object.entries(homeBlocks)) {
@@ -18,7 +21,7 @@
       const cleaned = {};
       if (owns(config,'title')) cleaned.title = text(entry.title, 180);
       if (owns(config,'description')) cleaned.description = text(entry.description, 800);
-      if (owns(config,'photo')) cleaned.photo = imageUrl(entry.photo);
+      if (owns(config,'photo')) { cleaned.photo = imageUrl(entry.photo); cleaned.position = photoPosition(entry.position); }
       if (Object.values(cleaned).some(Boolean)) blocks[key] = cleaned;
     }
     const featured = defaultFeatured.map((_, index) => {
@@ -143,6 +146,7 @@
       heading: text(design?.heading, 120),
       subtitle: text(design?.subtitle, 300),
       photo: imageUrl(design?.photo),
+      position: photoPosition(design?.position),
       theme: themes.has(design?.theme) ? design.theme : 'forest'
     };
     for (const [id, entry] of Object.entries(data?.experiences || {})) {
@@ -204,10 +208,11 @@
   }
   function applyDesign(content) {
     if (!content) return;
-    const { heading, subtitle, photo, theme } = content.design;
+    const { heading, subtitle, photo, theme, position } = content.design;
     if (theme) document.body.dataset.riganTheme = theme;
     if (document.body.dataset.riganPage !== 'home') return;
     const hero = document.querySelector('.hero');
+    if (position) hero.style.backgroundPosition = position;
     if (heading) {
       // Keep the existing accent span when the editor supplies a second line.
       const [firstLine, ...rest] = heading.split('\n');
@@ -251,7 +256,7 @@
     }
   }
 
-  window.riganContent = { imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured };
+  window.riganContent = { photoPosition, imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured };
   window.riganContentReady = loadPublished();
   document.addEventListener('DOMContentLoaded', async () => {
     if (document.body.dataset.riganPage) applyDesign(await window.riganContentReady);

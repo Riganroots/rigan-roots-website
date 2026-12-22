@@ -67,7 +67,7 @@
                 <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)
                   <input type="file" data-photo-file accept="image/jpeg,image/png,image/webp">
                 </label>
-                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                 <button type="button" class="btn btn-outline btn-small" data-photo-clear>Restore original photo</button>
                 <label>Photo framing<select name="homePhotoPosition"><option value="">Original framing</option><option value="center">Centre</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="left top">Top left</option><option value="right top">Top right</option><option value="left bottom">Bottom left</option><option value="right bottom">Bottom right</option></select></label>
                 <img class="admin-photo-preview" id="homePhotoPreview" alt="Homepage photo preview" hidden>
@@ -115,7 +115,7 @@
                 <div class="admin-media-actions" data-photo-target="homeBlockPhoto">
                   <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
                   <label>Upload a photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
-                  <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+                  <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                   <button type="button" class="btn btn-outline btn-small" data-photo-clear>Restore original photo</button>
                   <label>Photo framing<select name="homeBlockPosition"><option value="">Original framing</option><option value="center">Centre</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="left top">Top left</option><option value="right top">Top right</option><option value="left bottom">Bottom left</option><option value="right bottom">Bottom right</option></select></label>
                   <img id="homeBlockPhotoPreview" class="admin-photo-preview" alt="Selected homepage photo preview" hidden>
@@ -147,7 +147,7 @@
                 <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)
                   <input type="file" data-photo-file accept="image/jpeg,image/png,image/webp">
                 </label>
-                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                 <button type="button" class="btn btn-outline btn-small" data-photo-clear>Restore original photo</button>
                 
               </div>
@@ -157,7 +157,7 @@
             </label>
             <img id="contentPhotoPreview" class="admin-photo-preview" alt="" hidden>
           </div>
-          <p class="admin-photo-help">Use an existing photo, paste a hosted photo URL, or upload a new file. Uploaded files are public media immediately; website text and photo selections go live only when you publish. Photos are resized on your device before upload. New uploads require an active Firebase Storage bucket and admin-only upload rules.</p>
+          <p class="admin-photo-help">Use an existing photo, paste a hosted photo URL, or upload a new file. Uploaded files are public media immediately; website text and photo selections go live only when you publish. Photos are resized on your device before upload. New uploads use ImageKit through an admin-only gateway. Until the gateway is connected, open ImageKit, upload your photo, and paste its public image URL above.</p>
 
           <h2>Additional gallery photographs</h2>
           <p>Add up to two photographs alongside the cover. Leaving both blank keeps the original gallery.</p>
@@ -167,7 +167,7 @@
               <div class="admin-media-actions" data-photo-target="galleryPhoto1">
                 <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
                 <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
-                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                 <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
               </div>
               <img id="galleryPhoto1Preview" class="admin-photo-preview" alt="" hidden>
@@ -177,7 +177,7 @@
               <div class="admin-media-actions" data-photo-target="galleryPhoto2">
                 <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
                 <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
-                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                 <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
               </div>
               <img id="galleryPhoto2Preview" class="admin-photo-preview" alt="" hidden>
@@ -248,7 +248,7 @@
               <div><label>Cover photo<input name="destinationPhoto" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label><div class="admin-media-actions" data-photo-target="destinationPhoto">
   <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
   <label>Upload a photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
-  <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+  <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
   <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
   <img id="destinationPhotoPreview" class="admin-photo-preview" alt="Destination photo preview" hidden>
 </div></div>
@@ -649,7 +649,7 @@
   <script src="/site-content.js?v=media-20261222"></script>
   <script src="/translation-defaults.js"></script>
   <script src="/content-localization.js"></script>
-  <script type="module" src="/admin-content.js?v=media-20261222"></script>
+  <script type="module" src="/admin-content.js?v=imagekit-20261222"></script>
   <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>

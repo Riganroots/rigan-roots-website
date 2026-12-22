@@ -1322,9 +1322,11 @@
 .booking-policy-note i{margin-top:3px;color:var(--brown)}
 </style>
 <style id="rigan-social-style">.rigan-social-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.rigan-social-links a{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.10);color:inherit;border:1px solid rgba(255,255,255,.14);transition:transform .2s ease,background .2s ease}.rigan-social-links a:hover{transform:translateY(-2px);background:#174d2f;color:#fff}</style><script src="/site-config.js"></script>
-<script src="/site-content.js?v=homepage-20261221" defer></script>
+<script src="/site-content.js?v=detail-20261222" defer></script>
 <script src="/site-runtime.js" defer></script>
 <link rel="stylesheet" href="/rigan-design.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/experience-detail-premium.css?v=1">
 </head>
 
 <body data-rigan-page="detail">
@@ -1448,18 +1450,29 @@
       <div class="decision-card"><i class="fa-solid fa-circle-info"></i><strong>Before you book</strong><span id="planningSummary">We confirm permits, transport, accommodation and final inclusions with your quotation.</span></div>
     </div>
 
+    <nav class="trip-quick-nav" aria-label="Explore this journey">
+      <a href="#trip-overview">Overview</a>
+      <a href="#trip-gallery">Photos</a>
+      <a href="#itinerarySection">Itinerary</a>
+      <a href="#accommodationSection">Accommodation</a>
+      <a href="#trip-inclusions">Included</a>
+      <a href="#trip-faq">FAQ</a>
+      <a class="trip-nav-quote" href="#bookingCard">Request a quote</a>
+    </nav>
+
     <div class="main-grid">
 
       <!-- CONTENT -->
       <main id="main-content" class="content-card">
 
-        <section class="section">
-          <div class="gallery-grid" id="galleryGrid"></div>
-        </section>
-
-        <section class="section">
+        <section class="section" id="trip-overview">
           <h2>Overview</h2>
           <p id="overview"></p>
+        </section>
+
+        <section class="section" id="trip-gallery">
+          <h2>Journey in photographs</h2>
+          <div class="gallery-grid" id="galleryGrid"></div>
         </section>
 
         <section class="section">
@@ -1492,12 +1505,18 @@
             <div class="itinerary-tool-actions">
               <button class="itinerary-tool" id="expandItinerary" type="button">Expand All</button>
               <button class="itinerary-tool" id="collapseItinerary" type="button">Collapse All</button>
+              <button class="itinerary-tool" id="saveItineraryPdf" type="button">Print / save as PDF</button>
             </div>
           </div>
           <div id="itinerary"></div>
         </section>
 
-        <section class="section">
+        <section class="section" id="accommodationSection">
+          <h2>Accommodation and comfort</h2>
+          <p id="accommodationNote"></p>
+        </section>
+
+        <section class="section" id="trip-inclusions">
           <div class="two-grid">
 
             <div class="included">
@@ -1536,7 +1555,7 @@
           </a>
         </section>
 
-        <section class="section">
+        <section class="section" id="trip-faq">
           <h2>Frequently Asked Questions</h2>
           <div id="faqBox"></div>
         </section>
@@ -1845,6 +1864,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
       window.riganContent?.applyExperiences(await window.riganContentReady);
+      document.getElementById("saveItineraryPdf").addEventListener("click", () => window.print());
       const fallbackImage =
         "/assets/images/hero-boudhanath.webp";
 
@@ -2337,9 +2357,12 @@ Please send me more information about availability, itinerary, inclusions, and p
         selected.style ||
         "A customizable Nepal experience designed around your interests, pace, and preferred comfort level.";
 
+      document.getElementById("accommodationNote").textContent = selected.accommodation ||
+        "For journeys with overnight stays, tell us your preferred accommodation and comfort level. Specific properties and services will be confirmed in your quotation.";
+
       const gallery = [
-        ...(Array.isArray(selected.gallery) ? selected.gallery : []),
-        heroImage
+        heroImage,
+        ...(Array.isArray(selected.gallery) ? selected.gallery : [])
       ]
         .map(function (image) {
           return String(image || "").trim();
@@ -2373,7 +2396,7 @@ Please send me more information about availability, itinerary, inclusions, and p
           class="gallery-main"
           src="${escapeHTML(gallery[0])}"
           alt="${escapeHTML(selected.imageAlt || selected.name)}"
-          fetchpriority="high"
+          loading="lazy"
           decoding="async"
           onerror="this.src='${fallbackImage}'"
         >
@@ -2883,3 +2906,4 @@ Please send me more information about availability, itinerary, inclusions, and p
 
 </body>
 </html>
+

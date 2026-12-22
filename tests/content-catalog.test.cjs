@@ -71,3 +71,43 @@ test('unsafe URLs, unknown categories and invalid IDs do not become public listi
   assert.equal(api.publicDestinations(data).length,0);
   assert.equal(Object.keys(data.packages).join(','),'custom-unsafe');
 });
+
+
+test('gallery and accommodation overrides are validated and applied to built-in and custom packages', () => {
+  const {api,window} = runtime();
+  const extra = '/assets/images/artisan.jpg';
+  const extra2 = 'https://example.org/guest.jpg';
+  const gallery = ['javascript:alert(1)',extra,extra,extra2,'https://example.org/third.jpg'];
+  const accommodation = 'Family-run lodge, subject to confirmation.';
+  const data = api.readPayload(envelope({experiences:{old:{gallery,accommodation}},packages:{'custom-patan-workshop':{...pkg,gallery,accommodation}}}));
+  window.experienceDataV2 = {signature:{items:[{id:'old',name:'Original',image:photo,gallery:[photo,'/assets/images/old.jpg']}]}};
+  api.applyExperiences(api.publishable({...data,home:data.home}));
+  const [custom,original] = window.experienceDataV2.signature.items;
+  for (const item of [custom,original]) {
+    assert.deepEqual(Array.from(item.gallery),[photo,extra,extra2]);
+    assert.equal(item.accommodation,accommodation);
+  }
+  assert.equal(api.cleanPackage({accommodation:'a'.repeat(2000)}).accommodation.length,1500);
+});
+
+test('experience editor has distinct homepage and trip descriptions and controls for gallery and accommodation', () => {
+  const admin = fs.readFileSync(path.join(__dirname,'..','admin','index.html'),'utf8');
+  const script = fs.readFileSync(path.join(__dirname,'..','admin-content.js'),'utf8');
+  for (const name of ['homeSubtitle','subtitle','galleryPhoto1','galleryPhoto2','accommodation']) {
+    assert.equal([...admin.matchAll(new RegExp('name="'+name+'"','g'))].length,1);
+  }
+  assert.match(script,/subtitle: field\('homeSubtitle'\)/);
+  assert.match(script,/photo, alt, gallery, itinerary/);
+});
+
+test('premium trip navigation anchors exist and printable itinerary expands every day', () => {
+  const page = fs.readFileSync(path.join(__dirname,'..','experiences','detail','index.html'),'utf8');
+  const css = fs.readFileSync(path.join(__dirname,'..','experience-detail-premium.css'),'utf8');
+  const nav = page.match(/<nav class="trip-quick-nav"[\s\S]*?<\/nav>/)[0];
+  for (const [,id] of nav.matchAll(/href="#([^"]+)"/g)) assert.ok(page.includes('id="'+id+'"'),id);
+  assert.ok(page.indexOf('id="trip-overview"') < page.indexOf('id="trip-gallery"'));
+  assert.match(page,/window\.print\(\)/);
+  assert.match(css,/@media print[\s\S]*\.day-body \{ display: block !important; \}/);
+  assert.match(css,/@media print[\s\S]*\.booking-card[\s\S]*display: none !important/);
+  assert.match(css,/@media \(max-width: 900px\)[\s\S]*\.booking-card \{ order: 0; \}/);
+});

@@ -194,6 +194,11 @@ function selectExperience(id) {
   const original = catalog.get(id);
   field('photo').value = entry?.photo || '';
   field('photo').placeholder = original?.image || 'https://…';
+  for (let i = 1; i <= 2; i++) {
+    const target = 'galleryPhoto' + i;
+    field(target).value = entry?.gallery?.[i - 1] || '';
+    updateGalleryPreview(target);
+  }
   field('alt').value = entry?.alt || '';
   field('alt').placeholder = original?.imageAlt || original?.name || '';
   field('itinerary').value = (entry?.itinerary.length ? entry.itinerary : []).map(
@@ -227,12 +232,13 @@ function saveExperienceFields() {
   if (itinerary.length > 60) throw new Error('Use up to 60 itinerary stages.');
   const photo = photoInput('photo');
   const alt = field('alt').value.trim();
+  const gallery = [...new Set([photoInput('galleryPhoto1'), photoInput('galleryPhoto2')].filter(url => url && url !== photo))];
   const details = Object.fromEntries(Object.keys(detailFields).map(key => [key, field(key).value.trim()]).filter(([, value]) => value));
   if (content.packages[activeExperience]) {
-    content.packages[activeExperience] = schema.cleanPackage({ name: field('packageName').value, category: field('packageCategory').value, hidden: field('packageHidden').checked, photo, alt, itinerary, ...details, ...Object.fromEntries(schema.listFields.map(key => [key, readList('package_' + key)])) });
+    content.packages[activeExperience] = schema.cleanPackage({ name: field('packageName').value, category: field('packageCategory').value, hidden: field('packageHidden').checked, photo, alt, gallery, itinerary, ...details, ...Object.fromEntries(schema.listFields.map(key => [key, readList('package_' + key)])) });
     return;
   }
-  if (photo || alt || itinerary.length || Object.keys(details).length) content.experiences[activeExperience] = { photo, alt, itinerary, ...details };
+  if (photo || alt || gallery.length || itinerary.length || Object.keys(details).length) content.experiences[activeExperience] = { photo, alt, gallery, itinerary, ...details };
   else delete content.experiences[activeExperience];
 }
 
@@ -269,12 +275,15 @@ async function loadEditor(version) {
     revision = draft.data()?.revision || 0;
     content = window.riganContent.readPayload(source?.payload || '{}');
     field('heading').value = content.design.heading;
-    field('subtitle').value = content.design.subtitle;
+    field('homeSubtitle').value = content.design.subtitle;
     field('homePhoto').value = content.design.photo;
     field('theme').value = content.design.theme;
     addPhoto(content.design.photo, 'Saved homepage photo');
     for (const [id, entry] of Object.entries(content.experiences)) addPhoto(entry.photo, (catalog.get(id)?.name || id) + ' — saved photo');
     for (const entry of [...Object.values(content.packages), ...Object.values(content.destinations)]) addPhoto(entry.photo, (entry.name || 'Added entry') + ' — saved photo');
+    for (const entry of [...Object.values(content.experiences), ...Object.values(content.packages)]) {
+      (entry.gallery || []).forEach(url => addPhoto(url, 'Saved gallery photograph'));
+    }
     loadHomeFields();
     refreshPhotoLibrary();
     updateHomePreview();
@@ -315,7 +324,7 @@ async function saveEditor(event) {
     saveHomeFields();
     content.design = {
       heading: field('heading').value.trim(),
-      subtitle: field('subtitle').value.trim(),
+      subtitle: field('homeSubtitle').value.trim(),
       photo: photoInput('homePhoto'),
       theme: field('theme').value
     };
@@ -381,10 +390,18 @@ function updateHomePreview() {
   image.removeAttribute('src');
   if (url) image.src = url;
 }
+function updateGalleryPreview(target) {
+  const image = editor.querySelector('#' + target + 'Preview');
+  const url = schema.imageUrl(field(target).value);
+  image.hidden = !url;
+  image.removeAttribute('src');
+  if (url) image.src = url;
+}
 function refreshPreview(target) {
   if (target === 'homePhoto') updateHomePreview();
   else if (target === 'destinationPhoto') updateDestinationPreview();
   else if (target === 'homeBlockPhoto') updateHomeBlockPreview();
+  else if (/^galleryPhoto[12]$/.test(target)) updateGalleryPreview(target);
   else updatePreview();
 }
 setupCatalog();
@@ -550,3 +567,4 @@ onAuthStateChanged(auth, async user => {
     if (version === session) notice(editor, 'Could not verify admin access. Reload to try again.', 'error');
   }
 });
+

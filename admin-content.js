@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/f
 import { doc, getDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 import { bundledPhotos } from './admin-media-library.js';
+import { preparePhoto, uploadErrorMessage } from './admin-photo-upload.js?v=20261222-media';
 
 const editor = document.querySelector('#contentEditor');
 const payments = document.querySelector('#paymentEditor');
@@ -33,7 +34,7 @@ const library = new Map();
 const baseGroups = new Map();
 
 function notice(form, message, type = 'info') {
-  const status = form.querySelector('[role="status"]');
+  const status = form.querySelector('.notice[role="status"]');
   status.textContent = message;
   status.className = `notice show ${type}`;
 }
@@ -120,12 +121,14 @@ function selectHomeBlock(key) {
     field(name).value = entry[type] || '';
     field(name).placeholder = config[type] || '';
   }
+  field('homeBlockPosition').value = entry.position || '';
   updateHomeBlockPreview();
 }
 function updateHomeBlockPreview() {
   const image = editor.querySelector('#homeBlockPhotoPreview');
   const config = schema.homeBlocks[activeHomeBlock];
   const url = schema.imageUrl(field('homeBlockPhoto').value.trim() || config?.photo || '');
+  image.style.objectPosition = schema.photoPosition(field('homeBlockPosition').value) || 'center';
   image.hidden = !url;
   image.removeAttribute('src');
   if (url) image.src = url;
@@ -136,7 +139,10 @@ function saveHomeBlock() {
   const entry = {};
   if (Object.prototype.hasOwnProperty.call(config,'title')) entry.title = field('homeBlockTitle').value.trim();
   if (Object.prototype.hasOwnProperty.call(config,'description')) entry.description = field('homeBlockDescription').value.trim();
-  if (Object.prototype.hasOwnProperty.call(config,'photo')) entry.photo = photoInput('homeBlockPhoto');
+  if (Object.prototype.hasOwnProperty.call(config,'photo')) {
+    entry.photo = photoInput('homeBlockPhoto');
+    entry.position = schema.photoPosition(field('homeBlockPosition').value);
+  }
   if (Object.values(entry).some(Boolean)) content.home.blocks[activeHomeBlock] = entry;
   else delete content.home.blocks[activeHomeBlock];
 }
@@ -302,6 +308,7 @@ async function loadEditor(version) {
     field('heading').value = content.design.heading;
     field('homeSubtitle').value = content.design.subtitle;
     field('homePhoto').value = content.design.photo;
+    field('homePhotoPosition').value = content.design.position || '';
     field('theme').value = content.design.theme;
     addPhoto(content.design.photo, 'Saved homepage photo');
     for (const [id, entry] of Object.entries(content.experiences)) addPhoto(entry.photo, (catalog.get(id)?.name || id) + ' — saved photo');
@@ -351,6 +358,7 @@ async function saveEditor(event) {
       heading: field('heading').value.trim(),
       subtitle: field('homeSubtitle').value.trim(),
       photo: photoInput('homePhoto'),
+      position: schema.photoPosition(field('homePhotoPosition').value),
       theme: field('theme').value
     };
     const payload = JSON.stringify(content);
@@ -411,6 +419,7 @@ async function savePayments(event) {
 function updateHomePreview() {
   const image = editor.querySelector('#homePhotoPreview');
   const url = window.riganContent.imageUrl(field('homePhoto').value.trim() || '/assets/images/treks/poon-hill.webp');
+  image.style.objectPosition = schema.photoPosition(field('homePhotoPosition').value) || 'center';
   image.hidden = !url;
   image.removeAttribute('src');
   if (url) image.src = url;
@@ -430,6 +439,8 @@ function refreshPreview(target) {
   else updatePreview();
 }
 setupCatalog();
+field('homePhotoPosition').addEventListener('change', updateHomePreview);
+field('homeBlockPosition').addEventListener('change', updateHomeBlockPreview);
 homeBlockSelect.addEventListener('change', () => {
   const next = homeBlockSelect.value;
   try {
@@ -464,34 +475,46 @@ for (const controls of editor.querySelectorAll('[data-photo-target]')) {
   field(target).addEventListener('change', () => refreshPreview(target));
   controls.querySelector('[data-photo-clear]').addEventListener('click', () => {
     field(target).value = '';
+    if (target === 'homePhoto') field('homePhotoPosition').value = '';
+    if (target === 'homeBlockPhoto') field('homeBlockPosition').value = '';
     refreshPreview(target);
   });
   controls.querySelector('[data-photo-upload]').addEventListener('click', async () => {
     const version = session;
     const file = fileInput.files[0];
-    const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-    if (!file || !extensions[file.type] || !file.size || file.size > 5 * 1024 * 1024) {
-      notice(editor, 'Choose a JPEG, PNG or WebP image smaller than 5 MB.', 'error');
-      return;
-    }
+    const status = controls.querySelector('[data-photo-status]');
+    const report = (message, type = 'info') => {
+      status.textContent = message;
+      status.dataset.state = type;
+      notice(editor, message, type);
+    };
+    if (!file) { report('Choose a photo first.', 'error'); return; }
     busy(editor, true);
-    notice(editor, 'Uploading photo…');
+    report('Preparing photo…');
     try {
-      const { getStorage, ref, uploadBytes, getDownloadURL } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js');
+      const prepared = await preparePhoto(file);
+      const { getStorage, ref, uploadBytesResumable, getDownloadURL } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js');
       if (version !== session || !auth.currentUser) return;
-      const key = crypto.randomUUID() + '.' + extensions[file.type];
-      const object = ref(getStorage(app), 'website-media/' + key);
-      await uploadBytes(object, file, { contentType: file.type, cacheControl: 'public,max-age=86400' });
+      const storage = getStorage(app);
+      storage.maxUploadRetryTime = 60000;
+      storage.maxOperationRetryTime = 30000;
+      const key = crypto.randomUUID() + '.' + prepared.extension;
+      const object = ref(storage, 'website-media/' + key);
+      const task = uploadBytesResumable(object, prepared.blob, { contentType: prepared.blob.type, cacheControl: 'public,max-age=86400' });
+      await new Promise((resolve, reject) => task.on('state_changed', snapshot => {
+        if (version === session) report('Uploading photo… ' + Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) + '%');
+      }, reject, resolve));
       const url = await getDownloadURL(object);
       if (version !== session) return;
+      if (!schema.imageUrl(url)) throw new Error('The uploaded photo did not return a valid HTTPS URL.');
       field(target).value = url;
       addPhoto(url, file.name);
       refreshPhotoLibrary();
       refreshPreview(target);
       fileInput.value = '';
-      notice(editor, 'Photo uploaded. Save draft or publish to update the website.', 'success');
+      report('Photo uploaded. Save draft or publish to update the website.', 'success');
     } catch (error) {
-      if (version === session) notice(editor, 'Upload failed. Check Firebase Storage setup and admin access. You can still use an existing photo or paste an HTTPS URL.', 'error');
+      if (version === session) report(uploadErrorMessage(error), 'error');
     } finally {
       if (version === session) busy(editor, false);
     }

@@ -1,9 +1,9 @@
-import { app, auth, db } from './firebase-config.js';
+import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { doc, getDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 import { bundledPhotos } from './admin-media-library.js';
-import { preparePhoto, uploadErrorMessage } from './admin-photo-upload.js?v=20261222-media';
+import { preparePhoto, uploadPhotoToImageKit, uploadErrorMessage, uploadConfigured } from './admin-photo-upload.js?v=imagekit-20261222';
 
 const editor = document.querySelector('#contentEditor');
 const payments = document.querySelector('#paymentEditor');
@@ -488,23 +488,18 @@ for (const controls of editor.querySelectorAll('[data-photo-target]')) {
       status.dataset.state = type;
       notice(editor, message, type);
     };
+    if (!uploadConfigured()) { report('ImageKit is not connected yet. Use Open ImageKit to upload and paste the image URL here, or finish the secure upload setup.', 'error'); return; }
     if (!file) { report('Choose a photo first.', 'error'); return; }
     busy(editor, true);
     report('Preparing photo…');
     try {
       const prepared = await preparePhoto(file);
-      const { getStorage, ref, uploadBytesResumable, getDownloadURL } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js');
       if (version !== session || !auth.currentUser) return;
-      const storage = getStorage(app);
-      storage.maxUploadRetryTime = 60000;
-      storage.maxOperationRetryTime = 30000;
-      const key = crypto.randomUUID() + '.' + prepared.extension;
-      const object = ref(storage, 'website-media/' + key);
-      const task = uploadBytesResumable(object, prepared.blob, { contentType: prepared.blob.type, cacheControl: 'public,max-age=86400' });
-      await new Promise((resolve, reject) => task.on('state_changed', snapshot => {
-        if (version === session) report('Uploading photo… ' + Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) + '%');
-      }, reject, resolve));
-      const url = await getDownloadURL(object);
+      const token = await auth.currentUser.getIdToken();
+      if (version !== session || !auth.currentUser) return;
+      const url = await uploadPhotoToImageKit(prepared.blob, token, progress => {
+        if (version === session) report(progress === 100 ? 'ImageKit is processing your photo…' : 'Uploading photo… ' + progress + '%');
+      });
       if (version !== session) return;
       if (!schema.imageUrl(url)) throw new Error('The uploaded photo did not return a valid HTTPS URL.');
       field(target).value = url;
@@ -512,7 +507,7 @@ for (const controls of editor.querySelectorAll('[data-photo-target]')) {
       refreshPhotoLibrary();
       refreshPreview(target);
       fileInput.value = '';
-      report('Photo uploaded. Save draft or publish to update the website.', 'success');
+      report('Photo uploaded to ImageKit. Save draft or publish to update the website.', 'success');
     } catch (error) {
       if (version === session) report(uploadErrorMessage(error), 'error');
     } finally {

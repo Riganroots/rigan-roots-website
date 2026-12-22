@@ -55,7 +55,7 @@
               <textarea name="heading" rows="2" maxlength="120" placeholder="Nepal, beyond&#10;the expected."></textarea>
             </label>
             <label>Homepage introduction
-              <textarea name="subtitle" rows="2" maxlength="300" placeholder="Use the current introduction"></textarea>
+              <textarea name="homeSubtitle" rows="2" maxlength="300" placeholder="Use the current introduction"></textarea>
             </label>
             <div><label>Homepage hero photo
               <input name="homePhoto" type="text" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…">
@@ -155,6 +155,31 @@
             <img id="contentPhotoPreview" class="admin-photo-preview" alt="" hidden>
           </div>
           <p class="admin-photo-help">Use an existing photo, paste a hosted photo URL, or upload a new file. Uploaded files are public media immediately; website text and photo selections go live only when you publish. New uploads require Firebase Storage setup.</p>
+
+          <h2>Additional gallery photographs</h2>
+          <p>Add up to two photographs alongside the cover. Leaving both blank keeps the original gallery.</p>
+          <div class="admin-editor-grid">
+            <div>
+              <label>Gallery photograph 1<input name="galleryPhoto1" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label>
+              <div class="admin-media-actions" data-photo-target="galleryPhoto1">
+                <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+                <label>Upload a new photo (JPEG, PNG or WebP, up to 5 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button>
+                <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
+              </div>
+              <img id="galleryPhoto1Preview" class="admin-photo-preview" alt="" hidden>
+            </div>
+            <div>
+              <label>Gallery photograph 2<input name="galleryPhoto2" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label>
+              <div class="admin-media-actions" data-photo-target="galleryPhoto2">
+                <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+                <label>Upload a new photo (JPEG, PNG or WebP, up to 5 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+                <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload photo</button>
+                <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
+              </div>
+              <img id="galleryPhoto2Preview" class="admin-photo-preview" alt="" hidden>
+            </div>
+          </div>
           <div id="customPackageFields" class="admin-custom-fields" hidden>
             <h2>New package settings</h2>
             <div class="admin-editor-grid">
@@ -183,6 +208,7 @@
             <label>Best season<input name="season" maxlength="120"></label>
             <label>Difficulty<input name="difficulty" maxlength="120"></label>
             <label>Group size<input name="groupSize" maxlength="120"></label>
+            <label>Accommodation and comfort (optional)<textarea name="accommodation" rows="4" maxlength="1500" placeholder="Describe confirmed options or explain how stays will be arranged."></textarea></label>
           </div>
           <div class="quote-field-head">
             <label for="contentItinerary">Itinerary</label>
@@ -585,9 +611,10 @@
 
   <script src="/experience-data-v2.js"></script>
   <script src="/experience-enrichment-v3.js"></script>
-  <script src="/site-content.js?v=journey-20261222"></script>
-  <script type="module" src="/admin-content.js?v=journey-20261222"></script>
+  <script src="/site-content.js?v=detail-20261222"></script>
+  <script type="module" src="/admin-content.js?v=detail-20261222"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>
+

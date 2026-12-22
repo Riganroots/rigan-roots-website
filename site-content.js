@@ -2,7 +2,7 @@
 (function () {
   const themes = new Set(['forest', 'clay', 'slate']);
 
-  const experienceFields = Object.freeze({"subtitle":300,"overview":2500,"duration":120,"location":160,"style":160,"season":120,"difficulty":120,"groupSize":120});
+  const experienceFields = Object.freeze({"subtitle":300,"overview":2500,"duration":120,"location":160,"style":160,"season":120,"difficulty":120,"groupSize":120,"accommodation":1500});
 
   const packageCategories = Object.freeze({signature:'Signature experiences',village:'Village stays',trek:'Trekking packages',food:'Food experiences',culture:'Culture & heritage',wellness:'Wellness',festival:'Festivals',adventure:'Adventure'});
   const regionCategories = Object.freeze({classic:'Classic Nepal',basecamp:'Himalayan Base Camps',hidden:'Hidden Trails & Remote Valleys',culture:'Culture, Heritage & Villages',wildlife:'Wildlife, Wetlands & Terai',farwest:'Far-West Nepal'});
@@ -53,6 +53,7 @@
   function cleanExperience(entry) {
     const result = {
       photo: imageUrl(entry?.photo), alt: text(entry?.alt, 180),
+      gallery: Array.isArray(entry?.gallery) ? [...new Set(entry.gallery.slice(0, 10).map(imageUrl).filter(Boolean))].slice(0, 2) : [],
       itinerary: Array.isArray(entry?.itinerary) ? entry.itinerary.slice(0, 60).map(step => ({
         day: text(step?.day, 120), text: text(step?.text, 2000)
       })).filter(step => step.day) : []
@@ -158,6 +159,7 @@
         } else if (entry.alt) {
           item.imageAlt = entry.alt;
         }
+        if (entry.gallery?.length) item.gallery = [...new Set([item.image, ...entry.gallery].filter(Boolean))].slice(0, 3);
         if (entry.itinerary.length) item.itinerary = entry.itinerary;
         for (const key of Object.keys(experienceFields)) {
           if (entry[key]) item[key] = entry[key];
@@ -170,7 +172,7 @@
       if (entry.hidden || !packageComplete(entry) || used.has(id) || !catalog[entry.category]) continue;
       const item = {
         id, name: entry.name, subtitle: entry.subtitle, overview: entry.overview,
-        image: entry.photo, imageAlt: entry.alt || entry.name, gallery: [entry.photo],
+        image: entry.photo, imageAlt: entry.alt || entry.name, gallery: [...new Set([entry.photo, ...(entry.gallery || [])])].slice(0, 3), accommodation: entry.accommodation || '',
         duration: entry.duration, location: entry.location, style: entry.style || packageCategories[entry.category],
         season: entry.season || 'Confirm with us', difficulty: entry.difficulty || 'Confirm with us',
         groupSize: entry.groupSize || 'Flexible', itinerary: entry.itinerary,
@@ -241,3 +243,4 @@
     if (document.body.dataset.riganPage) applyDesign(await window.riganContentReady);
   });
 })();
+

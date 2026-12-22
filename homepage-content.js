@@ -114,7 +114,9 @@
       baseBlocks.set(block,base);
       setText(title,base.title);
       setText(description,base.description);
-      changeBackground(block.matches('[data-home-photo]') ? block : block.querySelector('[data-home-photo]'), entry?.photo);
+      const photoNode = block.matches('[data-home-photo]') ? block : block.querySelector('[data-home-photo]');
+      changeBackground(photoNode, entry?.photo);
+      if (photoNode && entry?.position) photoNode.style.backgroundPosition = schema.photoPosition(entry.position) || 'center';
     }
     await updateFeatured(content);
     const baseHero = {heading:content.design.heading || 'Nepal, beyond\nthe expected.',subtitle:content.design.subtitle || 'From the quiet of the Himalayas to the warmth of a Nepali home, discover a country through the people who know it best.'};

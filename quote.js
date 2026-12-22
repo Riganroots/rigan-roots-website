@@ -151,7 +151,7 @@ async function loadQuote() {
     renderQuote({ id: snapshot.id, ...snapshot.data() });
   } catch (error) {
     console.error('Quote load failed:', error);
-    showError('We could not load this quotation. Please try again or contact Rigan Roots & Routes.');
+    showError('This quotation may have expired, been replaced, or been withdrawn. Please ask Rigan Roots & Routes for the latest secure link.');
   }
 }
 
@@ -211,3 +211,4 @@ async function acceptQuote() {
 printQuoteBtn.addEventListener('click', () => window.print());
 acceptQuoteBtn.addEventListener('click', acceptQuote);
 loadQuote();
+

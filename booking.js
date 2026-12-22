@@ -1,3 +1,4 @@
+import { minimalPageUrl } from './privacy-utils.js';
 import { db } from './firebase-config.js';
 import {
   collection,
@@ -333,8 +334,8 @@ form.addEventListener('submit', async event => {
       tripType: clean(document.getElementById('tripType').value, 60),
       specialRequests: clean(document.getElementById('specialRequests').value, 3000),
       language: clean(language, 10),
-      sourceUrl: clean(document.referrer, 500),
-      pageUrl: clean(window.location.href, 500),
+      sourceUrl: clean(minimalPageUrl(document.referrer, true), 500),
+      pageUrl: clean(minimalPageUrl(window.location.href), 500),
       consent: true,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
@@ -413,3 +414,4 @@ if (unavailableAddedExperience) {
   back.href = '/experiences/';
   setMessage('This experience is not currently available. Please select another experience or contact us.', 'error');
 }
+

@@ -1,3 +1,4 @@
+import { safeAdminSource } from './privacy-utils.js';
 import { auth, db } from './firebase-config.js';
 import {
   onAuthStateChanged,
@@ -660,7 +661,8 @@ function openBookingDetails(id) {
   const links = [];
   if (item.phone) links.push(`<a class="whatsapp-link" href="${bookingWhatsApp(item)}" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>`);
   if (item.email) links.push(`<a class="email-link" href="mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent(`Rigan booking ${item.bookingRef || ''}`)}">Send email</a>`);
-  if (item.sourceUrl) links.push(`<a class="btn btn-outline btn-small" href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source page</a>`);
+  const safeSource = safeAdminSource(item.sourceUrl);
+  if (safeSource) links.push(`<a class="btn btn-outline btn-small" href="${escapeHtml(safeSource)}" target="_blank" rel="noopener noreferrer">Source page</a>`);
   detailActions.innerHTML = links.join('');
 
   detailStatus.value = item.status || 'New';
@@ -1298,7 +1300,7 @@ function openFollowupEmail() {
 
 function csvCell(value) {
   let text = String(value ?? '').replaceAll('"', '""');
-  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  if (/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text)) text = `'${text}`;
   return `"${text}"`;
 }
 
@@ -1561,3 +1563,4 @@ onAuthStateChanged(auth, async user => {
     setNotice(loginNotice, `Unable to verify admin access. User UID: ${user.uid}`, 'error');
   }
 });
+

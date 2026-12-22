@@ -420,6 +420,116 @@
   Object.assign(translations.ja, {"We will help confirm the best route, accommodation, transport and activities for your interests and dates.": "ご希望や日程に合わせて、ルート、宿泊、交通、アクティビティをご相談いただけます。", "Explore the area and nearby places. Confirm exact travel routes with Rigan before departure.": "周辺の地域や場所を探しましょう。出発前に詳しい移動ルートをリガンにご確認ください。", "Tell us what you would like to experience and we can help design a private journey.": "体験したいことをお聞かせください。あなただけの旅の計画をお手伝いします。", "Ask us about experiences suited to your interests and dates.": "ご希望と日程に合う体験をご相談ください。", "Explore journey ↗": "旅の詳細を見る ↗", "Based in Kathmandu · Personalized itineraries · Request a quotation": "カトマンズ拠点・オーダーメイド旅程・お見積もり"});
   Object.assign(translations.de, {"We will help confirm the best route, accommodation, transport and activities for your interests and dates.": "Wir helfen dir, die passende Route, Unterkunft, den Transport und Aktivitäten für deine Interessen und Reisetermine zu finden.", "Explore the area and nearby places. Confirm exact travel routes with Rigan before departure.": "Erkunde die Region und umliegende Orte. Stimme die genaue Reiseroute vor der Abreise mit Rigan ab.", "Tell us what you would like to experience and we can help design a private journey.": "Erzähle uns, was du erleben möchtest. Wir helfen dir, eine private Reise zu gestalten.", "Ask us about experiences suited to your interests and dates.": "Frag uns nach Erlebnissen, die zu deinen Interessen und Reiseterminen passen.", "Explore journey ↗": "Reise entdecken ↗", "Based in Kathmandu · Personalized itineraries · Request a quotation": "Mit Sitz in Kathmandu · Individuelle Reisepläne · Angebot anfragen"});
 
+  // Full visitor-facing explanations, not only interface labels.
+  const supportingText = {
+  "ja": {
+    "For journeys with overnight stays, tell us your preferred accommodation and comfort level. Specific properties and services will be confirmed in your quotation.": "宿泊を伴う旅では、ご希望の宿泊施設や快適さのレベルをお知らせください。具体的な施設とサービスはお見積りで確定します。",
+    "A customizable Nepal experience designed around your interests, pace, and preferred comfort level.": "ご興味、ペース、ご希望の快適さに合わせて調整できるネパール体験です。",
+    "Rigan Roots & Routes follows booking policies that explain how a journey is reserved, confirmed, changed, or cancelled. These terms help both you and our team understand the booking process, payment schedule, required documents, and responsibilities before the trip.": "Rigan Roots & Routesの予約規定では、旅行の予約、確定、変更、取消の手続きを説明しています。予約の流れ、支払日程、必要書類、出発前の双方の責任をご確認いただけます。",
+    "By confirming a trekking trip with Rigan Roots & Routes, you agree to the applicable booking terms. Booking policies may be updated when operational, legal, permit, supplier, or safety requirements change.": "Rigan Roots & Routesのトレッキング旅行を確定すると、適用される予約条件に同意したことになります。運営、法令、許可、サービス提供者、安全上の要件が変わる場合、規定が更新されることがあります。",
+    "All trekking trips require an advance reservation.": "すべてのトレッキング旅行には事前予約が必要です。",
+    "We recommend booking at least 30 days before your preferred trekking date, especially for restricted-area or permit-dependent journeys.": "特に入域制限地域や許可証が必要な旅では、ご希望の出発日の少なくとも30日前までの予約をおすすめします。",
+    "After the booking application is completed and your itinerary is confirmed, your quote will confirm any deposit amount and the payment schedule. A payment receipt or invoice will be provided.": "予約申請が完了し旅程が確定した後、お見積りで予約金の金額と支払日程をお知らせします。領収書または請求書を発行します。",
+    "For trips requiring permits or other legal travel documents, we may request a clear passport copy and two passport-size photographs. Documents can be sent to": "許可証やその他の法定旅行書類が必要な旅では、鮮明なパスポートのコピーと証明写真2枚をご提出いただく場合があります。書類の送付先：",
+    "Unless otherwise stated in your confirmed quotation, the remaining balance is due in Nepal on your arrival in Kathmandu before the trip begins.": "確定したお見積りに別途記載がない限り、残金はカトマンズ到着後、旅行開始前にネパールでお支払いいただきます。",
+    "Cancellation, refund, date-change, and modification conditions can vary depending on permits, flights, hotels, guides, transport, local suppliers, and the specific journey. The applicable terms will be provided with your booking confirmation.": "取消、返金、日程変更、内容変更の条件は、許可証、航空便、ホテル、ガイド、交通手段、現地の手配先、旅の内容によって異なります。適用条件は予約確認時にお知らせします。",
+    "Please read the final quotation and booking confirmation carefully before making payment. Trip-specific terms in your confirmed booking take priority where they differ from this general guidance.": "お支払い前に最終見積書と予約確認書をよくお読みください。一般的な案内と異なる場合は、確定した予約の旅行別条件が優先されます。",
+    "Can this experience be customized?": "この体験はカスタマイズできますか？",
+    "Yes. We can adjust the duration, route, activities, accommodation, transportation, budget, and travel pace.": "はい。日数、ルート、アクティビティ、宿泊、交通、予算、旅のペースを調整できます。",
+    "Is it suitable for solo travellers?": "一人旅にも適していますか？",
+    "Most Rigan experiences can be arranged privately for solo travellers or as small-group journeys, depending on availability.": "空き状況に応じて、Riganの多くの体験を一人旅向けのプライベートツアーや少人数旅行として手配できます。",
+    "Do I need travel insurance?": "旅行保険は必要ですか？",
+    "Travel insurance is recommended for all travellers. Trekking and adventure journeys should include emergency treatment and evacuation coverage.": "すべてのお客様に旅行保険への加入をおすすめします。トレッキングや冒険旅行では緊急治療と救助・搬送の補償を含めてください。",
+    "How is my quote calculated?": "見積りはどのように算出されますか？",
+    "Your quotation is based on your dates, group size, accommodation, transport, permits and the services included in your itinerary.": "ご希望の日程、人数、宿泊施設、交通手段、許可証、旅程に含まれるサービスに基づき算出します。",
+    "Ask us to confirm the festival date, meeting point, what’s included and the terms for any programme changes. A host visit depends on the family’s invitation and availability.": "祭りの日程、集合場所、含まれる内容、プログラム変更時の条件をご確認ください。家庭訪問はご家族からの招待と都合によります。",
+    "Can I choose which event to see?": "見学する行事を選べますか？",
+    "Share the ceremony, procession or evening you are interested in. We’ll check the dates and what is open to visitors.": "ご興味のある儀式、行列、夜の行事をお知らせください。日程と一般見学の可否を確認します。",
+    "Can I take photos or join a ritual?": "写真撮影や儀式への参加はできますか？",
+    "Ask your guide or host first and follow any local rules. Household rituals depend on the family’s invitation.": "まずガイドやホストに確認し、現地のルールを守ってください。家庭の儀式への参加はご家族からの招待によります。",
+    "Can we include our own traditions?": "自分たちの伝統を取り入れられますか？",
+    "Yes. Tell us which traditions, family customs and ceremony details you want to include.": "はい。取り入れたい伝統、家族の慣習、儀式の詳細をお知らせください。",
+    "How do we get a wedding quote?": "結婚式の見積りはどう依頼できますか？",
+    "Send your preferred date, location and approximate guest count. We’ll discuss the venue and services before preparing your quote.": "ご希望の日程、場所、おおよそのゲスト人数をお知らせください。会場とサービスをご相談の上、見積りを作成します。",
+    "Tell us your preferred date, location, approximate guest count and the kind of celebration you have in mind.": "ご希望の日程、場所、おおよそのゲスト人数、イメージされているお祝いの形式をお知らせください。",
+    "Plan an intimate ceremony or a celebration with family and friends.": "親密な式や、ご家族・ご友人とのお祝いを計画できます。",
+    "Share your preferred date and location so we can discuss venue options.": "ご希望の日程と場所をお知らせください。会場の選択肢をご相談します。",
+    "Tell us your guest count, budget and the traditions you want to include.": "ゲスト人数、予算、取り入れたい伝統をお知らせください。",
+    "Ask about opening hours and guide availability for your preferred date.": "ご希望の日の営業時間とガイドの空き状況をご確認ください。",
+    "Confirm the meeting point, admission, transfers and any workshop or monastery access with your quote.": "集合場所、入場、送迎、工房や僧院への入場可否をお見積りでご確認ください。",
+    "Share your dates, group size and the events you hope to see. We’ll confirm the programme and any host arrangements with your quote.": "日程、人数、ご希望の行事をお知らせください。プログラムとホストの手配をお見積りで確定します。",
+    "Your final quotation confirms permits, guide requirements, transport, accommodation, inclusions and contingency planning.": "最終見積りで許可証、ガイドの要件、交通手段、宿泊、含まれるサービス、予備計画を確定します。",
+    "Trek Essentials": "トレッキングの基本情報",
+    "Indicative route facts — final logistics are reconfirmed before departure.": "ルートの参考情報です。最終手配は出発前に再確認します。",
+    "Maximum Altitude": "最高標高",
+    "Typical Walking": "通常の歩行時間",
+    "Start / Finish": "出発／到着",
+    "Route note:": "ルートの注意事項：",
+    "Confirm before departure": "出発前に確認",
+    "Varies by route": "ルートによって異なります",
+    "According to package": "旅行プランによる",
+    "According to route": "ルートによる",
+    "Current requirements apply": "最新の要件が適用されます",
+    "Final logistics are reconfirmed before departure.": "最終手配は出発前に再確認します。",
+    "Travellers interested in this experience": "この体験に興味がある旅行者",
+    "We can adjust the pace where the route allows.": "ルートに応じてペースを調整できます。",
+    "Ask us about weather, trail conditions and availability for your exact dates.": "ご希望の日程の天候、トレイル状況、空き状況をご確認ください。"
+  },
+  "de": {
+    "For journeys with overnight stays, tell us your preferred accommodation and comfort level. Specific properties and services will be confirmed in your quotation.": "Teilen Sie uns bei Reisen mit Übernachtung Ihre bevorzugte Unterkunft und Ihren Komfortwunsch mit. Konkrete Unterkünfte und Leistungen werden im Angebot bestätigt.",
+    "A customizable Nepal experience designed around your interests, pace, and preferred comfort level.": "Ein individuell gestaltbares Nepal-Erlebnis, abgestimmt auf Ihre Interessen, Ihr Tempo und Ihren gewünschten Komfort.",
+    "Rigan Roots & Routes follows booking policies that explain how a journey is reserved, confirmed, changed, or cancelled. These terms help both you and our team understand the booking process, payment schedule, required documents, and responsibilities before the trip.": "Die Buchungsbedingungen von Rigan Roots & Routes erläutern Reservierung, Bestätigung, Änderung und Stornierung einer Reise. Sie informieren über den Buchungsablauf, Zahlungsplan, erforderliche Unterlagen und Verantwortlichkeiten vor Reisebeginn.",
+    "By confirming a trekking trip with Rigan Roots & Routes, you agree to the applicable booking terms. Booking policies may be updated when operational, legal, permit, supplier, or safety requirements change.": "Mit der Bestätigung einer Trekkingreise bei Rigan Roots & Routes stimmen Sie den geltenden Buchungsbedingungen zu. Diese können bei Änderungen betrieblicher, rechtlicher, genehmigungsbezogener, dienstleisterseitiger oder sicherheitsrelevanter Anforderungen angepasst werden.",
+    "All trekking trips require an advance reservation.": "Alle Trekkingreisen erfordern eine vorherige Reservierung.",
+    "We recommend booking at least 30 days before your preferred trekking date, especially for restricted-area or permit-dependent journeys.": "Wir empfehlen eine Buchung mindestens 30 Tage vor Ihrem gewünschten Trekkingtermin, insbesondere für Reisen in Sperrgebiete oder mit Genehmigungspflicht.",
+    "After the booking application is completed and your itinerary is confirmed, your quote will confirm any deposit amount and the payment schedule. A payment receipt or invoice will be provided.": "Nach Abschluss der Buchungsanfrage und Bestätigung der Reiseroute nennt Ihr Angebot die etwaige Anzahlung und den Zahlungsplan. Sie erhalten eine Zahlungsbestätigung oder Rechnung.",
+    "For trips requiring permits or other legal travel documents, we may request a clear passport copy and two passport-size photographs. Documents can be sent to": "Für Reisen mit erforderlichen Genehmigungen oder weiteren gesetzlichen Reisedokumenten können wir eine gut lesbare Passkopie und zwei Passfotos anfordern. Senden Sie die Unterlagen an",
+    "Unless otherwise stated in your confirmed quotation, the remaining balance is due in Nepal on your arrival in Kathmandu before the trip begins.": "Sofern im bestätigten Angebot nichts anderes angegeben ist, ist der Restbetrag nach Ihrer Ankunft in Kathmandu und vor Reisebeginn in Nepal fällig.",
+    "Cancellation, refund, date-change, and modification conditions can vary depending on permits, flights, hotels, guides, transport, local suppliers, and the specific journey. The applicable terms will be provided with your booking confirmation.": "Die Bedingungen für Stornierung, Erstattung, Termin- und Reiseänderungen können je nach Genehmigungen, Flügen, Hotels, Guides, Transport, lokalen Dienstleistern und Reise variieren. Die geltenden Bedingungen erhalten Sie mit Ihrer Buchungsbestätigung.",
+    "Please read the final quotation and booking confirmation carefully before making payment. Trip-specific terms in your confirmed booking take priority where they differ from this general guidance.": "Lesen Sie vor der Zahlung bitte das endgültige Angebot und die Buchungsbestätigung sorgfältig. Abweichende reisespezifische Bedingungen Ihrer bestätigten Buchung haben Vorrang vor diesen allgemeinen Hinweisen.",
+    "Can this experience be customized?": "Kann dieses Erlebnis individuell angepasst werden?",
+    "Yes. We can adjust the duration, route, activities, accommodation, transportation, budget, and travel pace.": "Ja. Wir können Dauer, Route, Aktivitäten, Unterkunft, Transport, Budget und Reisetempo anpassen.",
+    "Is it suitable for solo travellers?": "Ist es für Alleinreisende geeignet?",
+    "Most Rigan experiences can be arranged privately for solo travellers or as small-group journeys, depending on availability.": "Je nach Verfügbarkeit können die meisten Rigan-Erlebnisse privat für Alleinreisende oder als Kleingruppenreise organisiert werden.",
+    "Do I need travel insurance?": "Benötige ich eine Reiseversicherung?",
+    "Travel insurance is recommended for all travellers. Trekking and adventure journeys should include emergency treatment and evacuation coverage.": "Wir empfehlen allen Reisenden eine Reiseversicherung. Bei Trekking- und Abenteuerreisen sollte sie Notfallbehandlung und Evakuierung abdecken.",
+    "How is my quote calculated?": "Wie wird mein Angebot berechnet?",
+    "Your quotation is based on your dates, group size, accommodation, transport, permits and the services included in your itinerary.": "Ihr Angebot basiert auf Reisedaten, Gruppengröße, Unterkunft, Transport, Genehmigungen und den im Reiseverlauf enthaltenen Leistungen.",
+    "Ask us to confirm the festival date, meeting point, what’s included and the terms for any programme changes. A host visit depends on the family’s invitation and availability.": "Lassen Sie sich Festtermin, Treffpunkt, enthaltene Leistungen und Bedingungen bei Programmänderungen bestätigen. Ein Besuch bei Gastgebern hängt von der Einladung und Verfügbarkeit der Familie ab.",
+    "Can I choose which event to see?": "Kann ich auswählen, welche Veranstaltung ich besuche?",
+    "Share the ceremony, procession or evening you are interested in. We’ll check the dates and what is open to visitors.": "Teilen Sie uns mit, welche Zeremonie, Prozession oder Abendveranstaltung Sie interessiert. Wir prüfen die Termine und den Zugang für Besucher.",
+    "Can I take photos or join a ritual?": "Darf ich fotografieren oder an einem Ritual teilnehmen?",
+    "Ask your guide or host first and follow any local rules. Household rituals depend on the family’s invitation.": "Fragen Sie zuerst Ihren Guide oder Gastgeber und beachten Sie die örtlichen Regeln. Die Teilnahme an familiären Ritualen hängt von der Einladung der Familie ab.",
+    "Can we include our own traditions?": "Können wir unsere eigenen Traditionen einbeziehen?",
+    "Yes. Tell us which traditions, family customs and ceremony details you want to include.": "Ja. Teilen Sie uns mit, welche Traditionen, Familienbräuche und Zeremoniedetails Sie einbeziehen möchten.",
+    "How do we get a wedding quote?": "Wie erhalten wir ein Hochzeitsangebot?",
+    "Send your preferred date, location and approximate guest count. We’ll discuss the venue and services before preparing your quote.": "Senden Sie uns Wunschtermin, Ort und ungefähre Gästezahl. Wir besprechen Veranstaltungsort und Leistungen, bevor wir Ihr Angebot erstellen.",
+    "Tell us your preferred date, location, approximate guest count and the kind of celebration you have in mind.": "Teilen Sie uns Wunschtermin, Ort, ungefähre Gästezahl und Ihre Vorstellungen von der Feier mit.",
+    "Plan an intimate ceremony or a celebration with family and friends.": "Planen Sie eine intime Zeremonie oder eine Feier mit Familie und Freunden.",
+    "Share your preferred date and location so we can discuss venue options.": "Teilen Sie uns Wunschtermin und Ort mit, damit wir mögliche Veranstaltungsorte besprechen können.",
+    "Tell us your guest count, budget and the traditions you want to include.": "Nennen Sie uns Gästezahl, Budget und die Traditionen, die Sie einbeziehen möchten.",
+    "Ask about opening hours and guide availability for your preferred date.": "Fragen Sie nach Öffnungszeiten und Guide-Verfügbarkeit für Ihren Wunschtermin.",
+    "Confirm the meeting point, admission, transfers and any workshop or monastery access with your quote.": "Bestätigen Sie Treffpunkt, Eintritt, Transfers und möglichen Zugang zu Werkstätten oder Klöstern im Angebot.",
+    "Share your dates, group size and the events you hope to see. We’ll confirm the programme and any host arrangements with your quote.": "Nennen Sie uns Reisedaten, Gruppengröße und gewünschte Veranstaltungen. Programm und etwaige Gastgeberbesuche bestätigen wir im Angebot.",
+    "Your final quotation confirms permits, guide requirements, transport, accommodation, inclusions and contingency planning.": "Ihr endgültiges Angebot bestätigt Genehmigungen, Guide-Anforderungen, Transport, Unterkunft, enthaltene Leistungen und Ausweichplanung.",
+    "Trek Essentials": "Trekking-Informationen",
+    "Indicative route facts — final logistics are reconfirmed before departure.": "Unverbindliche Routeninformationen – die endgültige Logistik wird vor Abreise bestätigt.",
+    "Maximum Altitude": "Maximale Höhe",
+    "Typical Walking": "Übliche Gehzeit",
+    "Start / Finish": "Start / Ziel",
+    "Route note:": "Routenhinweis:",
+    "Confirm before departure": "Vor Abreise bestätigen",
+    "Varies by route": "Je nach Route",
+    "According to package": "Gemäß Reiseangebot",
+    "According to route": "Gemäß Route",
+    "Current requirements apply": "Aktuelle Anforderungen gelten",
+    "Final logistics are reconfirmed before departure.": "Die endgültige Logistik wird vor Abreise bestätigt.",
+    "Travellers interested in this experience": "Reisende mit Interesse an diesem Erlebnis",
+    "We can adjust the pace where the route allows.": "Wir können das Tempo anpassen, sofern die Route es zulässt.",
+    "Ask us about weather, trail conditions and availability for your exact dates.": "Fragen Sie uns nach Wetter, Wegbedingungen und Verfügbarkeit zu Ihren konkreten Reisedaten."
+  }
+};
+  for (const lang of ['ja','de']) Object.assign(translations[lang], supportingText[lang]);
   const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
@@ -592,6 +702,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  window.RiganI18n = { setLanguage, getLanguage: () => currentLang, languages: LANGS };
+  window.RiganI18n = { setLanguage, getLanguage: () => currentLang, languages: LANGS, translate: (value,lang=currentLang)=>lookup(value,lang)||value };
 })();
+
 

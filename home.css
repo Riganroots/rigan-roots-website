@@ -161,7 +161,10 @@ body.home-page{margin:0;font:400 1rem/1.5 Manrope,system-ui,sans-serif;color:var
 @media(max-width:390px){.home-page .journey-finder-intro h2{font-size:1.875rem;line-height:2.25rem}}
 
 /* Keep landscape travel photography readable rather than forcing portrait crops. */
-.home-page .home-featured-image img { display: block; aspect-ratio: 3 / 2; object-position: center; }
+/* The frame owns the aspect ratio; uploaded photos and HTML width/height attributes cannot resize it. */
+.home-page .home-featured-image { position: relative; width: 100%; aspect-ratio: 3 / 2; flex: none; }
+.home-page .home-featured-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center; }
+@media(max-width:700px) { .home-page .home-featured-image { aspect-ratio: 4 / 3; } }
 .home-page .home-region-strip { grid-template-columns: repeat(4,minmax(0,1fr)); }
 .home-page .home-region-strip>a, .home-page .home-region-strip>a:first-child, .home-page .home-region-strip>a:nth-child(2) { min-height: 270px; }
 .home-page .editorial-cat { min-height: clamp(220px,24vw,300px); }

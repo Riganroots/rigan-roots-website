@@ -682,3 +682,11 @@ td { font-size: 13px; }
 .staff-task-panel{margin-top:22px;border:1px solid #d8e3d9;border-radius:18px;background:#f8faf7}
 .staff-preview{margin:12px 0;white-space:pre-wrap;background:#fff}
 @media(max-width:600px){.staff-management{padding:12px}.staff-grid{grid-template-columns:1fr}.staff-grid input,.staff-grid select,.staff-grid textarea{font-size:16px!important}}
+
+/* Photo feedback is visible beside the upload control. */
+.admin-upload-status { margin: 0; font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-upload-status:empty { display: none; }
+.admin-upload-status[data-state=error] { color: #a12626; }
+.admin-upload-status[data-state=success] { color: #17613e; }
+#homePhotoPreview, #homeBlockPhotoPreview { max-width: 340px; }
+#homePhotoPreview { aspect-ratio: 16 / 9; }

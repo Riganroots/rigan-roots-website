@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin.css?v=media-20261222">
+  <link rel="stylesheet" href="/admin-workspace.css?v=20261222">
 </head>
 <body>
   <header class="admin-topbar">
@@ -37,20 +38,37 @@
     </form>
   </section>
 
-  <main class="admin-shell dashboard" id="dashboardView">
-    <div class="dashboard-head">
-      <div><h1>Booking requests</h1><p>Manage website content, booking requests, and quotations.</p></div>
-      <div class="head-actions">
-        <button class="btn btn-outline" id="exportBtn" type="button">Export CSV</button>
-        <button class="btn btn-outline" id="refreshBtn" type="button">Refresh</button>
-      </div>
-    </div>
+  <main class="admin-shell dashboard workspace-shell" id="dashboardView">
+    <nav class="workspace-nav" aria-label="Admin workspaces">
+      <span class="workspace-nav-title">Website</span>
+      <button type="button" data-workspace-route="home">Homepage</button>
+      <button type="button" data-workspace-route="experiences">Experiences &amp; festivals</button>
+      <button type="button" data-workspace-route="destinations">Destinations</button>
+      <button type="button" data-workspace-route="translations">Translations</button>
+      <span class="workspace-nav-title">Business</span>
+      <button type="button" data-workspace-route="bookings">Bookings &amp; quotations</button>
+      <button type="button" data-workspace-route="reports">Analytics</button>
+      <button type="button" data-workspace-route="payments">Payment settings</button>
+      <button type="button" data-workspace-route="staff">Staff accounts</button>
+      <button type="button" data-workspace-route="suppliers">Supplier directory</button>
+      <a class="workspace-view-site" href="/" target="_blank" rel="noopener noreferrer">View public website ↗</a>
+    </nav>
+    <div class="workspace-main">
+      <header class="workspace-header">
+        <div><p class="workspace-overline" id="workspaceGroup">Website</p><h1 id="workspaceTitle" tabindex="-1">Rigan dashboard</h1><p id="workspaceDescription">Manage your website, bookings and team.</p></div>
+        <div class="workspace-shortcuts" id="workspaceShortcuts">
+          <button type="button" data-workspace-route="experiences" data-workspace-action="newPackage" class="btn btn-outline">+ New experience</button>
+          <button type="button" data-workspace-route="destinations" data-workspace-action="newDestination" class="btn btn-outline">+ New destination</button>
+        </div>
+      </header>
 
-    <details class="card admin-editor">
+    <details class="card admin-editor workspace-panel" data-workspace-panel="website" open>
       <summary>Website content and photo editor</summary>
       <form id="contentEditor">
         <fieldset disabled>
-          <legend>Homepage and site colours</legend>
+          <legend class="workspace-sr-only">Website content and photos</legend>
+          <section data-editor-pane="home" class="workspace-editor-pane">
+          <h2 class="workspace-section-title">Main homepage</h2>
           <div class="admin-editor-grid">
             <label>Homepage headline
               <textarea name="heading" rows="2" maxlength="120" placeholder="Nepal, beyond&#10;the expected."></textarea>
@@ -61,10 +79,10 @@
             <div><label>Homepage hero photo
               <input name="homePhoto" type="text" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…">
             </label><div class="admin-media-actions" data-photo-target="homePhoto">
-                <label>Choose an existing website photo
+                <label>Choose from photo library
                   <select data-photo-library><option value="">Browse existing photos…</option></select>
                 </label>
-                <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)
+                <label>Choose a new photo (JPEG, PNG or WebP, up to 50 MB)
                   <input type="file" data-photo-file accept="image/jpeg,image/png,image/webp">
                 </label>
                 <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
@@ -113,8 +131,8 @@
               <div data-home-edit-field="photo">
                 <label>Section photo<input name="homeBlockPhoto" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label>
                 <div class="admin-media-actions" data-photo-target="homeBlockPhoto">
-                  <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
-                  <label>Upload a photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+                  <label>Choose from photo library<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+                  <label>Choose a new photo (JPEG, PNG or WebP, up to 50 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
                   <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                   <button type="button" class="btn btn-outline btn-small" data-photo-clear>Restore original photo</button>
                   <label>Photo framing<select name="homeBlockPosition"><option value="">Original framing</option><option value="center">Centre</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="left top">Top left</option><option value="right top">Top right</option><option value="left bottom">Bottom left</option><option value="right bottom">Bottom right</option></select></label>
@@ -124,27 +142,29 @@
             </div>
             <button class="btn btn-outline btn-small" type="button" id="resetHomeBlock">Restore this section’s original content</button>
           </details>
-          <h2>Experiences and travel packages</h2>
-          <div class="admin-create-panel">
+          </section>
+          <section data-editor-pane="experiences" class="workspace-editor-pane">
+          <details class="admin-create-panel workspace-create" id="newPackagePanel">
+            <summary>Add a new package, festival or signature experience</summary>
             <div class="admin-editor-grid">
               <label>New package or experience name<input name="newPackageName" maxlength="160" placeholder="e.g. Patan metalworking workshop"></label>
               <label>Category<select name="newPackageCategory"><option value="signature">Signature experience</option><option value="village">Village / homestay</option><option value="trek">Trekking package</option><option value="food">Food</option><option value="culture">Culture &amp; heritage</option><option value="wellness">Wellness</option><option value="festival">Festival</option><option value="adventure">Adventure</option></select></label>
             </div>
-            <button id="createPackage" type="button" class="btn btn-primary btn-small">Add new package</button>
-          </div>
-          <div class="admin-editor-grid">
-            <label>Experience
-              <select id="contentExperience" name="experience"></select>
-            </label>
+            <button id="createPackage" type="button" class="btn btn-primary btn-small">Create experience</button>
+          </details>
+          <h2 class="workspace-section-title">Edit an existing experience</h2>
+          <div class="workspace-picker"><label for="experienceQuickSearch">Find an experience</label><input id="experienceQuickSearch" type="search" autocomplete="off" placeholder="Search e.g. Langtang, Dashain or Patan"><div class="workspace-search-results" id="experienceQuickResults" aria-live="polite"></div><label>Choose experience<select id="contentExperience" name="experience"></select></label></div>
+          <div class="admin-editor-grid workspace-cover-grid">
             <div>
+              <img id="contentPhotoPreview" class="admin-photo-preview" alt="" hidden>
               <label>Experience cover photo
                 <input name="photo" type="text" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…">
               </label>
               <button id="previewExperiencePhoto" class="btn btn-outline btn-small" type="button">Preview photo</button><div class="admin-media-actions" data-photo-target="photo">
-                <label>Choose an existing website photo
+                <label>Choose from photo library
                   <select data-photo-library><option value="">Browse existing photos…</option></select>
                 </label>
-                <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)
+                <label>Choose a new photo (JPEG, PNG or WebP, up to 50 MB)
                   <input type="file" data-photo-file accept="image/jpeg,image/png,image/webp">
                 </label>
                 <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
@@ -155,18 +175,18 @@
             <label>Photo description for screen readers
               <input name="alt" type="text" maxlength="180">
             </label>
-            <img id="contentPhotoPreview" class="admin-photo-preview" alt="" hidden>
           </div>
           <p class="admin-photo-help">Use an existing photo, paste a hosted photo URL, or upload a new file. Uploaded files are public media immediately; website text and photo selections go live only when you publish. Photos are resized on your device before upload. New uploads use ImageKit through an admin-only gateway. Until the gateway is connected, open ImageKit, upload your photo, and paste its public image URL above.</p>
 
-          <h2>Additional gallery photographs</h2>
+          <details class="workspace-subsection">
+          <summary>Gallery photographs (optional)</summary>
           <p>Add up to two photographs alongside the cover. Leaving both blank keeps the original gallery.</p>
           <div class="admin-editor-grid">
             <div>
               <label>Gallery photograph 1<input name="galleryPhoto1" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label>
               <div class="admin-media-actions" data-photo-target="galleryPhoto1">
-                <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
-                <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+                <label>Choose from photo library<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+                <label>Choose a new photo (JPEG, PNG or WebP, up to 50 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
                 <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                 <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
               </div>
@@ -175,14 +195,15 @@
             <div>
               <label>Gallery photograph 2<input name="galleryPhoto2" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label>
               <div class="admin-media-actions" data-photo-target="galleryPhoto2">
-                <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
-                <label>Upload a new photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+                <label>Choose from photo library<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+                <label>Choose a new photo (JPEG, PNG or WebP, up to 50 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
                 <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
                 <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
               </div>
               <img id="galleryPhoto2Preview" class="admin-photo-preview" alt="" hidden>
             </div>
           </div>
+          </details>
           <div id="customPackageFields" class="admin-custom-fields" hidden>
             <h2>New package settings</h2>
             <div class="admin-editor-grid">
@@ -200,7 +221,7 @@
 <label>Good to know (one per line)<textarea name="package_goodToKnow" rows="3" maxlength="9300"></textarea></label>
             </div>
           </div>
-          <h2>Trip details</h2>
+          <h2 class="workspace-section-title">Trip details</h2>
           <p>For existing packages, leave fields blank to keep the original. New packages require a short description, full overview, duration, location and cover photo before publishing. New and edited text is in English; translations are maintained separately.</p>
           <div class="admin-editor-grid">
             <label>Short description<textarea name="subtitle" rows="3" maxlength="300"></textarea></label>
@@ -213,21 +234,27 @@
             <label>Group size<input name="groupSize" maxlength="120"></label>
             <label>Accommodation and comfort (optional)<textarea name="accommodation" rows="4" maxlength="1500" placeholder="Describe confirmed options or explain how stays will be arranged."></textarea></label>
           </div>
+          <details class="workspace-subsection" id="itineraryPanel">
+          <summary>Day-by-day itinerary</summary>
           <div class="quote-field-head">
             <label for="contentItinerary">Itinerary</label>
             <button id="copyOriginalItinerary" class="btn btn-outline btn-small" type="button">Copy original itinerary</button>
           </div>
           <textarea id="contentItinerary" name="itinerary" rows="9" maxlength="125000" aria-describedby="itineraryHelp"></textarea>
           <p id="itineraryHelp">Put each stage heading on its own line, followed by its description. Leave a blank line between stages. Clear a field to use the original website content.</p>
-          <h2>Destinations and regions</h2>
-          <div class="admin-create-panel">
+          </details>
+          </section>
+          <section data-editor-pane="destinations" class="workspace-editor-pane">
+          <details class="admin-create-panel workspace-create" id="newDestinationPanel">
+            <summary>Add a new destination</summary>
             <div class="admin-editor-grid">
               <label>New destination name<input name="newDestinationName" maxlength="160" placeholder="e.g. Khalchet Coffee Village"></label>
               <label>Region category<select name="newDestinationCategory"><option value="classic">Classic Nepal</option><option value="basecamp">Himalayan Base Camps</option><option value="hidden">Hidden Trails &amp; Remote Valleys</option><option value="culture">Culture, Heritage &amp; Villages</option><option value="wildlife">Wildlife, Wetlands &amp; Terai</option><option value="farwest">Far-West Nepal</option></select></label>
             </div>
-            <button id="createDestination" type="button" class="btn btn-primary btn-small">Add new destination</button>
-          </div>
-          <label>Manage destinations (existing and added)<select id="contentDestination" name="destination"><option value="">Select a destination…</option></select></label>
+            <button id="createDestination" type="button" class="btn btn-primary btn-small">Create destination</button>
+          </details>
+          <h2 class="workspace-section-title">Edit an existing destination</h2>
+          <div class="workspace-picker"><label for="destinationQuickSearch">Find a destination</label><input id="destinationQuickSearch" type="search" autocomplete="off" placeholder="Search e.g. Pokhara or Mustang"><div class="workspace-search-results" id="destinationQuickResults" aria-live="polite"></div><label>Choose destination<select id="contentDestination" name="destination"><option value="">Select a destination…</option></select></label></div>
           <div id="destinationFields" class="admin-custom-fields" hidden>
             <div class="admin-editor-grid">
               <label>Destination name<input name="destinationName" maxlength="160"></label>
@@ -246,8 +273,8 @@
               <label>Related experience 2<select name="destinationRelated2"></select></label>
               <label>Related experience 3<select name="destinationRelated3"></select></label>
               <div><label>Cover photo<input name="destinationPhoto" maxlength="1500" placeholder="HTTPS photo URL or /assets/images/…"></label><div class="admin-media-actions" data-photo-target="destinationPhoto">
-  <label>Choose an existing website photo<select data-photo-library><option value="">Browse existing photos…</option></select></label>
-  <label>Upload a photo (JPEG, PNG or WebP, up to 50 MB; automatically optimized)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+  <label>Choose from photo library<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+  <label>Choose a new photo (JPEG, PNG or WebP, up to 50 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
   <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button><a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a><p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
   <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
   <img id="destinationPhotoPreview" class="admin-photo-preview" alt="Destination photo preview" hidden>
@@ -257,18 +284,22 @@
             <p class="admin-entry-link" id="destinationPath"></p>
             <button type="button" id="resetDestination" class="btn btn-outline btn-small" hidden>Restore original destination</button>
           </div>
-          <p>Save the draft to keep changes private, or publish all visible, complete entries and website edits together. Unpublished entries stay in your admin draft.</p>
-          <p id="contentCapacity" aria-live="polite"></p>
-          <div class="admin-editor-actions">
-            <button class="btn btn-outline" type="submit" value="draft">Save draft</button>
-            <button class="btn btn-primary" type="submit" value="publish">Publish website edits</button>
+          </section>
+          <div class="workspace-save">
+            <div class="notice" role="status"></div>
+            <div class="workspace-save-row">
+              <div><strong id="workspaceEditState">Website edits</strong><p>Save privately, or publish all website edits.</p><p id="contentCapacity" aria-live="polite"></p></div>
+              <div class="admin-editor-actions">
+                <button class="btn btn-outline" type="submit" value="draft">Save draft</button>
+                <button class="btn btn-primary" type="submit" value="publish">Publish website edits</button>
+              </div>
+            </div>
           </div>
         </fieldset>
-        <div class="notice" role="status"></div>
       </form>
     </details>
 
-    <details class="card admin-editor">
+    <details class="card admin-editor workspace-panel" data-workspace-panel="translations">
       <summary>Japanese &amp; German translations</summary>
       <form id="translationEditor">
         <fieldset disabled>
@@ -290,7 +321,7 @@
       </form>
     </details>
 
-    <details class="card admin-editor">
+    <details class="card admin-editor workspace-panel" data-workspace-panel="payments">
       <summary>Quote payment defaults</summary>
       <form id="paymentEditor">
         <fieldset disabled>
@@ -310,7 +341,7 @@
       </form>
     </details>
 
-    <details class="card staff-management" id="staffManagement">
+    <details class="card staff-management" id="staffManagement" data-workspace-panel="staff">
       <summary>Staff accounts and assigned tasks</summary>
       <p>Staff use a separate <a href="/staff/" target="_blank" rel="noopener">staff workspace</a>. Create their email/password account in Firebase Authentication first, then register its UID here. Do not create an admins document for a staff user. Staff only see their explicitly assigned task snapshots.</p>
       <button type="button" class="btn btn-outline btn-small" id="staffReload">Reload staff accounts</button>
@@ -329,7 +360,7 @@
       <div class="notice" id="staffNotice" role="status"></div>
     </details>
 
-    <details class="card resource-directory" id="resourceDirectory">
+    <details class="card resource-directory" id="resourceDirectory" data-workspace-panel="suppliers">
       <summary>Staff and supplier directory</summary>
       <p>Manage business contacts and link them to trip assignments. These records do not create login accounts or grant access to the dashboard.</p>
       <div class="resource-toolbar">
@@ -356,7 +387,7 @@
       <div class="notice" id="resourceNotice" role="status"></div>
     </details>
 
-    <details class="card business-analytics" id="businessAnalytics">
+    <details class="card business-analytics" id="businessAnalytics" data-workspace-panel="reports">
       <summary>Business analytics</summary>
       <div class="analytics-header">
         <div>
@@ -392,6 +423,11 @@
       </div>
     </details>
 
+    <section class="workspace-bookings" data-workspace-panel="bookings" aria-label="Booking requests">
+    <div class="workspace-bookings-actions">
+      <button class="btn btn-outline" id="exportBtn" type="button">Export CSV</button>
+      <button class="btn btn-outline" id="refreshBtn" type="button">Refresh bookings</button>
+    </div>
     <section class="stats" aria-label="Booking pipeline filters">
       <button class="stat card stat-filter is-active" type="button" data-status="All"><span>Loaded</span><strong id="statTotal">0</strong><small>Bookings in view</small></button>
       <button class="stat card stat-filter" type="button" data-status="New"><span>New</span><strong id="statNew">0</strong><small>Needs first contact</small></button>
@@ -423,6 +459,14 @@
       </div>
     </section>
     <div class="notice" id="dashboardNotice" role="status"></div>
+    </section>
+    </div>
+    <dialog id="workspaceMediaDialog" class="workspace-media-dialog" aria-labelledby="workspaceMediaTitle">
+      <div class="workspace-media-header"><div><h2 id="workspaceMediaTitle">Choose a website photo</h2><p>Select an existing photograph to preview it in your editor.</p></div><button type="button" id="workspaceMediaClose" class="btn btn-outline">Close</button></div>
+      <label for="workspaceMediaSearch" class="workspace-sr-only">Search photos</label><input id="workspaceMediaSearch" type="search" placeholder="Search by photo name or location" autocomplete="off">
+      <p id="workspaceMediaCount" aria-live="polite"></p><div id="workspaceMediaGrid" class="workspace-media-grid"></div>
+      <div class="workspace-media-pages"><button type="button" id="workspaceMediaPrev" class="btn btn-outline">Previous</button><span id="workspaceMediaPage"></span><button type="button" id="workspaceMediaNext" class="btn btn-outline">Next</button></div>
+    </dialog>
   </main>
 
   <div class="modal-backdrop" id="detailModal" hidden>
@@ -650,6 +694,7 @@
   <script src="/translation-defaults.js"></script>
   <script src="/content-localization.js"></script>
   <script type="module" src="/admin-content.js?v=imagekit-20261222"></script>
+  <script type="module" src="/admin-workspace.js?v=20261222"></script>
   <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>

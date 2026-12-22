@@ -1,6 +1,6 @@
 // Client-side preparation keeps original files on the owner's device and
 // uploads a web-sized image through the authenticated ImageKit gateway.
-import { IMAGEKIT_UPLOAD_ENDPOINT } from './imagekit-upload-config.js?v=imagekit-20261222';
+import { IMAGEKIT_UPLOAD_ENDPOINT } from './imagekit-upload-config.js?v=imagekit-live-20261222';
 const MAX_INPUT = 50 * 1024 * 1024;
 const MAX_UPLOAD = 5 * 1024 * 1024;
 const types = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};

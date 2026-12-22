@@ -3,7 +3,7 @@ import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/f
 import { doc, getDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 import { bundledPhotos } from './admin-media-library.js';
-import { preparePhoto, uploadPhotoToImageKit, uploadErrorMessage, uploadConfigured } from './admin-photo-upload.js?v=imagekit-20261222';
+import { preparePhoto, uploadPhotoToImageKit, uploadErrorMessage, uploadConfigured } from './admin-photo-upload.js?v=imagekit-live-20261222';
 
 const editor = document.querySelector('#contentEditor');
 const payments = document.querySelector('#paymentEditor');

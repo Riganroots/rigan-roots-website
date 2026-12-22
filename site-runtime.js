@@ -8,7 +8,7 @@
 
     const toggle = nav.querySelector(".rigan-menu-toggle");
     const links = nav.querySelector(".rigan-nav-links");
-    const compact = window.matchMedia("(max-width: 980px)");
+    const compact = window.matchMedia(document.body.classList.contains("home-page") ? "(max-width: 1199px)" : "(max-width: 980px)");
     const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
 
     function setOpen(open) {

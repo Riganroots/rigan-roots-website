@@ -1274,7 +1274,9 @@
 <script defer src="/analytics.js"></script>
 <!-- MULTILINGUAL SUPPORT -->
 <link rel="stylesheet" href="/i18n.css">
-<script src="/i18n.js" defer></script>
+<script src="/translation-defaults.js?v=1" defer></script>
+<script src="/content-localization.js?v=1" defer></script>
+<script src="/i18n.js?v=translations-20261222" defer></script>
 
 <!-- SEO PAGE SCHEMA -->
 <script type="application/ld+json">
@@ -1783,6 +1785,8 @@
 
     const searchSelectedCategory = document.getElementById("searchSelectedCategory");
     let currentCategory = "signature";
+    let catalogLocale = null, catalogEnglish = null, localeVersion = 0;
+    const localItem = item => window.RiganTranslations.experience(item,catalogEnglish,catalogLocale);
     let currentItems = [];
     let visibleCount = 12;
     let currentTrekFilter = "all";
@@ -1943,7 +1947,9 @@ Please send me more information about availability, itinerary, inclusions, and p
 
       if (queryWords.length) {
         items = items.filter(function ({ item }) {
+          const localized = localItem(item);
           const searchableText = normalizeSearch(`
+            ${localized.name || ""} ${localized.subtitle || ""} ${localized.overview || ""} ${localized.location || ""}
             ${item.id || ""}
             ${item.name || ""}
             ${item.subtitle || ""}
@@ -1981,7 +1987,7 @@ Please send me more information about availability, itinerary, inclusions, and p
     function normalizeSearch(value) {
       return String(value || "")
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, " ")
+        .normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, " ")
         .trim();
     }
 
@@ -2011,6 +2017,8 @@ Please send me more information about availability, itinerary, inclusions, and p
 
       cards.innerHTML = visibleItems
         .map(function ({ item, category }) {
+          const stableSlug = createSafeSlug(item);
+          item = localItem(item);
 
           const image =
             item.image ||
@@ -2019,8 +2027,7 @@ Please send me more information about availability, itinerary, inclusions, and p
           const duration =
             item.duration || "Flexible";
 
-          const slug =
-            createSafeSlug(item);
+          const slug = stableSlug;
 
           const difficulty =
             item.difficulty ||
@@ -2305,7 +2312,16 @@ Please send me more information about availability, itinerary, inclusions, and p
     document.addEventListener(
       "DOMContentLoaded",
       async function () {
-        window.riganContent?.applyExperiences(await window.riganContentReady);
+        catalogEnglish = await window.riganContentReady;
+        window.riganContent?.applyExperiences(catalogEnglish);
+        const loadLanguage = async () => {
+          const version=++localeVersion;
+          const locale=await window.RiganTranslations.load();
+          if(version!==localeVersion)return false;
+          catalogLocale=locale;return true;
+        };
+        await loadLanguage();
+        document.addEventListener('rigan:languagechange',async()=>{if(await loadLanguage())renderResults();});
         if (!window.experienceDataV2) {
           cards.innerHTML = `
             <div class="empty-state">
@@ -2341,3 +2357,4 @@ Please send me more information about availability, itinerary, inclusions, and p
 
 </body>
 </html>
+

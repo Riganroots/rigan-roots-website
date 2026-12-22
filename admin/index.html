@@ -266,6 +266,28 @@
     </details>
 
     <details class="card admin-editor">
+      <summary>Japanese &amp; German translations</summary>
+      <form id="translationEditor">
+        <fieldset disabled>
+          <legend>Manage translated website content</legend>
+          <p>Choose a language and a published item. Edit the translation beside its English source. Blank fields use existing translations or English. Review bundled translations against the current English source before copying them; save a draft before switching languages and publish only when reviewed.</p>
+          <div class="admin-editor-grid">
+            <label>Language<select name="translationLanguage"><option value="ja">Japanese (日本語)</option><option value="de">German (Deutsch)</option></select></label>
+            <label>Content type<select name="translationGroup"><option value="hero">Homepage hero</option><option value="home">Homepage sections</option><option value="experiences">Experiences and packages</option><option value="destinations">Destinations</option></select></label>
+            <label>Item<select name="translationEntry"></select></label>
+          </div>
+          <p id="translationEntryStatus" aria-live="polite"></p>
+          <div id="translationFields"></div>
+          <div class="admin-editor-actions">
+            <button class="btn btn-outline" type="submit" value="draft">Save translation draft</button>
+            <button class="btn btn-primary" type="submit" value="publish">Publish translations</button>
+          </div>
+        </fieldset>
+        <div class="notice" role="status"></div>
+      </form>
+    </details>
+
+    <details class="card admin-editor">
       <summary>Quote payment defaults</summary>
       <form id="paymentEditor">
         <fieldset disabled>
@@ -622,10 +644,14 @@
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/regions-data.js"></script>
   <script src="/site-content.js?v=destination-20261222"></script>
+  <script src="/translation-defaults.js"></script>
+  <script src="/content-localization.js"></script>
   <script type="module" src="/admin-content.js?v=destination-20261222"></script>
+  <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>
+
 
 

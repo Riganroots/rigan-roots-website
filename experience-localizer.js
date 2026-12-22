@@ -88,7 +88,7 @@
 
   function setList(id, items) {
     const el = document.getElementById(id);
-    if (!el || !Array.isArray(items) || !items.length) return;
+    if (!el || !Array.isArray(items)) return;
     el.innerHTML = items.map(item => `<li>${escapeHtml(item)}</li>`).join('');
   }
 
@@ -103,7 +103,7 @@
 
   function applyItinerary(items) {
     const target = document.getElementById('itinerary');
-    if (!target || !items.length) return;
+    if (!target || !Array.isArray(items)) return;
 
     target.innerHTML = items.map((item, index) => `
       <div class="itinerary-day ${index === 0 ? 'active' : ''}">
@@ -205,45 +205,42 @@
     }
   }
 
+  let application = 0;
+  let original = null;
+  const translatedTextIds = {name:'title',subtitle:'subtitle',overview:'overview',style:'style',
+    duration:'durationTop',groupSize:'groupSize',difficulty:'difficulty',season:'season',location:'location',accommodation:'accommodationNote'};
+  const translatedLists = ['bestFor','highlights','includes','excludes','packing','goodToKnow'];
   async function applyExperienceLocale() {
-    const pathname = window.location.pathname.replace(/\/+$/, '');
-    if (pathname !== '/experiences/detail' && !/experience-detail-v2\.html$/i.test(pathname)) return;
-
+    if (!isDetailRoute()) return;
+    const version = ++application;
     const published = await window.riganContentReady;
-    const id = getExperienceId();
-    const base = findBaseExperience(id);
+    const base = findBaseExperience(getExperienceId());
     if (!base) return;
-
     const lang = getLanguage();
-    let localized = null;
-
-    if (SUPPORTED.has(lang)) {
-      try {
-        await loadLocale(lang);
-        localized = window.RiganExperienceLocales?.[lang]?.[base.id] || null;
-      } catch (error) {
-        console.warn(error);
-      }
+    let locale = null;
+    if (window.RiganTranslations) locale = await window.RiganTranslations.load(lang);
+    else if (SUPPORTED.has(lang)) {
+      try { await loadLocale(lang); } catch (error) { console.warn(error); }
     }
-
-    const data = localized ? { ...base, ...localized } : base;
-
-    setText('title', data.name);
-    setText('subtitle', data.subtitle || data.overview || base.subtitle);
-    setText('overview', data.overview || data.description || data.subtitle || base.overview);
-    setText('style', data.style || base.style);
-    setList('bestFor', data.bestFor || base.bestFor);
-    setList('highlights', data.highlights || base.highlights);
-    setList('goodToKnow', data.goodToKnow || base.goodToKnow);
-
-    const editedItinerary = published?.experiences[base.id]?.itinerary;
-    const itinerary = editedItinerary?.length
-      ? normalizeItinerary(editedItinerary)
-      : (localized?.itinerary || normalizeItinerary(base.itinerary));
+    if (version !== application || lang !== getLanguage()) return;
+    if (!original) {
+      original = {text:{},lists:{},itinerary:[]};
+      for (const [key,id] of Object.entries(translatedTextIds)) original.text[key]=document.getElementById(id)?.textContent||'';
+      for (const key of translatedLists) original.lists[key]=Array.from(document.getElementById(key)?.querySelectorAll('li')||[]).map(li=>li.textContent);
+      original.itinerary=Array.from(document.querySelectorAll('#itinerary .itinerary-day')).map(day=>({day:day.querySelector('.day-head .day-title, .day-head span')?.textContent||'',text:day.querySelector('.day-body')?.textContent||''}));
+    }
+    const data = window.RiganTranslations ? window.RiganTranslations.experience(base,published,locale) : {...base,...(window.RiganExperienceLocales?.[lang]?.[base.id]||{})};
+    for (const [key,id] of Object.entries(translatedTextIds)) {
+      // The rendered English source also includes special-case descriptions and defaults.
+      setText(id, data[key] !== base[key] ? data[key] : original.text[key]);
+    }
+    for (const key of translatedLists) {
+      setList(key,data[key] !== base[key] ? data[key] : original.lists[key]);
+    }
+    const itinerary = data.itinerary !== base.itinerary ? normalizeItinerary(data.itinerary) : original.itinerary;
     applyItinerary(itinerary);
     installTrekFacts(base.trekFacts);
     repairPremiumNavigation();
-
     if (data.name) document.title = `${data.name} | Rigan Roots & Routes`;
   }
 

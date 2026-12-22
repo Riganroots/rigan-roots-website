@@ -140,14 +140,15 @@ service cloud.firestore {
     }
 
     match /siteContent/{contentId} {
-      allow get: if contentId == 'published' || (contentId == 'draft' && isAdmin());
+      allow get: if contentId in ['published', 'ja-published', 'de-published']
+        || (contentId in ['draft', 'ja-draft', 'de-draft'] && isAdmin());
       allow create, update: if isAdmin()
-        && contentId in ['draft', 'published']
+        && contentId in ['draft', 'published', 'ja-draft', 'ja-published', 'de-draft', 'de-published']
         && request.resource.data.keys().hasOnly(['revision', 'payload', 'updatedAt'])
         && request.resource.data.revision is int
         && request.resource.data.revision > 0
         && request.resource.data.payload is string
-        && request.resource.data.payload.size() <= 200000
+        && request.resource.data.payload.size() <= (contentId in ['draft', 'published'] ? 200000 : 600000)
         && request.resource.data.updatedAt == request.time;
     }
 
@@ -306,3 +307,4 @@ service cloud.firestore {
     }
   }
 }
+

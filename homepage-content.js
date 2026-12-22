@@ -98,19 +98,61 @@
     if (replacements.every(Boolean)) grid.replaceChildren(...replacements);
   }
   document.addEventListener('DOMContentLoaded', async () => {
-    const content = await window.riganContentReady;
-    if (!content?.home || !window.riganContent?.featuredIds) return;
+    const schema = window.riganContent;
+    const content = await window.riganContentReady || schema.readPayload('{}');
     const home = content.home;
     for (const section of document.querySelectorAll('[data-home-section]')) {
       section.hidden = home.hidden.includes(section.dataset.homeSection);
     }
+    const baseBlocks = new Map();
     for (const block of document.querySelectorAll('[data-home-block]')) {
-      const entry = home.blocks[block.dataset.homeBlock];
-      if (!entry) continue;
-      setText(block.querySelector('[data-home-title]'),entry.title);
-      setText(block.querySelector('[data-home-description]'),entry.description);
-      changeBackground(block.matches('[data-home-photo]') ? block : block.querySelector('[data-home-photo]'), entry.photo);
+      const key = block.dataset.homeBlock;
+      const entry = home.blocks[key];
+      const config = schema.homeBlocks[key] || {};
+      const title = block.querySelector('[data-home-title]'), description = block.querySelector('[data-home-description]');
+      const base = {title:entry?.title || config.title || title?.textContent,description:entry?.description || config.description || description?.textContent};
+      baseBlocks.set(block,base);
+      setText(title,base.title);
+      setText(description,base.description);
+      changeBackground(block.matches('[data-home-photo]') ? block : block.querySelector('[data-home-photo]'), entry?.photo);
     }
     await updateFeatured(content);
+    const baseHero = {heading:content.design.heading || 'Nepal, beyond\nthe expected.',subtitle:content.design.subtitle || 'From the quiet of the Himalayas to the warmth of a Nepali home, discover a country through the people who know it best.'};
+    const baseCards = Array.from(document.querySelectorAll('.home-featured-card')).map(card=>{
+      const link=card.querySelector('.home-featured-detail'), title=card.querySelector('h3 a'), description=card.querySelector('.home-featured-copy > p');
+      const facts=Array.from(card.querySelectorAll('.home-featured-facts dd'));
+      return {card,id:new URL(link.href).searchParams.get('experience'),title,description,facts,name:title.textContent,subtitle:description.textContent,values:facts.map(node=>node.textContent)};
+    });
+    const regionTiles=Array.from(document.querySelectorAll('[data-home-block^="region-photo-"]')).map(tile=>({id:new URL(tile.href).searchParams.get('region'),node:tile.querySelector('span'),name:tile.querySelector('span')?.textContent}));
+    let version=0;
+    async function translateHome(){
+      const request=++version;
+      const locale=await window.RiganTranslations.load();
+      if(request!==version)return;
+      const hero=window.RiganTranslations.hero(baseHero,content,locale);
+      const heading=document.querySelector('.hero h1');
+      if(hero.heading===baseHero.heading){
+        const [first,...rest]=baseHero.heading.split('\n');
+        heading.replaceChildren(document.createTextNode(first));
+        if(rest.length){const accent=document.createElement('span');accent.textContent=rest.join(' ');heading.append(document.createElement('br'),accent);}
+      }else setText(heading,hero.heading);
+      setText(document.querySelector('.hero-content > p'),hero.subtitle);
+      for(const [block,base] of baseBlocks){
+        const value=window.RiganTranslations.home(base,content,locale,block.dataset.homeBlock);
+        setText(block.querySelector('[data-home-title]'),value.title);
+        setText(block.querySelector('[data-home-description]'),value.description);
+      }
+      for(const tile of regionTiles) {
+        setText(tile.node,locale.data.destinations[tile.id]?.name || locale.defaults.destinations?.[tile.id]?.name || tile.name);
+      }
+      for(const entry of baseCards){
+        const localized=window.RiganTranslations.experience({id:entry.id,name:entry.name,subtitle:entry.subtitle,location:entry.values[0],duration:entry.values[1]},content,locale);
+        setText(entry.title,localized.name);setText(entry.description,localized.subtitle);
+        setText(entry.facts[0],localized.location);setText(entry.facts[1],localized.duration);
+        setText(entry.facts[2],Array.isArray(localized.bestFor)?localized.bestFor.slice(0,2).join(', '):entry.values[2]);
+      }
+    }
+    document.addEventListener('rigan:languagechange',translateHome);
+    await translateHome();
   });
 })();

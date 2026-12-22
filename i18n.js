@@ -324,6 +324,102 @@
     }
   };
 
+
+  // UI labels shared by the editorial homepage, trip and region guides.
+  Object.assign(translations.ja, {
+  "Overview": "概要",
+  "Photos": "写真",
+  "Explore Destination": "地域を探訪",
+  "Plan This Region": "この地域の旅を計画",
+  "Request a quote": "見積もり依頼",
+  "Print / save as PDF": "印刷・PDF保存",
+  "Expand All": "すべて開く",
+  "Collapse All": "すべて閉じる",
+  "Day-by-Day Itinerary": "日ごとの旅程",
+  "Accommodation and comfort": "宿泊と快適さ",
+  "Journey in photographs": "写真で見る旅",
+  "What’s Included": "旅行代金に含まれるもの",
+  "What’s Not Included": "旅行代金に含まれないもの",
+  "Important Things to Pack": "持ち物",
+  "Frequently Asked Questions": "よくある質問",
+  "Map": "地図",
+  "Suggested duration": "おすすめの日数",
+  "Best season": "ベストシーズン",
+  "Best for": "おすすめの方",
+  "Plan your trip": "旅を計画",
+  "Plan your journey": "旅を計画",
+  "Plan a private journey": "プライベート旅行を計画",
+  "What to experience": "体験できること",
+  "Stories from the region": "地域の物語",
+  "Explore the region on a map": "地図で地域を探す",
+  "Open interactive map ↗": "地図を開く ↗",
+  "Journeys to explore": "おすすめの旅",
+  "Explore all experiences →": "すべての体験を見る →",
+  "View journey →": "旅の詳細を見る →",
+  "Request a personalized trip": "オーダーメイド旅行を相談",
+  "Ask us on WhatsApp": "WhatsAppで相談",
+  "← All destinations": "← すべての地域",
+  "Our story": "私たちの物語",
+  "Our Story": "私たちの物語",
+  "Work with us": "パートナー募集",
+  "Where to go in Nepal": "ネパールの旅行先",
+  "Browse by interest": "興味から探す",
+  "Search all regions": "すべての地域を検索",
+  "Private journeys in Nepal": "ネパールのプライベート旅行",
+  "Plan your private journey": "プライベート旅行を計画",
+  "Enquire about this experience": "この体験について相談",
+  "Discover": "探訪",
+  "Included": "含まれるもの"
+});
+  Object.assign(translations.de, {
+  "Overview": "Überblick",
+  "Photos": "Fotos",
+  "Explore Destination": "Reiseziel entdecken",
+  "Plan This Region": "Reise in diese Region planen",
+  "Request a quote": "Angebot anfragen",
+  "Print / save as PDF": "Drucken / als PDF speichern",
+  "Expand All": "Alles aufklappen",
+  "Collapse All": "Alles einklappen",
+  "Day-by-Day Itinerary": "Reiseverlauf Tag für Tag",
+  "Accommodation and comfort": "Unterkunft und Komfort",
+  "Journey in photographs": "Die Reise in Bildern",
+  "What’s Included": "Inklusive Leistungen",
+  "What’s Not Included": "Nicht enthalten",
+  "Important Things to Pack": "Wichtige Ausrüstung",
+  "Frequently Asked Questions": "Häufig gestellte Fragen",
+  "Map": "Karte",
+  "Suggested duration": "Empfohlene Reisedauer",
+  "Best season": "Beste Reisezeit",
+  "Best for": "Ideal für",
+  "Plan your trip": "Reise planen",
+  "Plan your journey": "Deine Reise planen",
+  "Plan a private journey": "Private Reise planen",
+  "What to experience": "Was du erleben kannst",
+  "Stories from the region": "Geschichten aus der Region",
+  "Explore the region on a map": "Region auf der Karte erkunden",
+  "Open interactive map ↗": "Interaktive Karte öffnen ↗",
+  "Journeys to explore": "Passende Reisen",
+  "Explore all experiences →": "Alle Erlebnisse entdecken →",
+  "View journey →": "Reise ansehen →",
+  "Request a personalized trip": "Individuelle Reise anfragen",
+  "Ask us on WhatsApp": "Über WhatsApp fragen",
+  "← All destinations": "← Alle Reiseziele",
+  "Our story": "Unsere Geschichte",
+  "Our Story": "Unsere Geschichte",
+  "Work with us": "Mit uns arbeiten",
+  "Where to go in Nepal": "Reiseziele in Nepal",
+  "Browse by interest": "Nach Interesse suchen",
+  "Search all regions": "Alle Regionen suchen",
+  "Private journeys in Nepal": "Private Reisen in Nepal",
+  "Plan your private journey": "Deine private Reise planen",
+  "Enquire about this experience": "Zu diesem Erlebnis anfragen",
+  "Discover": "Entdecke",
+  "Included": "Inklusive"
+});
+
+  Object.assign(translations.ja, {"We will help confirm the best route, accommodation, transport and activities for your interests and dates.": "ご希望や日程に合わせて、ルート、宿泊、交通、アクティビティをご相談いただけます。", "Explore the area and nearby places. Confirm exact travel routes with Rigan before departure.": "周辺の地域や場所を探しましょう。出発前に詳しい移動ルートをリガンにご確認ください。", "Tell us what you would like to experience and we can help design a private journey.": "体験したいことをお聞かせください。あなただけの旅の計画をお手伝いします。", "Ask us about experiences suited to your interests and dates.": "ご希望と日程に合う体験をご相談ください。", "Explore journey ↗": "旅の詳細を見る ↗", "Based in Kathmandu · Personalized itineraries · Request a quotation": "カトマンズ拠点・オーダーメイド旅程・お見積もり"});
+  Object.assign(translations.de, {"We will help confirm the best route, accommodation, transport and activities for your interests and dates.": "Wir helfen dir, die passende Route, Unterkunft, den Transport und Aktivitäten für deine Interessen und Reisetermine zu finden.", "Explore the area and nearby places. Confirm exact travel routes with Rigan before departure.": "Erkunde die Region und umliegende Orte. Stimme die genaue Reiseroute vor der Abreise mit Rigan ab.", "Tell us what you would like to experience and we can help design a private journey.": "Erzähle uns, was du erleben möchtest. Wir helfen dir, eine private Reise zu gestalten.", "Ask us about experiences suited to your interests and dates.": "Frag uns nach Erlebnissen, die zu deinen Interessen und Reiseterminen passen.", "Explore journey ↗": "Reise entdecken ↗", "Based in Kathmandu · Personalized itineraries · Request a quotation": "Mit Sitz in Kathmandu · Individuelle Reisepläne · Angebot anfragen"});
+
   const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();
@@ -498,3 +594,4 @@
 
   window.RiganI18n = { setLanguage, getLanguage: () => currentLang, languages: LANGS };
 })();
+

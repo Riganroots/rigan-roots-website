@@ -17,16 +17,18 @@ test('journey finder uses real existing catalog categories and native GET naviga
 test('category scoped results and ordinary all-catalog searches use correct data',()=>{
   const functions=experiences.slice(experiences.indexOf('    function getFilteredItems()'),experiences.indexOf('    function createCards('));
   const window={experienceDataV2:{signature:{items:[{id:'everest-signature',name:'Everest signature journey',location:'Everest'}]},trek:{items:[{id:'everest-trek',name:'Everest Trek',location:'Everest'},{id:'annapurna-trek',name:'Annapurna Trek',location:'Annapurna'}]},culture:{items:[{id:'patan',name:'Patan arts',location:'Kathmandu'}]}}};
-  const ctx=vm.createContext({window,currentCategory:'trek',currentTrekFilter:'all',searchBox:{value:'Everest'},searchSelectedCategory:{checked:true}});
+  const ctx=vm.createContext({window,currentCategory:'trek',currentTrekFilter:'all',searchBox:{value:'Everest'},searchSelectedCategory:{checked:true},localItem:item=>item.id==='everest-trek'?{...item,name:'エベレスト・トレッキング'}:item});
   vm.runInContext(functions,ctx);
   const ids=()=>Array.from(vm.runInContext('getFilteredItems()',ctx),x=>x.item.id);
   assert.deepEqual(ids(),['everest-trek']);
   ctx.searchSelectedCategory.checked=false;assert.deepEqual(ids(),['everest-signature','everest-trek']);
   ctx.searchSelectedCategory.checked=true;ctx.searchBox.value='Kathmandu';assert.deepEqual(ids(),[]);
   ctx.searchBox.value='';assert.deepEqual(ids(),['everest-trek','annapurna-trek']);
+  ctx.searchBox.value='エベレスト';assert.deepEqual(ids(),['everest-trek']);
 });
 test('visitor can turn off category restriction without losing search input',()=>{
   assert.match(experiences,/id="searchSelectedCategory"/);
   assert.match(experiences,/searchSelectedCategory.addEventListener\("change", renderResults\)/);
   assert.match(experiences,/Uncheck the category filter to search all experiences/);
 });
+

@@ -175,6 +175,21 @@ h1,h2,h3{
   font-size:1.1rem;
 }
 
+/* Family photographs keep their original proportions at every viewport. */
+body[data-rigan-page="about"] .story-family-photo {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:contain;
+  border-radius:16px;
+}
+body[data-rigan-page="about"] .story-portrait-photo {
+  max-width:370px;
+  margin-inline:auto;
+}
+
 /* CARDS */
 .cards{
   display:grid;
@@ -350,7 +365,7 @@ h1,h2,h3{
     <h1>How Rigan began</h1>
     <p>Rigan takes its name from Rita and Ganesh, our parents.</p>
   </div>
-  <img src="/assets/images/signature/women-cultural-trip.jpg" alt="People sharing time together in Nepal" width="1600" height="937" fetchpriority="high">
+  <img class="story-family-photo" src="/assets/images/story/rita-ganesh-gathering.webp" alt="Family photograph of Rita and Ganesh at a gathering in Nepal" width="1280" height="960" fetchpriority="high">
 </section>
 
 <section class="section">
@@ -360,7 +375,7 @@ h1,h2,h3{
       <p>“Ri” comes from Rita, our mother, and “Gan” comes from Ganesh, our father. We wanted the name to hold both where we come from and the trips we plan.</p>
       <p>For us, sharing Nepal can mean sitting down to a meal in someone’s kitchen, walking a village trail with a guide or spending a morning in a Kathmandu courtyard. Those are the kinds of days we build into our trips.</p>
     </div>
-    <img src="/assets/images/culture/cultural-journey.jpg" alt="A cultural site in Nepal" loading="lazy" decoding="async">
+    <img class="story-family-photo story-portrait-photo" src="/assets/images/story/rita-ganesh-portrait.webp" alt="Family portrait of Rita and Ganesh in traditional Nepali clothing" width="1536" height="2048" loading="lazy" decoding="async">
   </div>
 </section>
 

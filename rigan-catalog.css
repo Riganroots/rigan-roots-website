@@ -1,0 +1,235 @@
+/* Rigan editorial catalog — shared visual layer for homepage, Experiences and
+   Regions. Existing card markup, translations, image URLs and routes are retained. */
+body[data-rigan-page] {
+  --catalog-display:"Cormorant Garamond","Palatino Linotype",Georgia,serif;
+  --catalog-body:Manrope,system-ui,sans-serif;
+  --catalog-radius:4px;
+}
+html:lang(ja) body[data-rigan-page] {
+  --catalog-display:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --catalog-body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+/* Homepage: a wide lead destination, six complementary landscapes; never
+   derive the card height from an uploaded image's intrinsic dimensions. */
+.home-page .home-region-strip {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(12px,1.8vw,24px);
+}
+.home-page .home-region-strip>a,
+.home-page .home-region-strip>a:first-child,
+.home-page .home-region-strip>a:nth-child(2) {
+  min-height:clamp(230px,22vw,318px);
+  padding:clamp(14px,2vw,24px);
+  border-radius:var(--catalog-radius);
+}
+.home-page .home-region-strip>a:first-child { grid-column:span 2; }
+.home-page :is(.home-region-strip>a,.editorial-cat,.moment)::before {
+  background:linear-gradient(0deg,rgba(6,20,14,.88) 0%,rgba(6,20,14,.57) 28%,rgba(6,20,14,.06) 72%);
+  opacity:1;
+}
+.home-page :is(.home-region-strip>a,.editorial-cat,.moment):hover::before {
+  background:linear-gradient(0deg,rgba(6,20,14,.94) 0%,rgba(6,20,14,.64) 32%,rgba(6,20,14,.09) 76%);
+}
+.home-page :is(.home-region-strip>a>span,.editorial-cat>div,.moment>span) {
+  background:transparent; padding:0; border-radius:0; min-width:0;
+  color:white; text-shadow:0 2px 10px #07160f; overflow-wrap:anywhere;
+}
+.home-page :is(.home-region-strip>a>span,.moment>span,.editorial-cat strong) {
+  font-family:var(--catalog-display); font-weight:600;
+  font-size:clamp(1.6rem,2.5vw,2.45rem); line-height:1.12;
+}
+.home-page .editorial-cat { padding:clamp(14px,2vw,24px); border-radius:var(--catalog-radius); min-height:clamp(230px,25vw,335px); }
+.home-page .editorial-cat span { font-size:.9rem; line-height:1.45; }
+.home-page .moment { border-radius:var(--catalog-radius); padding:clamp(16px,2vw,24px); }
+/* Aligned signature image frames and facts; links remain separate and keyboard accessible. */
+.home-page .home-featured-grid { gap:clamp(20px,2.8vw,36px); }
+.home-page .home-featured-image { border-radius:var(--catalog-radius); aspect-ratio:3/2; }
+.home-page .home-featured-copy { gap:14px; padding-top:20px; }
+.home-page .home-featured-copy h3 { font-size:clamp(1.8rem,2.6vw,2.45rem); line-height:1.12; }
+.home-page .home-featured-copy>p { line-height:1.65; }
+.home-page .home-featured-facts {
+  display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:12px; border-block:1px solid var(--rigan-line); padding:14px 0;
+}
+.home-page .home-featured-facts div { min-width:0; overflow-wrap:anywhere; }
+.home-page .home-featured-facts dt { font-size:.8rem; line-height:1.45; }
+.home-page .home-featured-facts dd { font-size:.9rem; line-height:1.5; }
+.home-page .home-featured-actions { width:100%; gap:8px 12px; }
+.home-page .home-featured-actions a { min-height:48px; line-height:1.4; }
+.home-page .home-featured-enquiry {
+  border-radius:var(--catalog-radius); padding:12px 16px;
+}
+.home-page .home-featured-enquiry:hover { background:var(--rigan-pine); }
+.home-page .home-featured-detail:hover { color:var(--rigan-gold); }
+/* Catalog pages: spacious photography, paper-tone cards, readable trip details.
+   All CSS is scoped to the listing pages, not detail pages or admin. */
+body[data-rigan-page="experiences"] .card-grid,
+body[data-rigan-page="regions"] .regions-grid {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));
+  gap:clamp(16px,2.2vw,28px);
+}
+body[data-rigan-page="experiences"] .card,
+body[data-rigan-page="regions"] .region-card {
+  min-width:0; border:1px solid var(--rigan-line);
+  border-radius:var(--catalog-radius); background:var(--rigan-paper);
+  color:var(--rigan-ink); box-shadow:none; overflow:hidden;
+  font-family:var(--catalog-body); transition:border-color .2s ease;
+}
+body[data-rigan-page="experiences"] .card:hover,
+body[data-rigan-page="regions"] .region-card:hover {
+  border-color:var(--rigan-gold); transform:none; box-shadow:none;
+}
+body[data-rigan-page="experiences"] .card-image-link {
+  width:100%; height:auto; aspect-ratio:3/2; flex:none;
+  background:var(--rigan-line);
+}
+body[data-rigan-page="experiences"] .card-image-link img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+}
+body[data-rigan-page="experiences"] .card:hover img { transform:none; }
+@media(hover:hover) {
+  body[data-rigan-page="experiences"] .card-image-link:hover img { transform:scale(1.035); }
+}
+body[data-rigan-page="experiences"] :is(.card-category,.card-badge),
+body[data-rigan-page="regions"] .region-type {
+  border-radius:var(--catalog-radius); font-size:.75rem; line-height:1.35;
+  font-weight:600; letter-spacing:0; text-transform:none; overflow-wrap:anywhere;
+  box-shadow:none; max-width:calc(100% - 28px);
+}
+body[data-rigan-page="experiences"] .card-category,
+body[data-rigan-page="regions"] .region-type { background:var(--rigan-paper); color:var(--rigan-forest); }
+body[data-rigan-page="experiences"] .card-badge { background:var(--rigan-forest); }
+body[data-rigan-page="experiences"] .card-body,
+body[data-rigan-page="regions"] .region-content {
+  padding:clamp(18px,2vw,26px);
+  min-width:0; overflow-wrap:anywhere;
+}
+body[data-rigan-page="experiences"] .card-body h3 {
+  font:600 clamp(1.9rem,2.6vw,2.35rem)/1.14 var(--catalog-display);
+  color:var(--rigan-forest); margin:0 0 12px;
+}
+body[data-rigan-page="experiences"] .card-description,
+body[data-rigan-page="regions"] .region-desc {
+  display:block; -webkit-line-clamp:unset; min-height:0; overflow:visible;
+  color:var(--rigan-muted); font-size:.94rem; line-height:1.7; font-weight:400;
+}
+body[data-rigan-page="experiences"] .meta span,
+body[data-rigan-page="regions"] .region-tag {
+  border:1px solid var(--rigan-line); border-radius:var(--catalog-radius);
+  padding:6px 10px; background:transparent;
+  font-weight:600; color:var(--rigan-forest); font-size:.8rem; line-height:1.5;
+}
+body[data-rigan-page="experiences"] .trip-glance-label {
+  color:var(--rigan-gold); font-size:.78rem; font-weight:600; text-transform:none; letter-spacing:0;
+}
+body[data-rigan-page="experiences"] .tourist-fit {
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:0;
+  border-block:1px solid var(--rigan-line);
+}
+body[data-rigan-page="experiences"] .tourist-fit span {
+  background:transparent; border:0; border-radius:0;
+  min-width:0; overflow-wrap:anywhere; text-align:start;
+  padding:12px 8px; font-size:.76rem; font-weight:500; line-height:1.4;
+  color:var(--rigan-muted);
+}
+body[data-rigan-page="experiences"] .tourist-fit span+span { border-inline-start:1px solid var(--rigan-line); }
+body[data-rigan-page="experiences"] .tourist-fit strong {
+  font-size:.85rem; color:var(--rigan-forest); line-height:1.45; font-weight:600;
+}
+body[data-rigan-page="experiences"] .card-price-row {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:start;
+  gap:6px; margin-top:auto; padding-top:20px; border:0;
+}
+body[data-rigan-page="experiences"] .price-box small { font-size:.76rem; letter-spacing:.04em; font-weight:600; color:var(--rigan-gold); }
+body[data-rigan-page="experiences"] .card-price {
+  font:600 1.8rem/1.2 var(--catalog-display); color:var(--rigan-forest);
+}
+body[data-rigan-page="experiences"] .price-disclaimer {
+  max-width:none; text-align:start; line-height:1.55;
+  font-size:.8rem; color:var(--rigan-muted);
+}
+body[data-rigan-page="regions"] .region-card-top {
+  min-height:0; aspect-ratio:3/2; padding:clamp(16px,2vw,24px);
+  background-color:var(--rigan-forest);
+}
+body[data-rigan-page="regions"] .region-card-top::after {
+  background:linear-gradient(0deg,rgba(6,20,14,.9),rgba(6,20,14,.52) 35%,transparent 80%);
+}
+body[data-rigan-page="regions"] .region-name {
+  max-width:100%; font:600 clamp(1.9rem,2.7vw,2.5rem)/1.12 var(--catalog-display);
+  overflow-wrap:anywhere; color:white;
+}
+body[data-rigan-page="regions"] .region-type { align-self:flex-start; margin-bottom:10px; }
+body[data-rigan-page="regions"] .region-details { gap:0; border-block:1px solid var(--rigan-line); }
+body[data-rigan-page="regions"] .region-detail {
+  padding:12px 0; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:12px;
+  border-radius:0; background:transparent; font-size:.85rem; line-height:1.5;
+}
+body[data-rigan-page="regions"] .region-detail+.region-detail { border-top:1px solid var(--rigan-line); }
+body[data-rigan-page="regions"] .region-match {
+  border-left:2px solid var(--rigan-gold); border-radius:0; background:var(--rigan-cream);
+  font-size:.85rem; line-height:1.55; color:var(--rigan-muted);
+}
+body[data-rigan-page="regions"] .region-match strong { text-transform:none; font-size:.85rem; letter-spacing:0; color:var(--rigan-forest); }
+/* Same visual hierarchy, no changes to CTA order, URLs or event handlers. */
+body[data-rigan-page="experiences"] .card-actions,
+body[data-rigan-page="regions"] .region-actions {
+  gap:8px; border-top:1px solid var(--rigan-line); padding-top:16px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+body[data-rigan-page="experiences"] .card-action,
+body[data-rigan-page="regions"] .region-action {
+  min-width:0; min-height:48px; border-radius:var(--catalog-radius);
+  font-weight:600; font-size:.82rem; line-height:1.4; padding:10px 8px; box-shadow:none;
+}
+body[data-rigan-page="experiences"] .card-action:hover,
+body[data-rigan-page="regions"] .region-action:hover { transform:none; }
+body[data-rigan-page="experiences"] :is(.details-btn,.whatsapp-btn),
+body[data-rigan-page="regions"] :is(.details-btn,.whatsapp-btn) {
+  background:var(--rigan-paper); color:var(--rigan-forest); border:1px solid var(--rigan-line);
+}
+body[data-rigan-page="experiences"] :is(.details-btn,.whatsapp-btn):hover,
+body[data-rigan-page="regions"] :is(.details-btn,.whatsapp-btn):hover {
+  background:var(--rigan-cream); border-color:var(--rigan-gold);
+}
+body[data-rigan-page="experiences"] .plan-btn,
+body[data-rigan-page="regions"] .plan-btn { background:var(--rigan-forest); color:white; }
+body[data-rigan-page="experiences"] .plan-btn:hover,
+body[data-rigan-page="regions"] .plan-btn:hover { background:var(--rigan-pine); }
+html:lang(ja) body[data-rigan-page] :is(.card-body h3,.region-name,.home-region-strip>a>span,.editorial-cat strong,.moment>span,.home-featured-copy h3) {
+  line-height:1.35; word-break:normal; line-break:strict; letter-spacing:0;
+}
+@media(max-width:900px) {
+  .home-page .home-region-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .home-page .home-featured-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+  /* Legacy mobile-consistency.css uses !important fixed heights: let cards
+     expand with translated copy rather than clipping the actions. */
+  body[data-rigan-page="regions"] .region-card { height:auto!important; }
+  body[data-rigan-page="experiences"] .card,
+  body[data-rigan-page="regions"] .region-card { border-radius:var(--catalog-radius)!important; }
+  body[data-rigan-page="experiences"] .card-image-link,
+  body[data-rigan-page="regions"] .region-card-top { height:auto!important; min-height:0; max-height:none; }
+  .home-page .home-featured-grid { grid-template-columns:minmax(0,1fr); }
+  .home-page .home-region-strip>a,.home-page .home-region-strip>a:nth-child(2) { min-height:190px; }
+  .home-page .home-region-strip>a:first-child { min-height:245px; }
+  .home-page .home-featured-image { aspect-ratio:4/3; }
+  .home-page .editorial-cat { min-height:195px; }
+  .home-page :is(.home-region-strip>a>span,.editorial-cat strong,.moment>span) { font-size:clamp(1.4rem,5vw,1.8rem); }
+  .home-page .editorial-cat span { font-size:.82rem; }
+  body[data-rigan-page="experiences"] .card-grid,
+  body[data-rigan-page="regions"] .regions-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:370px) {
+  .home-page .home-region-strip,.home-page .editorial-categories { grid-template-columns:minmax(0,1fr); }
+  .home-page .home-region-strip>a:first-child { grid-column:auto; }
+  body[data-rigan-page="experiences"] .tourist-fit { grid-template-columns:minmax(0,1fr); }
+  body[data-rigan-page="experiences"] .tourist-fit span+span { border-inline-start:0; border-top:1px solid var(--rigan-line); }
+  body[data-rigan-page="experiences"] .card-actions,
+  body[data-rigan-page="regions"] .region-actions { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-rigan-page] :is(.card,.region-card,.card-image-link img,.card-action,.region-action) { transition:none; }
+  body[data-rigan-page="experiences"] .card-image-link:hover img { transform:none; }
+}

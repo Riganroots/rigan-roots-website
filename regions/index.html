@@ -1262,7 +1262,9 @@
 <script defer src="/analytics.js"></script>
 <!-- MULTILINGUAL SUPPORT -->
 <link rel="stylesheet" href="/i18n.css">
-<script src="/i18n.js" defer></script>
+<script src="/translation-defaults.js?v=1" defer></script>
+<script src="/content-localization.js?v=1" defer></script>
+<script src="/i18n.js?v=translations-20261222" defer></script>
 
 <!-- SEO PAGE SCHEMA -->
 <script type="application/ld+json">
@@ -1543,6 +1545,8 @@
     document.addEventListener('DOMContentLoaded', async function () {
     const published = await window.riganContentReady;
     const regionData = window.RiganRegions.resolve(published, window.riganContent);
+    let regionLocale = await window.RiganTranslations.load(), localeVersion = 0;
+    const localRegion = region => window.RiganTranslations.destination(region,published,regionLocale);
 
     const categoryInformation = {
       classic: {
@@ -1623,7 +1627,7 @@
       region.slug === (Object.hasOwn(regionAliases, requestedRegion) ? regionAliases[requestedRegion] : requestedRegion)
     );
     if (selectedRegion) {
-      location.replace('/regions/detail/?region=' + encodeURIComponent(selectedRegion.slug));
+      location.replace('/regions/detail/?region=' + encodeURIComponent(selectedRegion.slug) + (window.RiganTranslations.language()==='en' ? '' : '&lang='+encodeURIComponent(window.RiganTranslations.language())));
       return;
     }
     let activeFilter = "classic";
@@ -1683,7 +1687,9 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
         const matchesCategory =
           region.category === activeFilter;
 
+        const localized = localRegion(region);
         const searchableText = `
+          ${localized.name} ${localized.description} ${localized.bestFor}
           ${region.name}
           ${region.type}
           ${region.description}
@@ -1767,6 +1773,8 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
       regionCards.innerHTML =
         filteredRegions
           .map(function (region) {
+            const match = getRegionTravelMatch(region);
+            region = localRegion(region);
             const detailLink = '/regions/detail/?region=' + encodeURIComponent(region.slug);
 
             const planLink = `/plan/?region=${encodeURIComponent(region.slug)}`;
@@ -1819,7 +1827,7 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
 
                   <div class="region-match">
                     <strong>Is this region right for you?</strong>
-                    ${escapeHTML(getRegionTravelMatch(region))}
+                    ${escapeHTML(match)}
                   </div>
 
                   <div class="region-tags">
@@ -1914,6 +1922,12 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
       });
     }
 
+    document.addEventListener('rigan:languagechange',async()=>{
+      const version=++localeVersion;
+      const locale=await window.RiganTranslations.load();
+      if(version!==localeVersion)return;
+      regionLocale=locale;renderRegions();
+    });
     markCategory();
     if (selectedRegion) {
       regionSearch.value = selectedRegion.name;
@@ -1928,4 +1942,5 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
 
 </body>
 </html>
+
 

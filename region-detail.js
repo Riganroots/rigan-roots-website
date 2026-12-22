@@ -34,17 +34,22 @@
     link.append(body);
     return link;
   }
-  document.addEventListener('DOMContentLoaded', async () => {
+  let version = 0;
+  async function render() {
+    const request = ++version;
     try {
       const published = await window.riganContentReady;
       const schema = window.riganContent;
       const raw = new URLSearchParams(location.search).get('region');
       const slug = Object.hasOwn(window.RiganRegions.aliases,raw) ? window.RiganRegions.aliases[raw] : raw;
-      const region = window.RiganRegions.resolve(published,schema).find(item => item.slug === slug);
-      if (!region) { showError(); return; }
+      const base = window.RiganRegions.resolve(published,schema).find(item => item.slug === slug);
+      if (!base) { showError(); return; }
+      const locale = await window.RiganTranslations.load();
+      if(request!==version)return;
+      const region=window.RiganTranslations.destination(base,published,locale);
       schema.applyExperiences(published);
       const catalog = new Map(Object.values(window.experienceDataV2 || {}).flatMap(group => (group.items || []).map(item => [item.id,item])));
-      const related = (region.related || []).map(id => catalog.get(id)).filter(Boolean);
+      const related = (region.related || []).map(id => catalog.get(id)).filter(Boolean).map(item=>window.RiganTranslations.experience(item,published,locale));
       const title = region.name + ' | Rigan Roots & Routes';
       document.title = title;
       document.querySelector('meta[name="description"]').content = region.description.slice(0,160);
@@ -61,23 +66,29 @@
       for (const [key,value] of Object.entries({name:region.name,category:region.type,duration:region.duration,season:region.season,'best-for':region.bestFor,description:region.description,story:region.story})) put('destination-'+key,value);
       put('overview-name',region.name);
       $('destination-story-section').hidden = !region.story;
+      $('destination-highlights-list').replaceChildren();
       for (const highlight of region.highlights || []) {
         const li = document.createElement('li');
         li.textContent = highlight;
         $('destination-highlights-list').append(li);
       }
       $('destination-highlights-empty').hidden = Boolean(region.highlights?.length);
-      if (region.travelNotes) put('destination-travel-notes',region.travelNotes);
-      $('destination-map-link').href = window.RiganRegions.mapLink(region);
-      const mapUrl = window.RiganRegions.embedMap(region);
+      put('destination-travel-notes',region.travelNotes || 'We will help confirm the best route, accommodation, transport and activities for your interests and dates.');
+      $('destination-map-link').href = window.RiganRegions.mapLink(base);
+      const mapUrl = window.RiganRegions.embedMap(base);
       if (mapUrl) {
-        put('map-caption','Reference point: '+(region.mapLabel || region.name)+'. This is an area reference, not a trekking or driving route.');
+        const locationName=region.mapLabel || region.name;
+        const captions={
+          ja:'地図の目安：'+locationName+'。これは地域の参考地点であり、トレッキングや車のルートではありません。',
+          de:'Referenzpunkt: '+locationName+'. Dies ist ein Orientierungspunkt, keine Wander- oder Fahrroute.'
+        };
+        put('map-caption',captions[locale.lang] || 'Reference point: '+locationName+'. This is an area reference, not a trekking or driving route.');
         const frame = document.createElement('iframe');
         frame.title = 'Interactive map of '+(region.mapLabel || region.name);
         frame.loading = 'lazy';
         frame.referrerPolicy = 'no-referrer';
         frame.src = mapUrl;
-        $('destination-map-frame').append(frame);
+        $('destination-map-frame').replaceChildren(frame);
         $('destination-map-frame').hidden = false;
       }
       $('destination-related').replaceChildren(...related.map(makeCard));
@@ -92,5 +103,8 @@
       console.error('Destination guide unavailable',error);
       showError();
     }
-  });
+  }
+  document.addEventListener('DOMContentLoaded',render);
+  document.addEventListener('rigan:languagechange',render);
 })();
+

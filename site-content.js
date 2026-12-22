@@ -13,6 +13,22 @@
   // Fixed choices, not arbitrary CSS supplied by the editor.
   const photoPositions = new Set(['center','top','bottom','left','right','left top','right top','left bottom','right bottom']);
   function photoPosition(value) { return photoPositions.has(value) ? value : ''; }
+  const guestStoryLimit = 12;
+  function cleanGuestStory(raw) {
+    const photo = imageUrl(raw?.photo);
+    const ownPhoto = photo && (photo.startsWith('/assets/images/') || photo.startsWith('/photos/') || (new URL(photo,location.origin).origin === 'https://ik.imagekit.io' && new URL(photo,location.origin).pathname.startsWith('/hl26wgmok/')));
+    return { photo:ownPhoto ? photo : '', alt:text(raw?.alt,180), name:text(raw?.name,100),
+      destination:text(raw?.destination,120), caption:text(raw?.caption,400), quote:text(raw?.quote,800),
+      jaCaption:text(raw?.jaCaption,400), jaQuote:text(raw?.jaQuote,800), jaDestination:text(raw?.jaDestination,120),
+      deCaption:text(raw?.deCaption,400), deQuote:text(raw?.deQuote,800), deDestination:text(raw?.deDestination,120),
+      approved:raw?.approved===true, featured:raw?.featured===true };
+  }
+  function cleanGuestStories(raw) {
+    return Array.isArray(raw) ? raw.slice(0,guestStoryLimit).map(cleanGuestStory) : [];
+  }
+  function publishedGuestStories(raw) {
+    return cleanGuestStories(raw).filter(story=>story.approved && story.featured && story.photo && story.alt);
+  }
   function cleanHome(raw) {
     const blocks = Object.create(null);
     for (const [key, config] of Object.entries(homeBlocks)) {
@@ -29,7 +45,7 @@
       return typeof id === 'string' && /^[a-z0-9-]{1,120}$/.test(id) ? id : '';
     });
     const hidden = Array.isArray(raw?.hidden) ? Object.keys(homeSections).filter(key => raw.hidden.includes(key)) : [];
-    return { blocks, featured, hidden };
+    return { blocks, featured, hidden, guestStories:cleanGuestStories(raw?.guestStories) };
   }
   function featuredIds(home) {
     return defaultFeatured.map((id,index) => home?.featured?.[index] || id);
@@ -116,6 +132,10 @@
     const home = cleanHome(content.home);
     const builtins = window.experienceDataV2 ? new Set(Object.values(window.experienceDataV2).flatMap(group => (group.items || []).map(item => item.id))) : null;
     validateFeatured(home, packages, builtins);
+    for (const story of home.guestStories) {
+      if (story.featured && (!story.approved || !story.photo || !story.alt)) throw new Error('To feature a guest story, confirm guest permission and add a photo and photo description.');
+    }
+    home.guestStories = publishedGuestStories(home.guestStories);
     return { ...content, home, packages, destinations };
   }
 
@@ -256,7 +276,7 @@
     }
   }
 
-  window.riganContent = { photoPosition, imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured };
+  window.riganContent = { photoPosition, imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured, cleanGuestStory, cleanGuestStories, publishedGuestStories, guestStoryLimit };
   window.riganContentReady = loadPublished();
   document.addEventListener('DOMContentLoaded', async () => {
     if (document.body.dataset.riganPage) applyDesign(await window.riganContentReady);

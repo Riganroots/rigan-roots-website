@@ -287,7 +287,7 @@ body[data-rigan-page="work-with-us"] :is(.host-submit-btn, .host-whatsapp-btn) {
 body[data-rigan-page="work-with-us"] .host-whatsapp-btn { background: var(--rigan-paper); color: var(--rigan-forest); border: 1px solid var(--rigan-pine); }
 body[data-rigan-page="work-with-us"] .consent-box { align-items: flex-start; }
 body[data-rigan-page="work-with-us"] .consent-box input { flex: 0 0 auto; width: 20px; height: 20px; accent-color: var(--rigan-forest); }
-@media (max-width: 980px) {
+@media (max-width: 1199px) {
   .rigan-navigation { min-height: 66px; gap: 12px; }
   .rigan-menu-toggle { display: inline-flex; flex: 0 0 auto; }
   .rigan-nav-links {
@@ -307,6 +307,8 @@ body[data-rigan-page="work-with-us"] .consent-box input { flex: 0 0 auto; width:
   }
   .rigan-menu-toggle[aria-expanded="true"] + .rigan-nav-links { display: flex; }
   .rigan-nav-links a { justify-content: flex-start; font-size: 1rem; min-height: 46px; }
+}
+@media (max-width: 980px) {
   body[data-rigan-page="work-with-us"] .application-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
@@ -382,4 +384,36 @@ body[data-rigan-theme="slate"] {
   --rigan-gold-light: #dabb8a;
   --rigan-line: #dad5ca;
   --rigan-muted: #485e6a;
+}
+
+
+/* Shared public nav: same compact breakpoint on every route. Menus remain
+   ordinary non-modal navigation; keyboard focus and escape are managed by runtime. */
+.rigan-navigation { min-width:0; }
+.rigan-brand { min-width:0; }
+.rigan-nav-links a { border-radius:4px; }
+.rigan-menu-toggle { border-radius:4px; }
+@media (max-width:1199px) {
+  .rigan-nav-links { max-height:calc(100vh - 76px); max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px)); overscroll-behavior:contain; }
+  .rigan-nav-links a { white-space:normal; min-height:48px; overflow-wrap:anywhere; }
+  .rigan-menu-toggle { min-height:48px; }
+}
+@media (max-width:390px) {
+  .rigan-navigation { gap:8px; padding-inline:12px; }
+  .rigan-brand { font-size:1.02rem; line-height:1.2; gap:6px; }
+  .rigan-brand img { width:30px; height:32px; }
+  .rigan-menu-toggle { gap:5px; padding-inline:9px; }
+}
+/* Keep contact and language shortcuts away from form fields while the
+   mobile keyboard is active. They return when the field loses focus. */
+@media (max-width:700px) and (pointer:coarse) {
+  body[data-rigan-page] :is(.floating-whatsapp,.floating,a.whatsapp) {
+    bottom:max(16px,env(safe-area-inset-bottom,0px)); right:max(12px,env(safe-area-inset-right,0px));
+  }
+  body[data-rigan-page] .language-switcher {
+    bottom:max(16px,env(safe-area-inset-bottom,0px)); left:max(12px,env(safe-area-inset-left,0px));
+  }
+  body[data-rigan-page]:has(form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),textarea):focus)
+    :is(.floating-whatsapp,.floating,a.whatsapp,.language-switcher) { display:none!important; }
+  body[data-rigan-page] form :is(input,select,textarea,button) { scroll-margin-top:100px; scroll-margin-bottom:100px; }
 }

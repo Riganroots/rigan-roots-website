@@ -159,3 +159,11 @@ body.home-page{margin:0;font:400 1rem/1.5 Manrope,system-ui,sans-serif;color:var
 @media(max-width:900px){.home-search-inner{gap:32px}.journey-finder-panel{padding:24px}.home-page .journey-finder-intro h2{font-size:2.25rem;line-height:2.5rem}.home-page .home-region-strip>a{min-height:240px}.home-page .home-region-strip>a:first-child,.home-page .home-region-strip>a:nth-child(2){min-height:320px}}
 @media(max-width:700px){.home-page .home-search{padding-block:64px}.home-search-inner{grid-template-columns:1fr;gap:24px}.journey-finder-panel{padding:16px}.journey-finder-form{grid-template-columns:1fr;gap:16px}.home-page .home-region-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.home-page .home-region-strip>a{min-height:208px;padding:8px}.home-page .home-region-strip>a:first-child{min-height:280px}.home-page .home-region-strip>a:nth-child(2){min-height:208px}}
 @media(max-width:390px){.home-page .journey-finder-intro h2{font-size:1.875rem;line-height:2.25rem}}
+
+/* Keep landscape travel photography readable rather than forcing portrait crops. */
+.home-page .home-featured-image img { display: block; aspect-ratio: 3 / 2; object-position: center; }
+.home-page .home-region-strip { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.home-page .home-region-strip>a, .home-page .home-region-strip>a:first-child, .home-page .home-region-strip>a:nth-child(2) { min-height: 270px; }
+.home-page .editorial-cat { min-height: clamp(220px,24vw,300px); }
+@media(max-width:900px) { .home-page .home-region-strip { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .home-page .home-region-strip>a, .home-page .home-region-strip>a:first-child, .home-page .home-region-strip>a:nth-child(2) { min-height: 220px; } }
+@media(max-width:700px) { .home-page .home-region-strip>a, .home-page .home-region-strip>a:nth-child(2) { min-height: 185px; } .home-page .home-region-strip>a:first-child { min-height: 240px; } .home-page .editorial-cat { min-height: 190px; } }

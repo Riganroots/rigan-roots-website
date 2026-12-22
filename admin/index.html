@@ -44,6 +44,7 @@
       <button type="button" data-workspace-route="home">Homepage</button>
       <button type="button" data-workspace-route="experiences">Experiences &amp; festivals</button>
       <button type="button" data-workspace-route="destinations">Destinations</button>
+      <button type="button" data-workspace-route="guests">Guest Stories &amp; Gallery</button>
       <button type="button" data-workspace-route="translations">Translations</button>
       <span class="workspace-nav-title">Business</span>
       <button type="button" data-workspace-route="bookings">Bookings &amp; quotations</button>
@@ -142,6 +143,53 @@
             </div>
             <button class="btn btn-outline btn-small" type="button" id="resetHomeBlock">Restore this section’s original content</button>
           </details>
+          </section>
+          <section data-editor-pane="guests" class="workspace-editor-pane">
+            <h2 class="workspace-section-title">Guest Stories &amp; Gallery</h2>
+            <p>Add real guest photographs and optional testimonials. Only feature stories with permission. Uploads to ImageKit are public immediately; website changes go live only after publishing.</p>
+            <div class="admin-editor-grid">
+              <label>Choose a guest story<select name="guestSelect" id="guestSelect"></select></label>
+              <div><button type="button" class="btn btn-primary btn-small" id="guestAdd">+ Add guest story</button></div>
+            </div>
+            <div id="guestFields" hidden>
+              <div class="admin-editor-grid">
+                <label>Guest name (optional, public)<input name="guestName" maxlength="100" placeholder="First name or group name"></label>
+                <label>Destination or journey<input name="guestDestination" maxlength="120" placeholder="e.g. Langtang Valley"></label>
+                <label>Photo caption<textarea name="guestCaption" rows="3" maxlength="400"></textarea></label>
+                <label>Guest testimonial (optional, genuine words only)<textarea name="guestQuote" rows="4" maxlength="800"></textarea></label>
+                <label>Photo description for accessibility<input name="guestAlt" maxlength="180" placeholder="Describe the people and setting"></label>
+                <label class="admin-check"><input type="checkbox" name="guestApproved"> I have permission to publicly use this photo, any guest name and testimonial.</label>
+                <div><label>Guest photograph<input name="guestPhoto" maxlength="1500" placeholder="Your ImageKit HTTPS photo URL or website asset"></label>
+                  <div class="admin-media-actions" data-photo-target="guestPhoto">
+                    <label>Choose from photo library<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+                    <label>Choose a new photo (JPEG, PNG or WebP, up to 50 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+                    <button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button>
+                    <a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a>
+                    <p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+                    <button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
+                    <img id="guestPhotoPreview" class="admin-photo-preview" alt="Guest photograph preview" hidden>
+                  </div>
+                </div>
+                <label class="admin-check"><input type="checkbox" name="guestFeatured"> Show on homepage after publishing</label>
+              </div>
+              <details class="admin-home-manager"><summary>Optional Japanese and German translations</summary>
+                <p>Use approved translations. Blank fields display the original text.</p>
+                <div class="admin-editor-grid">
+                  <label>Japanese destination<input name="guestJaDestination" maxlength="120"></label>
+                  <label>German destination<input name="guestDeDestination" maxlength="120"></label>
+                  <label>Japanese caption<textarea name="guestJaCaption" rows="3" maxlength="400"></textarea></label>
+                  <label>German caption<textarea name="guestDeCaption" rows="3" maxlength="400"></textarea></label>
+                  <label>Japanese testimonial<textarea name="guestJaQuote" rows="4" maxlength="800"></textarea></label>
+                  <label>German testimonial<textarea name="guestDeQuote" rows="4" maxlength="800"></textarea></label>
+                </div>
+              </details>
+              <div class="admin-editor-actions">
+                <button type="button" class="btn btn-outline btn-small" id="guestEarlier">Move earlier</button>
+                <button type="button" class="btn btn-outline btn-small" id="guestLater">Move later</button>
+                <button type="button" class="btn btn-outline btn-small" id="guestRemove">Remove from website entries</button>
+              </div>
+              <p>Removing an entry does not delete its file from ImageKit. Save a draft or publish all website edits below.</p>
+            </div>
           </section>
           <section data-editor-pane="experiences" class="workspace-editor-pane">
           <details class="admin-create-panel workspace-create" id="newPackagePanel">
@@ -690,11 +738,11 @@
   <script src="/experience-data-v2.js"></script>
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/regions-data.js"></script>
-  <script src="/site-content.js?v=media-20261222"></script>
+  <script src="/site-content.js?v=guest-stories-20261222"></script>
   <script src="/translation-defaults.js"></script>
   <script src="/content-localization.js"></script>
-  <script type="module" src="/admin-content.js?v=imagekit-live-20261222"></script>
-  <script type="module" src="/admin-workspace.js?v=20261222"></script>
+  <script type="module" src="/admin-content.js?v=guest-stories-20261222"></script>
+  <script type="module" src="/admin-workspace.js?v=guest-stories-20261222"></script>
   <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>

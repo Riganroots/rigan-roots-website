@@ -97,10 +97,33 @@
     // Keep the original homepage intact if a selection is no longer available.
     if (replacements.every(Boolean)) grid.replaceChildren(...replacements);
   }
+  function renderGuestStories(stories,lang='en') {
+    const section=document.getElementById('guest-stories'),grid=document.getElementById('guestStoriesGrid');
+    if(!section || !grid) return;
+    const approved=window.riganContent.publishedGuestStories(stories);
+    const title=document.getElementById('guestStoriesTitle');
+    title.textContent=({ja:'お客様の旅の思い出',de:'Reisegeschichten unserer Gäste'})[lang] || 'Guest stories';
+    const cards=approved.map(story=>{
+      const card=document.createElement('figure');card.className='home-guest-card';
+      const frame=document.createElement('div');frame.className='home-guest-frame';
+      const image=document.createElement('img');image.src=story.photo;image.alt=story.alt;image.loading='lazy';image.decoding='async';
+      frame.append(image);card.append(frame);
+      const caption=document.createElement('figcaption');
+      const localized=key=>story[lang+key[0].toUpperCase()+key.slice(1)] || story[key];
+      for(const [tag,css,key] of [['p','guest-destination','destination'],['p','guest-caption','caption'],['blockquote','guest-quote','quote'],['p','guest-name','name']]) {
+        const value=localized(key);if(!value)continue;
+        const node=document.createElement(tag);node.className=css;node.textContent=value;caption.append(node);
+      }
+      if(caption.childNodes.length) card.append(caption);
+      return card;
+    });
+    grid.replaceChildren(...cards);section.hidden=!cards.length;
+  }
   document.addEventListener('DOMContentLoaded', async () => {
     const schema = window.riganContent;
     const content = await window.riganContentReady || schema.readPayload('{}');
     const home = content.home;
+    renderGuestStories(home.guestStories,document.documentElement.lang);
     for (const section of document.querySelectorAll('[data-home-section]')) {
       section.hidden = home.hidden.includes(section.dataset.homeSection);
     }
@@ -131,6 +154,7 @@
       const request=++version;
       const locale=await window.RiganTranslations.load();
       if(request!==version)return;
+      renderGuestStories(home.guestStories,locale.lang);
       const hero=window.RiganTranslations.hero(baseHero,content,locale);
       const heading=document.querySelector('.hero h1');
       if(hero.heading===baseHero.heading){

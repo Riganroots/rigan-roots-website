@@ -148,6 +148,7 @@ function saveHomeBlock() {
 }
 function saveHomeFields() {
   saveHomeBlock();
+  saveGuestFields();
   content.home = schema.cleanHome({
     ...content.home,
     featured: homeFeatureFields.map(select => select.value),
@@ -161,6 +162,7 @@ function loadHomeFields() {
   for (const input of editor.querySelectorAll('[data-home-visibility]')) input.checked = !content.home.hidden.includes(input.value);
   homeBlockSelect.value = Object.keys(schema.homeBlocks)[0];
   selectHomeBlock(homeBlockSelect.value);
+  loadGuestFields();
 }
 function refreshDestinationOptions(selected = activeDestination) {
   destination.replaceChildren(new Option('Select a destination…', ''));
@@ -435,9 +437,83 @@ function refreshPreview(target) {
   if (target === 'homePhoto') updateHomePreview();
   else if (target === 'destinationPhoto') updateDestinationPreview();
   else if (target === 'homeBlockPhoto') updateHomeBlockPreview();
-  else if (/^galleryPhoto[12]$/.test(target)) updateGalleryPreview(target);
+  else if (target === "guestPhoto" || /^galleryPhoto[12]$/.test(target)) updateGalleryPreview(target);
   else updatePreview();
 }
+let activeGuest = -1;
+const guestFields = ['photo','alt','name','destination','caption','quote','jaDestination','jaCaption','jaQuote','deDestination','deCaption','deQuote'];
+const guestField = key => field('guest'+key[0].toUpperCase()+key.slice(1));
+const guestSelect = field('guestSelect');
+function saveGuestFields() {
+  if (!content || activeGuest < 0 || !content.home.guestStories[activeGuest]) return;
+  const raw = Object.fromEntries(guestFields.map(key=>[key,guestField(key).value.trim()]));
+  raw.approved=field('guestApproved').checked;
+  raw.featured=field('guestFeatured').checked;
+  const clean=schema.cleanGuestStory(raw);
+  if(raw.photo && !clean.photo) throw new Error('Guest photos must use your own ImageKit account or a local website image.');
+  content.home.guestStories[activeGuest]=clean;
+}
+function refreshGuestOptions(index=activeGuest) {
+  guestSelect.replaceChildren();
+  const stories=content.home.guestStories;
+  if(!stories.length) guestSelect.append(new Option('No guest stories yet',''));
+  stories.forEach((story,i)=>guestSelect.append(new Option((i+1)+'. '+(story.name || story.destination || story.caption.slice(0,50) || 'Untitled story')+(story.featured?' — featured':' — hidden'),String(i))));
+  selectGuest(stories.length ? Math.max(0,Math.min(index,stories.length-1)) : -1);
+}
+function selectGuest(index) {
+  activeGuest=index;
+  const entry=content.home.guestStories[index];
+  editor.querySelector('#guestFields').hidden=!entry;
+  guestSelect.value=entry?String(index):'';
+  guestFields.forEach(key=>guestField(key).value=entry?.[key] || '');
+  field('guestApproved').checked=Boolean(entry?.approved);
+  field('guestFeatured').checked=Boolean(entry?.featured);
+  const controls=editor.querySelector('[data-photo-target="guestPhoto"]');
+  controls.querySelector('[data-photo-file]').value='';
+  controls.querySelector('[data-photo-status]').textContent='';
+  updateGalleryPreview('guestPhoto');
+  editor.querySelector('#guestEarlier').disabled=index<=0;
+  editor.querySelector('#guestLater').disabled=index<0 || index>=content.home.guestStories.length-1;
+  editor.querySelector('#guestAdd').disabled=content.home.guestStories.length>=schema.guestStoryLimit;
+}
+function loadGuestFields() {
+  for(const entry of content.home.guestStories) if(entry.approved) addPhoto(entry.photo,'Guest story — '+(entry.name || entry.destination || 'Photo'));
+  refreshGuestOptions(0);
+}
+function guestAction(action) {
+  if(!content) return;
+  try { saveGuestFields(); action(); updateCapacity(); }
+  catch(error){ notice(editor,error.message,'error'); }
+}
+guestSelect.addEventListener('change',()=>{
+  if(!content) return;
+  const index=Number(guestSelect.value);
+  try { saveGuestFields(); refreshGuestOptions(index); updateCapacity(); }
+  catch(error){ guestSelect.value=String(activeGuest);notice(editor,error.message,'error'); }
+});
+editor.querySelector('#guestAdd').addEventListener('click',()=>guestAction(()=>{
+  const stories=content.home.guestStories;
+  if(stories.length>=schema.guestStoryLimit) return;
+  stories.push(schema.cleanGuestStory({}));
+  refreshGuestOptions(stories.length-1);
+  guestField('name').focus();
+}));
+editor.querySelector('#guestRemove').addEventListener('click',()=>{
+  if(!content || activeGuest<0) return;
+  if(!window.confirm('Remove this guest story from the website editor? Its ImageKit photo will not be deleted.')) return;
+  content.home.guestStories.splice(activeGuest,1);
+  refreshGuestOptions(activeGuest);
+  updateCapacity();
+});
+for(const [id,offset] of [['guestEarlier',-1],['guestLater',1]]) {
+  editor.querySelector('#'+id).addEventListener('click',()=>guestAction(()=>{
+    const stories=content.home.guestStories,next=activeGuest+offset;
+    if(activeGuest<0 || next<0 || next>=stories.length) return;
+    [stories[activeGuest],stories[next]]=[stories[next],stories[activeGuest]];
+    refreshGuestOptions(next);
+  }));
+}
+
 setupCatalog();
 field('homePhotoPosition').addEventListener('change', updateHomePreview);
 field('homeBlockPosition').addEventListener('change', updateHomeBlockPreview);
@@ -490,6 +566,7 @@ for (const controls of editor.querySelectorAll('[data-photo-target]')) {
     };
     if (!uploadConfigured()) { report('ImageKit is not connected yet. Use Open ImageKit to upload and paste the image URL here, or finish the secure upload setup.', 'error'); return; }
     if (!file) { report('Choose a photo first.', 'error'); return; }
+    if (target === 'guestPhoto' && !field('guestApproved').checked) { report('Confirm you have permission to publicly use the guest photo before uploading.', 'error'); return; }
     busy(editor, true);
     report('Preparing photo…');
     try {
@@ -515,6 +592,7 @@ for (const controls of editor.querySelectorAll('[data-photo-target]')) {
     }
   });
 }
+editor.querySelector('#guestPhotoPreview').addEventListener('error',event=>{event.target.hidden=true;});
 editor.querySelector('#homePhotoPreview').addEventListener('error', event => { event.target.hidden = true; });
 experience.addEventListener('change', () => {
   try {

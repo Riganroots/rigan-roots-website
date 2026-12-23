@@ -11,6 +11,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin.css?v=media-20261222">
   <link rel="stylesheet" href="/admin-workspace.css?v=20261222">
+<style>
+.crm-queue{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;margin:12px 0}
+.crm-queue p{margin:4px 0 0}.crm-queue select{width:auto;max-width:100%}
+.crm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.crm-fields label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.crm-fields input,.crm-fields select,.crm-fields textarea{width:100%;min-width:0;box-sizing:border-box}
+.crm-note{grid-column:1/-1}.crm-row-state{font-size:.78rem;font-weight:600;margin-top:6px;color:#315e47}
+@media(max-width:560px){.crm-fields{grid-template-columns:1fr}.crm-queue select{width:100%}}
+</style>
 </head>
 <body>
   <header class="admin-topbar">
@@ -596,6 +605,10 @@
       <span class="result-count" id="resultCount">Showing 0 bookings</span>
     </section>
 
+    <section class="card crm-queue" aria-label="Customer follow-up queue">
+      <div><strong>Customer follow-ups</strong><p id="crmSummary" class="small" aria-live="polite">0 loaded bookings</p></div>
+      <select id="crmFilter" aria-label="Filter customer follow-ups"><option value="All">All follow-ups</option><option value="Due">Due today or overdue</option><option>Upcoming</option><option>Unscheduled</option><option>Closed</option></select>
+    </section>
     <section class="table-card card">
       <div class="table-wrap">
         <table>
@@ -818,6 +831,19 @@
       </details>
 
       <section class="followup-box">
+        <div class="followup-head"><h3>Follow-up schedule</h3></div>
+        <p class="followup-help">Private team record. Dates use Nepal time. Contact guests manually; no automatic messages are sent.</p>
+        <div class="crm-fields">
+          <label>Next follow-up<input id="crmNextDate" type="date"></label>
+          <label>Priority<select id="crmPriority"><option>Normal</option><option>High</option></select></label>
+          <label>Last contact date<input id="crmLastDate" type="date"></label>
+          <label>Last contact method<select id="crmMethod"><option value="">Not recorded</option><option>WhatsApp</option><option>Email</option><option>Phone</option><option>In person</option><option>Other</option></select></label>
+          <label class="crm-note">Private note<textarea id="crmNote" rows="3" maxlength="500" placeholder="Next step or brief conversation summary"></textarea></label>
+        </div>
+        <button id="crmSave" class="btn btn-primary btn-small" type="button">Save follow-up</button>
+        <div id="crmNotice" class="notice" role="status"></div>
+      </section>
+      <section class="followup-box">
         <div class="followup-head">
           <div>
             <p class="eyebrow">Customer follow-up</p>
@@ -849,7 +875,7 @@
   <script type="module" src="/admin-workspace.js?v=marketing-1"></script>
   <script type="module" src="/marketing-admin.js?v=1"></script>
   <script type="module" src="/admin-translations.js"></script>
-  <script type="module" src="/admin.js?v=staff-20261221"></script>
+  <script type="module" src="/admin.js?v=crm-20261223"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
 </body>
 </html>

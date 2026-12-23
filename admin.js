@@ -34,13 +34,14 @@ import { validUid, ROLES, ROLE_LABELS, CATEGORIES, normalizeProfile, taskSnapsho
 
 import { nepalToday, normalizeFollowup, validateFollowup, followupState, followupMatches } from './crm-followup.js?v=1';
 
-import { leadSource, isManualLead, canEditLead, prepareLead, sourceReport } from './lead-intake.js?v=1';
+import { leadSource, isManualLead, canEditLead, prepareLead, sourceReport, MANUAL_SOURCES, WEB_SOURCES } from './lead-intake.js?v=2';
 const leadEl=id=>document.getElementById(id);
 const leadForm=leadEl('leadForm'),leadPanel=leadEl('leadPanel'),leadFilter=leadEl('leadFilter');
 const leadKeys=['leadSource','fullName','phone','email','contactHandle','experienceName','nationality','travelDate','travellers','specialRequests'];
 let leadEditId='',leadEditRevision=0,leadBusy=false;
 function resetLeadForm(){
   leadForm.reset();leadEditId='';leadEditRevision=0;
+  for(const option of leadForm.elements.leadSource.options)option.disabled=WEB_SOURCES.includes(option.value);
   leadEl('leadTitle').textContent='Add an enquiry';leadEl('leadSave').textContent='Save enquiry';
   clearNotice(leadEl('leadNotice'));
 }
@@ -49,6 +50,7 @@ function editManualLead(){
   if(!canEditLead(item)||leadBusy)return;
   closeBookingDetails();if(!detailModal.hidden)return;
   resetLeadForm();leadEditId=item.id;leadEditRevision=item.leadRevision||0;
+  if(WEB_SOURCES.includes(item.leadSource)){for(const option of leadForm.elements.leadSource.options)option.disabled=option.value!==item.leadSource;}
   for(const key of leadKeys)leadForm.elements[key].value=key==='travellers'&&!item[key]?'':item[key]||'';
   leadEl('leadTitle').textContent='Edit enquiry · '+item.bookingRef;leadEl('leadSave').textContent='Save changes';
   leadPanel.open=true;leadPanel.scrollIntoView({block:'start'});leadForm.elements.fullName.focus();
@@ -59,6 +61,7 @@ async function saveLead(event){
   const {data,error}=prepareLead(Object.fromEntries(new FormData(leadForm)));
   if(error){setNotice(leadEl('leadNotice'),error,'error');return;}
   const editing=leadEditId,revision=leadEditRevision;
+  if(!editing&&!MANUAL_SOURCES.includes(data.leadSource)){setNotice(leadEl('leadNotice'),'Choose a manual enquiry source.','error');return;}
   if(!editing&&!leadEl('leadPermission').checked){setNotice(leadEl('leadNotice'),'Confirm this is a genuine enquiry you are permitted to handle.','error');return;}
   if(!editing&&bookings.some(b=>b.status!=='Cancelled'&&((data.email&&String(b.email||'').toLowerCase()===data.email.toLowerCase())||(data.phone&&safePhone(b.phone)===safePhone(data.phone))||(data.contactHandle&&b.leadSource===data.leadSource&&String(b.contactHandle||'').toLowerCase()===data.contactHandle.toLowerCase())))&&!window.confirm('A matching contact is already in the loaded bookings. Create a separate enquiry?'))return;
   const ref=editing?doc(db,'bookings',editing):doc(collection(db,'bookings'));
@@ -70,7 +73,7 @@ async function saveLead(event){
       const snap=await tx.get(ref);
       if(editing){
         if(!snap.exists()||!canEditLead(snap.data())||(snap.data().leadRevision||0)!==revision)throw new Error('lead-conflict');
-        const patch={...data,leadRevision:revision+1,updatedAt:serverTimestamp()};
+        const patch={...data,leadSource:WEB_SOURCES.includes(snap.data().leadSource)?snap.data().leadSource:data.leadSource,leadRevision:revision+1,updatedAt:serverTimestamp()};
         tx.update(ref,patch);return {...snap.data(),...patch};
       }
       if(snap.exists())throw new Error('lead-conflict');

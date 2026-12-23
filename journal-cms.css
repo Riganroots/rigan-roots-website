@@ -1,0 +1,5 @@
+body[data-rigan-page="journal"] [hidden]{display:none!important}
+.journal-cms-cover{object-fit:contain;background:var(--rigan-paper,#fffcf6)}
+#cmsRetry{margin:16px 0 0;padding:12px 20px;min-height:44px;color:white;background:var(--rigan-forest,#153d2d);font:inherit;border:0;border-radius:4px;cursor:pointer}
+#cmsBody p{white-space:pre-line;margin:0 0 18px}
+#cmsBody h2{margin:30px 0 12px}

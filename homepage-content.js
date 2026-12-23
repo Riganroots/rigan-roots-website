@@ -122,6 +122,21 @@
     });
     grid.replaceChildren(...cards);grid.hidden=!cards.length;section.hidden=!gallery.length;
   }
+  // These calls to action have distinct destinations; keep all labels language-aware.
+  const storyLinks={
+    en:{people:'Explore village experiences ↗',story:'Read our story ↗'},
+    de:{people:'Dorferlebnisse entdecken ↗',story:'Unsere Geschichte lesen ↗'},
+    ja:{people:'村の暮らしを体験する ↗',story:'私たちの物語を読む ↗'},
+    hi:{people:'गाँव के अनुभव देखें ↗',story:'हमारी कहानी पढ़ें ↗'},
+    es:{people:'Explorar experiencias en aldeas ↗',story:'Leer nuestra historia ↗'}
+  };
+  function localizeStoryLinks(){
+    const lang=(document.documentElement.lang||'en').split('-')[0],copy=storyLinks[lang]||storyLinks.en;
+    for (const link of document.querySelectorAll('[data-home-story-link]')) link.textContent=copy[link.dataset.homeStoryLink];
+  }
+  document.addEventListener('DOMContentLoaded',localizeStoryLinks);
+  document.addEventListener('rigan:languagechange',localizeStoryLinks);
+
   document.addEventListener('DOMContentLoaded', async () => {
     const schema = window.riganContent;
     const content = await window.riganContentReady || schema.readPayload('{}');

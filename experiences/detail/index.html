@@ -14,7 +14,7 @@
   >
 
   <title>Experience Detail | Rigan Roots &amp; Routes</title>
-<link rel="canonical" href="https://riganrootsroutes.com/experiences/detail/">
+<!-- Canonical is created only after the selected journey is resolved. -->
 <!-- SEO FOUNDATION START -->
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website" id="ogType">
@@ -2218,10 +2218,10 @@ Please send me more information about availability, itinerary, inclusions, and p
         ogTitle: seoTitle,
         ogDescription: seoDescription,
         ogUrl: canonicalUrl,
-        ogImage: heroImage,
+        ogImage: new URL(heroImage, location.origin).href,
         twitterTitle: seoTitle,
         twitterDescription: seoDescription,
-        twitterImage: heroImage
+        twitterImage: new URL(heroImage, location.origin).href
       };
 
       Object.entries(seoTags).forEach(function ([id, value]) {
@@ -2245,7 +2245,7 @@ Please send me more information about availability, itinerary, inclusions, and p
               "name": selected.name,
               "description": seoDescription,
               "url": canonicalUrl,
-              "image": heroImage,
+              "image": new URL(heroImage, location.origin).href,
               "touristType": touristType,
               "provider": {
                 "@type": "TravelAgency",

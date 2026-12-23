@@ -101,6 +101,9 @@
     const section=document.getElementById('guest-stories'),grid=document.getElementById('guestStoriesGrid');
     if(!section || !grid) return;
     const approved=window.riganContent.publishedGuestStories(stories);
+    const gallery=window.riganContent.publicGalleryStories(stories);
+    const link=document.getElementById('guestGalleryLink');
+    if(link) link.textContent=({ja:'お客様の写真ギャラリーを見る',de:'Zur Gästegalerie'})[lang] || 'Explore the guest gallery';
     const title=document.getElementById('guestStoriesTitle');
     title.textContent=({ja:'お客様の旅の思い出',de:'Reisegeschichten unserer Gäste'})[lang] || 'Guest stories';
     const cards=approved.map(story=>{
@@ -117,7 +120,7 @@
       if(caption.childNodes.length) card.append(caption);
       return card;
     });
-    grid.replaceChildren(...cards);section.hidden=!cards.length;
+    grid.replaceChildren(...cards);grid.hidden=!cards.length;section.hidden=!gallery.length;
   }
   document.addEventListener('DOMContentLoaded', async () => {
     const schema = window.riganContent;

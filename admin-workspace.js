@@ -10,6 +10,7 @@ const routes = Object.freeze({
   translations: {panel:'translations',group:'Website',title:'Translations',description:'Manage Japanese and German translations alongside the English content.'},
   bookings: {panel:'bookings',group:'Business',title:'Bookings & quotations',description:'Review enquiries, prepare quotations and manage confirmed trips.'},
   reports: {panel:'reports',group:'Business',title:'Analytics',description:'Review the business report using the booking history currently loaded.'},
+  marketing: {panel:'marketing',group:'Business',title:'Marketing & reach',description:'Build campaign links and open website traffic, search and conversion reports.'},
   payments: {panel:'payments',group:'Business',title:'Payment settings',description:'Set default deposit amounts and payment instructions for quotations.'},
   staff: {panel:'staff',group:'Business',title:'Staff accounts',description:'Manage team access and assigned tasks.'},
   suppliers: {panel:'suppliers',group:'Business',title:'Supplier directory',description:'Manage guides, accommodation, transport and local partners.'}

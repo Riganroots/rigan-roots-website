@@ -10,7 +10,7 @@
   const path=window.location.pathname.replace(/index\.html$/,'');
   const publicPages=Object.freeze({'/':'Home','/experiences/':'Experiences','/experiences/detail/':'Experience guide','/regions/':'Destinations','/regions/detail/':'Destination guide','/about/':'Our story','/work-with-us/':'Work with us','/plan/':'Plan trip','/contact/':'Contact','/booking/':'Booking request','/privacy/':'Privacy','/gallery/':'Guest gallery','/journal/':'Journal','/journal/de/':'Journal DE','/journal/ja/':'Journal JA','/journal/article/':'Journal article','/journal/first-nepal-journey/':'First Nepal journey','/journal/de/first-nepal-journey/':'First Nepal journey DE','/journal/ja/first-nepal-journey/':'First Nepal journey JA','/journal/kathmandu-cultural-journey/':'Kathmandu cultural journey','/journal/de/kathmandu-cultural-journey/':'Kathmandu cultural journey DE','/journal/ja/kathmandu-cultural-journey/':'Kathmandu cultural journey JA'});
   // A strict public path allowlist prevents telemetry on all private or unknown pages.
-  if(!Object.hasOwn(publicPages,path))return;
+  if(!Object.hasOwn(publicPages,path)||!['riganrootsroutes.com','www.riganrootsroutes.com'].includes(location.hostname))return;
   const disableKey='ga-disable-'+MEASUREMENT_ID;
   window[disableKey]=true;
   if(!PROPERTY_PRIVACY_APPROVED)return;
@@ -72,7 +72,7 @@
     if(item){safe.item_type=item.type;safe.item_id=item.id;}
     if(name==='generate_lead')safe.lead_type='booking_request';
     if(name==='enquiry_form_submit')safe.lead_type='form_attempt';
-    window.gtag('event',name,safe);return true;
+    try{window.gtag('event',name,safe);return true;}catch{return false;}
   }
   function emitItem(){if(item&&!viewed&&track('travel_item_view'))viewed=true;}
   function setItem(type,id,view=true){
@@ -150,7 +150,7 @@
   });
   document.addEventListener('submit',event=>{
     if(!(event.target instanceof HTMLFormElement)||!['/plan/','/contact/'].includes(path))return;
-    const action=new URL(event.target.getAttribute('action')||'',location.origin);
+    let action;try{action=new URL(event.target.getAttribute('action')||'',location.origin);}catch{return;}
     if(action.origin==='https://formspree.io'&&action.pathname==='/f/mbdpwkoz'&&event.target.checkValidity())track('enquiry_form_submit');
   });
 })();

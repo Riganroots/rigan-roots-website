@@ -1,14 +1,16 @@
 export const MANUAL_SOURCES=['WhatsApp','Instagram','Facebook','Email','Phone','Referral','Travel partner','Walk-in','Other'];
+export const WEB_SOURCES=['Website contact','Website trip planner'];
+export const INTAKE_SOURCES=[...MANUAL_SOURCES,...WEB_SOURCES];
 export function leadSource(item){
-  return MANUAL_SOURCES.includes(item?.leadSource)?item.leadSource:item?.schemaVersion===1?'Website booking form':'Unknown';
+  return INTAKE_SOURCES.includes(item?.leadSource)?item.leadSource:item?.schemaVersion===1?'Website booking form':'Unknown';
 }
-export const isManualLead=item=>MANUAL_SOURCES.includes(item?.leadSource);
+export const isManualLead=item=>INTAKE_SOURCES.includes(item?.leadSource);
 export const canEditLead=item=>isManualLead(item)&&['New','Contacted'].includes(item.status)&&!item.publicQuoteToken&&!item.paymentLedger;
 export function prepareLead(raw){
   const str=key=>String(raw[key]??'').trim();
   const data={leadSource:str('leadSource'),fullName:str('fullName'),phone:str('phone'),email:str('email'),contactHandle:str('contactHandle'),experienceName:str('experienceName')||'Nepal custom journey',travelDate:str('travelDate'),travellers:str('travellers')?Number(str('travellers')):0,nationality:str('nationality'),specialRequests:str('specialRequests')};
   const err=message=>({error:message});
-  if(!MANUAL_SOURCES.includes(data.leadSource))return err('Choose the enquiry source.');
+  if(!INTAKE_SOURCES.includes(data.leadSource))return err('Choose the enquiry source.');
   if(data.fullName.length<2||data.fullName.length>120)return err('Enter a guest name (2–120 characters).');
   if(data.phone&&(!/^[+\d\s().-]{5,40}$/.test(data.phone)||data.phone.replace(/\D/g,'').length<5))return err('Enter a valid phone number or leave it blank.');
   if(data.email&&(data.email.length>160||!/^\S+@[^\s@]+\.[^\s@]+$/.test(data.email)))return err('Enter a valid email address or leave it blank.');

@@ -88,16 +88,15 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
-    // Manual intake never asserts public booking consent.
-    function validManualBooking() {
+    // Both intake paths use the same exact booking schema and distinct authorization.
+    function validIntakeBooking() {
       let d = request.resource.data;
       let keys = ['schemaVersion','leadSource','leadRevision','contactHandle','bookingRef','status','experienceId','experienceName','displayedPrice','duration','location','fullName','phone','email','nationality','travelDate','travellers','preferredContact','tripType','specialRequests','language','sourceUrl','pageUrl','consent','createdAt','updatedAt'];
       return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
         && d.schemaVersion == 1 && d.leadRevision == 1 && d.status == 'New'
-        && d.leadSource in ['WhatsApp','Instagram','Facebook','Email','Phone','Referral','Travel partner','Walk-in','Other']
         && d.bookingRef is string && d.bookingRef.matches('^RIG-[0-9]{8}-[A-Z0-9]{6}$')
         && d.experienceId == 'manual-custom' && d.displayedPrice == 'Request Quote'
-        && d.duration == '' && d.location == 'Nepal' && d.tripType == 'Custom Trip' && d.language == 'en'
+        && d.duration == '' && d.location == 'Nepal' && d.tripType == 'Custom Trip' && d.language in ['en','ja','de','hi','es']
         && d.experienceName is string && d.experienceName.size() >= 1 && d.experienceName.size() <= 160
         && d.fullName is string && d.fullName.size() >= 2 && d.fullName.size() <= 120
         && d.phone is string && d.phone.size() <= 40 && d.email is string && d.email.size() <= 160
@@ -108,8 +107,30 @@ service cloud.firestore {
         && d.travellers is int && d.travellers >= 0 && d.travellers <= 100
         && d.preferredContact in ['WhatsApp','Email','Phone Call','Social message']
         && d.specialRequests is string && d.specialRequests.size() <= 3000
-        && d.sourceUrl == '' && d.pageUrl == '' && d.consent == false
+        && d.sourceUrl == '' && d.pageUrl == '' && d.consent is bool
         && d.createdAt == request.time && d.updatedAt == request.time;
+    }
+
+    function validManualBooking() {
+      let d = request.resource.data;
+      return validIntakeBooking() && d.leadSource in ['WhatsApp','Instagram','Facebook','Email','Phone','Referral','Travel partner','Walk-in','Other']
+        && d.consent == false && d.language == 'en';
+    }
+
+    function isEnquiryWriter() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/enquiryWriters/$(request.auth.uid))
+        && get(/databases/$(database)/documents/enquiryWriters/$(request.auth.uid)).data.active == true;
+    }
+
+    function validWebEnquiry(bookingId) {
+      let d = request.resource.data;
+      return bookingId.matches('^web-[a-f0-9-]{36}$') && validIntakeBooking()
+        && d.leadSource in ['Website contact','Website trip planner']
+        && d.consent == true && d.contactHandle == ''
+        && d.preferredContact in ['Email','WhatsApp']
+        && ((d.preferredContact == 'Email' && d.email != '') || (d.preferredContact == 'WhatsApp' && d.phone != ''))
+        && (d.leadSource != 'Website contact' || (d.email != '' && d.preferredContact == 'Email' && d.specialRequests != ''));
     }
 
     function validQuoteAcceptance(bookingId) {
@@ -176,7 +197,7 @@ service cloud.firestore {
     }
 
     match /bookings/{bookingId} {
-      allow create: if validPublicBooking() || (isAdmin() && validManualBooking());
+      allow create: if validPublicBooking() || (isAdmin() && validManualBooking()) || (isEnquiryWriter() && validWebEnquiry(bookingId));
       allow read, delete: if isAdmin();
       allow update: if isAdmin() || validQuoteAcceptance(bookingId);
     }

@@ -593,7 +593,7 @@
       <p class="small">Record genuine enquiries from social media, email, phone or a travel partner. Nothing is sent automatically.</p>
       <form id="leadForm">
         <div class="crm-fields">
-          <label>Enquiry source<select name="leadSource" required><option value="">Choose source</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Email</option><option>Phone</option><option>Referral</option><option>Travel partner</option><option>Walk-in</option><option>Other</option></select></label>
+          <label>Enquiry source<select name="leadSource" required><option value="">Choose source</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Email</option><option>Phone</option><option>Referral</option><option>Travel partner</option><option>Walk-in</option><option>Other</option><option disabled>Website contact</option><option disabled>Website trip planner</option></select></label>
           <label>Guest name<input name="fullName" required maxlength="120" autocomplete="off"></label>
           <label>Phone / WhatsApp<input name="phone" type="tel" maxlength="40" autocomplete="off"></label>
           <label>Email<input name="email" type="email" maxlength="160" autocomplete="off"></label>
@@ -629,7 +629,7 @@
 
     <section class="card crm-queue" aria-label="Enquiry source report">
       <div><strong>Enquiry sources</strong><p id="leadSources" class="small" aria-live="polite">No loaded enquiries yet.</p><p class="small">Confirmed, paid or completed / total, based on loaded records only.</p></div>
-      <select id="leadFilter" aria-label="Filter enquiries by source"><option value="All">All sources</option><option>Website booking form</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Email</option><option>Phone</option><option>Referral</option><option>Travel partner</option><option>Walk-in</option><option>Other</option><option>Unknown</option></select>
+      <select id="leadFilter" aria-label="Filter enquiries by source"><option value="All">All sources</option><option>Website booking form</option><option>Website contact</option><option>Website trip planner</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Email</option><option>Phone</option><option>Referral</option><option>Travel partner</option><option>Walk-in</option><option>Other</option><option>Unknown</option></select>
     </section>
     <section class="card crm-queue" aria-label="Customer follow-up queue">
       <div><strong>Customer follow-ups</strong><p id="crmSummary" class="small" aria-live="polite">0 loaded bookings</p></div>
@@ -902,7 +902,7 @@
   <script type="module" src="/admin-workspace.js?v=marketing-1"></script>
   <script type="module" src="/marketing-admin.js?v=1"></script>
   <script type="module" src="/admin-translations.js"></script>
-  <script type="module" src="/admin.js?v=leads-20261223"></script>
+  <script type="module" src="/admin.js?v=web-intake-20261223"></script>
   <script type="module" src="/quote-admin.js?v=leads-20261223"></script>
 </body>
 </html>

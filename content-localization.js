@@ -65,6 +65,18 @@
   function bundled(lang) {
     if (!supportedBundled.includes(lang)) return Promise.resolve({});
     if (!bundlePromises.has(lang)) bundlePromises.set(lang,(async()=>{
+      // The homepage uses one generated bundle per selected language. English
+      // never requests locale data. Other pages keep their established loader.
+      if (document.body?.dataset.riganPage === 'home') {
+        const loaded = await script('/home-locale-'+lang+'.js?v=1');
+        if (loaded && window.RiganExperienceLocales?.[lang] &&
+            (!languages.includes(lang) || (window.RiganCompleteExperienceLocales?.[lang] &&
+              window.RiganPracticalLocales?.[lang] && window.RiganTranslationDefaults?.[lang]))) {
+          return {...window.RiganExperienceLocales[lang],...(window.RiganCompleteExperienceLocales?.[lang] || {})};
+        }
+        // A missing generated file must not break the existing translations.
+        if (languages.includes(lang) && !window.RiganTranslationDefaults?.[lang]) await script('/translation-defaults.js?v=1');
+      }
       if (!window.RiganExperienceLocales?.[lang]) await script('/experience-locale-'+lang+'.js');
       await script('/experience-locale-'+lang+'-extra.js');
       if (languages.includes(lang)) {

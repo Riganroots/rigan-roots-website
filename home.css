@@ -301,3 +301,9 @@ html:lang(ja) .home-page .hero-content>p { line-height:1.85; }
 @media(forced-colors:active) {
   .home-page .rigan-header,.home-page .rigan-nav-links { border:1px solid CanvasText; }
 }
+
+/* Gallery entry remains discoverable even with no homepage-featured stories. */
+.guest-stories-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;margin-bottom:24px}
+.home-guests-inner .guest-stories-heading h2{margin:0}
+.guest-stories-heading a{color:var(--rigan-forest);font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+.home-guests-grid[hidden]{display:none!important}

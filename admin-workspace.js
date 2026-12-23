@@ -6,6 +6,7 @@ const routes = Object.freeze({
   experiences: {panel:'website',group:'Website',title:'Experiences & festivals',description:'Create or update travel packages, signature journeys, festivals and their photographs.'},
   destinations: {panel:'website',group:'Website',title:'Destinations',description:'Manage the places travellers can explore, their photographs and stories.'},
   guests: {panel:'website',group:'Website',title:'Guest Stories & Gallery',description:'Add real guest photos, testimonials and captions; arrange and publish them to the homepage or gallery.'},
+  journal: {panel:'website',group:'Website',title:'Travel Journal',description:'Create articles, upload cover photos, manage language editions and search metadata.'},
   translations: {panel:'translations',group:'Website',title:'Translations',description:'Manage Japanese and German translations alongside the English content.'},
   bookings: {panel:'bookings',group:'Business',title:'Bookings & quotations',description:'Review enquiries, prepare quotations and manage confirmed trips.'},
   reports: {panel:'reports',group:'Business',title:'Analytics',description:'Review the business report using the booking history currently loaded.'},
@@ -119,7 +120,7 @@ editor.addEventListener('change',event=>{
 });
 editor.addEventListener('click',event=>{
   const button=event.target.closest('button');
-  if (button?.matches('[data-photo-clear],#resetHomeFeatures,#resetHomeBlock,#copyOriginalItinerary,#resetDestination,#guestAdd,#guestRemove,#guestEarlier,#guestLater')) dirty();
+  if (button?.matches('[data-photo-clear],#resetHomeFeatures,#resetHomeBlock,#copyOriginalItinerary,#resetDestination,#guestAdd,#guestRemove,#guestEarlier,#guestLater,#journalAdd,#journalRemove')) dirty();
 });
 const notice=editor.querySelector('.notice[role="status"]');
 new MutationObserver(()=>{

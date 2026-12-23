@@ -88,6 +88,30 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // Manual intake never asserts public booking consent.
+    function validManualBooking() {
+      let d = request.resource.data;
+      let keys = ['schemaVersion','leadSource','leadRevision','contactHandle','bookingRef','status','experienceId','experienceName','displayedPrice','duration','location','fullName','phone','email','nationality','travelDate','travellers','preferredContact','tripType','specialRequests','language','sourceUrl','pageUrl','consent','createdAt','updatedAt'];
+      return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
+        && d.schemaVersion == 1 && d.leadRevision == 1 && d.status == 'New'
+        && d.leadSource in ['WhatsApp','Instagram','Facebook','Email','Phone','Referral','Travel partner','Walk-in','Other']
+        && d.bookingRef is string && d.bookingRef.matches('^RIG-[0-9]{8}-[A-Z0-9]{6}$')
+        && d.experienceId == 'manual-custom' && d.displayedPrice == 'Request Quote'
+        && d.duration == '' && d.location == 'Nepal' && d.tripType == 'Custom Trip' && d.language == 'en'
+        && d.experienceName is string && d.experienceName.size() >= 1 && d.experienceName.size() <= 160
+        && d.fullName is string && d.fullName.size() >= 2 && d.fullName.size() <= 120
+        && d.phone is string && d.phone.size() <= 40 && d.email is string && d.email.size() <= 160
+        && d.contactHandle is string && d.contactHandle.size() <= 120
+        && (d.phone != '' || d.email != '' || d.contactHandle != '')
+        && d.nationality is string && d.nationality.size() <= 80
+        && d.travelDate is string && (d.travelDate == '' || d.travelDate.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$'))
+        && d.travellers is int && d.travellers >= 0 && d.travellers <= 100
+        && d.preferredContact in ['WhatsApp','Email','Phone Call','Social message']
+        && d.specialRequests is string && d.specialRequests.size() <= 3000
+        && d.sourceUrl == '' && d.pageUrl == '' && d.consent == false
+        && d.createdAt == request.time && d.updatedAt == request.time;
+    }
+
     function validQuoteAcceptance(bookingId) {
       let quotePath = /databases/$(database)/documents/publicQuotes/$(resource.data.publicQuoteToken);
       let quote = get(quotePath).data;
@@ -152,7 +176,7 @@ service cloud.firestore {
     }
 
     match /bookings/{bookingId} {
-      allow create: if validPublicBooking();
+      allow create: if validPublicBooking() || (isAdmin() && validManualBooking());
       allow read, delete: if isAdmin();
       allow update: if isAdmin() || validQuoteAcceptance(bookingId);
     }

@@ -17,7 +17,7 @@
 .crm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .crm-fields label{display:flex;flex-direction:column;gap:5px;min-width:0}
 .crm-fields input,.crm-fields select,.crm-fields textarea{width:100%;min-width:0;box-sizing:border-box}
-.crm-note{grid-column:1/-1}.crm-row-state{font-size:.78rem;font-weight:600;margin-top:6px;color:#315e47}
+.lead-panel{padding:16px 18px;margin:12px 0}.lead-panel summary{cursor:pointer}.lead-permission{display:flex;align-items:flex-start;gap:8px;margin:12px 0}.lead-permission input{width:auto;margin-top:3px}.lead-panel .followup-actions{flex-wrap:wrap}.crm-note{grid-column:1/-1}.crm-row-state{font-size:.78rem;font-weight:600;margin-top:6px;color:#315e47}
 @media(max-width:560px){.crm-fields{grid-template-columns:1fr}.crm-queue select{width:100%}}
 </style>
 </head>
@@ -588,6 +588,28 @@
       <button class="btn btn-outline" id="exportBtn" type="button">Export CSV</button>
       <button class="btn btn-outline" id="refreshBtn" type="button">Refresh bookings</button>
     </div>
+    <details class="card lead-panel" id="leadPanel">
+      <summary><strong id="leadTitle">Add an enquiry</strong></summary>
+      <p class="small">Record genuine enquiries from social media, email, phone or a travel partner. Nothing is sent automatically.</p>
+      <form id="leadForm">
+        <div class="crm-fields">
+          <label>Enquiry source<select name="leadSource" required><option value="">Choose source</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Email</option><option>Phone</option><option>Referral</option><option>Travel partner</option><option>Walk-in</option><option>Other</option></select></label>
+          <label>Guest name<input name="fullName" required maxlength="120" autocomplete="off"></label>
+          <label>Phone / WhatsApp<input name="phone" type="tel" maxlength="40" autocomplete="off"></label>
+          <label>Email<input name="email" type="email" maxlength="160" autocomplete="off"></label>
+          <label>Social handle / other contact<input name="contactHandle" maxlength="120" placeholder="e.g. @guestname"></label>
+          <label>Trip or experience<input name="experienceName" maxlength="160" placeholder="Nepal custom journey"></label>
+          <label>Nationality<input name="nationality" maxlength="80"></label>
+          <label>Preferred travel date (optional)<input name="travelDate" type="date"></label>
+          <label>Travellers (optional)<input name="travellers" type="number" min="1" max="100"></label>
+          <label class="crm-note">Request details<textarea name="specialRequests" rows="3" maxlength="3000" placeholder="What the guest is looking for"></textarea></label>
+        </div>
+        <p class="small">At least one contact method is needed. Add confirmed travel dates and group size before quoting. Do not paste passport or payment details.</p>
+        <label class="lead-permission"><input type="checkbox" id="leadPermission"> This is a genuine enquiry we are permitted to handle.</label>
+        <div class="followup-actions"><button type="submit" id="leadSave" class="btn btn-primary">Save enquiry</button><button type="button" id="leadReset" class="btn btn-outline">Clear / new enquiry</button></div>
+        <div id="leadNotice" class="notice" role="status"></div>
+      </form>
+    </details>
     <section class="stats" aria-label="Booking pipeline filters">
       <button class="stat card stat-filter is-active" type="button" data-status="All"><span>Loaded</span><strong id="statTotal">0</strong><small>Bookings in view</small></button>
       <button class="stat card stat-filter" type="button" data-status="New"><span>New</span><strong id="statNew">0</strong><small>Needs first contact</small></button>
@@ -605,6 +627,10 @@
       <span class="result-count" id="resultCount">Showing 0 bookings</span>
     </section>
 
+    <section class="card crm-queue" aria-label="Enquiry source report">
+      <div><strong>Enquiry sources</strong><p id="leadSources" class="small" aria-live="polite">No loaded enquiries yet.</p><p class="small">Confirmed, paid or completed / total, based on loaded records only.</p></div>
+      <select id="leadFilter" aria-label="Filter enquiries by source"><option value="All">All sources</option><option>Website booking form</option><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Email</option><option>Phone</option><option>Referral</option><option>Travel partner</option><option>Walk-in</option><option>Other</option><option>Unknown</option></select>
+    </section>
     <section class="card crm-queue" aria-label="Customer follow-up queue">
       <div><strong>Customer follow-ups</strong><p id="crmSummary" class="small" aria-live="polite">0 loaded bookings</p></div>
       <select id="crmFilter" aria-label="Filter customer follow-ups"><option value="All">All follow-ups</option><option value="Due">Due today or overdue</option><option>Upcoming</option><option>Unscheduled</option><option>Closed</option></select>
@@ -641,6 +667,7 @@
       </div>
       <div class="detail-grid" id="detailGrid"></div>
       <div class="detail-actions" id="detailActions"></div>
+      <button class="btn btn-outline btn-small" id="leadEdit" type="button" hidden>Edit enquiry</button>
 
       <section class="workflow-panel" aria-label="Booking workflow">
         <div>
@@ -875,8 +902,8 @@
   <script type="module" src="/admin-workspace.js?v=marketing-1"></script>
   <script type="module" src="/marketing-admin.js?v=1"></script>
   <script type="module" src="/admin-translations.js"></script>
-  <script type="module" src="/admin.js?v=crm-20261223"></script>
-  <script type="module" src="/quote-admin.js?v=payments-20261221"></script>
+  <script type="module" src="/admin.js?v=leads-20261223"></script>
+  <script type="module" src="/quote-admin.js?v=leads-20261223"></script>
 </body>
 </html>
 

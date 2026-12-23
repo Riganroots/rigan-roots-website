@@ -32,6 +32,44 @@
   function publicGalleryStories(raw) {
     return cleanGuestStories(raw).filter(story=>story.approved && (story.featured || story.gallery) && story.photo && story.alt);
   }
+  // Journal drafts and language editions share the revision-checked website document.
+  const journalLimit = 12;
+  const journalLocales = ['en','de','ja'];
+  const journalFields = Object.freeze({title:100,intro:400,body:5000,seoTitle:60,description:155,alt:180});
+  function cleanJournalArticle(raw) {
+    const editions = Object.create(null);
+    for (const lang of journalLocales) {
+      const edition = raw?.editions?.[lang];
+      editions[lang] = { enabled:lang==='en'||edition?.enabled===true };
+      for (const [key,limit] of Object.entries(journalFields)) editions[lang][key]=text(edition?.[key],limit);
+    }
+    return { photo:cleanGuestStory({photo:raw?.photo}).photo, approved:raw?.approved===true,
+      visible:raw?.visible===true, editions };
+  }
+  function cleanJournal(raw) {
+    const result = Object.create(null);
+    for (const [id,entry] of Object.entries(raw || {}).filter(([id,entry])=>customId.test(id)&&entry&&typeof entry==='object').slice(0,journalLimit)) result[id]=cleanJournalArticle(entry);
+    return result;
+  }
+  function journalEditionComplete(edition) {
+    return Boolean(edition?.title && edition.intro && edition.body.split(/\r?\n/).some(line=>line.trim()&&!line.trim().startsWith('## ')) && edition.seoTitle && edition.description && edition.alt);
+  }
+  function publicJournal(raw, strict=false) {
+    const result=Object.create(null);
+    for (const [id,entry] of Object.entries(cleanJournal(raw))) {
+      if (!entry.visible) continue;
+      const enabled=journalLocales.filter(lang=>entry.editions[lang].enabled);
+      const invalid=!entry.photo||!entry.approved||enabled.some(lang=>!journalEditionComplete(entry.editions[lang]));
+      if (invalid) {
+        if (strict) throw new Error('Complete the cover photo, permission and all fields in each enabled edition of journal article “'+(entry.editions.en.title||id)+'”, or keep it unpublished.');
+        continue;
+      }
+      const editions=Object.create(null);
+      for (const lang of enabled) editions[lang]=entry.editions[lang];
+      result[id]={...entry,editions};
+    }
+    return result;
+  }
   function cleanHome(raw) {
     const blocks = Object.create(null);
     for (const [key, config] of Object.entries(homeBlocks)) {
@@ -139,7 +177,7 @@
       if ((story.featured || story.gallery) && (!story.approved || !story.photo || !story.alt)) throw new Error('To publish a guest story, confirm guest permission and add a photo and photo description.');
     }
     home.guestStories = publicGalleryStories(home.guestStories);
-    return { ...content, home, packages, destinations };
+    return { ...content, home, packages, destinations, journal:publicJournal(content.journal,true) };
   }
 
   function imageUrl(value) {
@@ -160,11 +198,12 @@
   }
 
   function readPayload(raw) {
-    const content = { design: {}, home: cleanHome(null), experiences: Object.create(null), packages: Object.create(null), destinations: Object.create(null) };
+    const content = { design: {}, home: cleanHome(null), experiences: Object.create(null), packages: Object.create(null), destinations: Object.create(null), journal: Object.create(null) };
     if (typeof raw !== 'string' || raw.length > 200000) return content;
     const data = JSON.parse(raw);
     const design = data?.design;
     content.home = cleanHome(data?.home);
+    content.journal = cleanJournal(data?.journal);
     content.design = {
       heading: text(design?.heading, 120),
       subtitle: text(design?.subtitle, 300),
@@ -279,7 +318,7 @@
     }
   }
 
-  window.riganContent = { photoPosition, imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured, cleanGuestStory, cleanGuestStories, publishedGuestStories, publicGalleryStories, guestStoryLimit };
+  window.riganContent = { photoPosition, imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured, cleanGuestStory, cleanGuestStories, publishedGuestStories, publicGalleryStories, guestStoryLimit, journalLimit, journalLocales, journalFields, cleanJournalArticle, cleanJournal, journalEditionComplete, publicJournal };
   window.riganContentReady = loadPublished();
   document.addEventListener('DOMContentLoaded', async () => {
     if (document.body.dataset.riganPage) applyDesign(await window.riganContentReady);

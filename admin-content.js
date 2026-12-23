@@ -319,6 +319,7 @@ async function loadEditor(version) {
       (entry.gallery || []).forEach(url => addPhoto(url, 'Saved gallery photograph'));
     }
     loadHomeFields();
+    loadJournalFields();
     refreshPhotoLibrary();
     updateHomePreview();
     refreshExperienceOptions('');
@@ -356,6 +357,7 @@ async function saveEditor(event) {
     saveExperienceFields();
     saveDestinationFields();
     saveHomeFields();
+    saveJournalFields();
     content.design = {
       heading: field('heading').value.trim(),
       subtitle: field('homeSubtitle').value.trim(),
@@ -367,7 +369,7 @@ async function saveEditor(event) {
     const publicPayload = publish ? JSON.stringify(schema.publishable(content)) : null;
     updateCapacity();
     if (new TextEncoder().encode(payload).length > 200000) {
-      throw new Error('Website edits exceed the storage limit. Shorten or remove some itinerary overrides.');
+      throw new Error('Website edits exceed the storage limit. Shorten or remove some itinerary overrides or journal articles.');
     }
     busy(editor, true);
     const expected = revision;
@@ -384,6 +386,7 @@ async function saveEditor(event) {
     revision = expected + 1;
     refreshExperienceOptions();
     refreshDestinationOptions();
+    refreshJournalOptions();
     notice(editor, publish ? 'Published. Visitors will see these edits on their next page load.' : 'Draft saved. Publish when the edits are ready.', 'success');
   } catch (error) {
     if (version === session) notice(editor, error.message, 'error');
@@ -437,7 +440,7 @@ function refreshPreview(target) {
   if (target === 'homePhoto') updateHomePreview();
   else if (target === 'destinationPhoto') updateDestinationPreview();
   else if (target === 'homeBlockPhoto') updateHomeBlockPreview();
-  else if (target === "guestPhoto" || /^galleryPhoto[12]$/.test(target)) updateGalleryPreview(target);
+  else if (target === "guestPhoto" || target === "journalPhoto" || /^galleryPhoto[12]$/.test(target)) updateGalleryPreview(target);
   else updatePreview();
 }
 let activeGuest = -1;
@@ -516,6 +519,87 @@ for(const [id,offset] of [['guestEarlier',-1],['guestLater',1]]) {
   }));
 }
 
+let activeJournal = '';
+const journalSelect=field('journalSelect');
+const journalField=(lang,key)=>field('journal'+lang.toUpperCase()+key[0].toUpperCase()+key.slice(1));
+function saveJournalFields() {
+  if (!content || !activeJournal || !content.journal[activeJournal]) return;
+  const raw={photo:field('journalPhoto').value.trim(),approved:field('journalApproved').checked,visible:field('journalVisible').checked,editions:{}};
+  for (const lang of schema.journalLocales) {
+    raw.editions[lang]={enabled:lang==='en'||journalField(lang,'enabled').checked};
+    for (const key of Object.keys(schema.journalFields)) raw.editions[lang][key]=journalField(lang,key).value.trim();
+  }
+  const clean=schema.cleanJournalArticle(raw);
+  if(raw.photo&&!clean.photo)throw new Error('Journal covers must use your own ImageKit account or a local website image.');
+  content.journal[activeJournal]=clean;
+}
+function selectJournal(id) {
+  activeJournal=id;
+  const entry=content.journal[id];
+  editor.querySelector('#journalFields').hidden=!entry;
+  journalSelect.value=entry?id:'';
+  field('journalPhoto').value=entry?.photo||'';
+  field('journalApproved').checked=Boolean(entry?.approved);
+  field('journalVisible').checked=Boolean(entry?.visible);
+  for(const lang of schema.journalLocales) {
+    if(lang!=='en')journalField(lang,'enabled').checked=Boolean(entry?.editions?.[lang]?.enabled);
+    for(const key of Object.keys(schema.journalFields))journalField(lang,key).value=entry?.editions?.[lang]?.[key]||'';
+  }
+  const controls=editor.querySelector('[data-photo-target="journalPhoto"]');
+  controls.querySelector('[data-photo-file]').value='';
+  controls.querySelector('[data-photo-status]').textContent='';
+  updateGalleryPreview('journalPhoto');
+  const path=editor.querySelector('#journalPath');
+  path.replaceChildren();
+  if(entry){
+    const link=document.createElement('a');
+    link.href='/journal/article/?article='+encodeURIComponent(id);
+    link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open public article after publishing';
+    path.append(link);
+  }
+  editor.querySelector('#journalAdd').disabled=Object.keys(content.journal).length>=schema.journalLimit;
+}
+function refreshJournalOptions(selected=activeJournal) {
+  journalSelect.replaceChildren(new Option('Select an article…',''));
+  for(const [id,entry] of Object.entries(content.journal))journalSelect.append(new Option((entry.editions.en.title||'Untitled article')+(entry.visible?' — selected for publication':' — draft'),id));
+  selectJournal(Object.hasOwn(content.journal,selected)?selected:'');
+}
+function loadJournalFields() {
+  content.journal=schema.cleanJournal(content.journal);
+  for(const entry of Object.values(content.journal))if(entry.approved)addPhoto(entry.photo,'Journal — '+(entry.editions.en.title||'Cover'));
+  refreshJournalOptions(Object.keys(content.journal)[0]||'');
+}
+journalSelect.addEventListener('change',()=>{
+  if(!content)return;
+  const next=journalSelect.value;
+  try{saveJournalFields();refreshJournalOptions(next);updateCapacity();}
+  catch(error){journalSelect.value=activeJournal;notice(editor,error.message,'error');}
+});
+editor.querySelector('#journalAdd').addEventListener('click',()=>{
+  if(!content)return;
+  try{
+    const name=field('journalNewTitle').value.trim();
+    if(!name)throw new Error('Enter the new article title first.');
+    if(Object.keys(content.journal).length>=schema.journalLimit)throw new Error('Journal article limit reached.');
+    saveJournalFields();
+    const id=schema.availableId(name.slice(0,65)+'-'+crypto.randomUUID().slice(0,8),new Set(Object.keys(content.journal)));
+    content.journal[id]=schema.cleanJournalArticle({editions:{en:{title:name}}});
+    refreshJournalOptions(id);
+    field('journalNewTitle').value='';
+    journalField('en','title').focus();
+    updateCapacity();
+    notice(editor,'New journal article added. Complete the fields and save draft or publish.');
+  }catch(error){notice(editor,error.message,'error');}
+});
+editor.querySelector('#journalRemove').addEventListener('click',()=>{
+  if(!content||!activeJournal)return;
+  if(!confirm('Remove this article? Its public page disappears after publishing. Its ImageKit photo will not be deleted.'))return;
+  delete content.journal[activeJournal];
+  refreshJournalOptions('');
+  updateCapacity();
+});
+editor.querySelector('#journalPhotoPreview').addEventListener('error',event=>{event.target.hidden=true;});
+
 setupCatalog();
 field('homePhotoPosition').addEventListener('change', updateHomePreview);
 field('homeBlockPosition').addEventListener('change', updateHomeBlockPreview);
@@ -569,6 +653,7 @@ for (const controls of editor.querySelectorAll('[data-photo-target]')) {
     if (!uploadConfigured()) { report('ImageKit is not connected yet. Use Open ImageKit to upload and paste the image URL here, or finish the secure upload setup.', 'error'); return; }
     if (!file) { report('Choose a photo first.', 'error'); return; }
     if (target === 'guestPhoto' && !field('guestApproved').checked) { report('Confirm you have permission to publicly use the guest photo before uploading.', 'error'); return; }
+    if (target === 'journalPhoto' && !field('journalApproved').checked) { report('Confirm permission to publicly use this journal cover before uploading.', 'error'); return; }
     busy(editor, true);
     report('Preparing photo…');
     try {
@@ -689,6 +774,9 @@ onAuthStateChanged(auth, async user => {
   preview.hidden = true;
   editor.querySelector('#customPackageFields').hidden = true;
   editor.querySelector('#destinationFields').hidden = true;
+  editor.querySelector('#journalFields').hidden = true;
+  activeJournal='';
+  content=undefined;
   if (!user) return;
   try {
     const access = (await getDoc(doc(db, 'admins', user.uid))).data();

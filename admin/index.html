@@ -45,6 +45,7 @@
       <button type="button" data-workspace-route="experiences">Experiences &amp; festivals</button>
       <button type="button" data-workspace-route="destinations">Destinations</button>
       <button type="button" data-workspace-route="guests">Guest Stories &amp; Gallery</button>
+      <button type="button" data-workspace-route="journal">Travel Journal</button>
       <button type="button" data-workspace-route="translations">Translations</button>
       <span class="workspace-nav-title">Business</span>
       <button type="button" data-workspace-route="bookings">Bookings &amp; quotations</button>
@@ -192,7 +193,67 @@
               <p>Removing an entry does not delete its file from ImageKit. Save a draft or publish all website edits below.</p>
             </div>
           </section>
-          <section data-editor-pane="experiences" class="workspace-editor-pane">
+          <section data-editor-pane="journal" class="workspace-editor-pane">
+<h2 class="workspace-section-title">Travel Journal</h2>
+<p>Create articles with the same website draft and publish controls. The two original travel guides remain in the journal. New articles are managed here. <a href="/journal/" target="_blank" rel="noopener noreferrer">View the live journal</a>.</p>
+<div class="admin-editor-grid">
+<label>Choose article<select name="journalSelect" id="journalSelect"></select></label>
+<div><label>New article title<input name="journalNewTitle" maxlength="100" placeholder="e.g. A journey through Mustang"></label><button type="button" class="btn btn-primary btn-small" id="journalAdd">+ Add article</button></div>
+</div>
+<div id="journalFields" hidden>
+<p id="journalPath"></p>
+<div class="admin-editor-grid">
+<label class="admin-check"><input type="checkbox" name="journalVisible"> Include this article when publishing the website</label>
+<label class="admin-check"><input type="checkbox" name="journalApproved"> I have permission to publicly use this photo and article content.</label>
+<div><label>Cover photograph<input name="journalPhoto" maxlength="1500" placeholder="Your ImageKit HTTPS photo URL or website asset"></label>
+<div class="admin-media-actions" data-photo-target="journalPhoto">
+<label>Choose from photo library<select data-photo-library><option value="">Browse existing photos…</option></select></label>
+<label>Upload a cover (JPEG, PNG or WebP, up to 50 MB)<input type="file" data-photo-file accept="image/jpeg,image/png,image/webp"></label>
+<button type="button" class="btn btn-outline btn-small" data-photo-upload>Upload to ImageKit</button>
+<a class="btn btn-outline btn-small" href="https://imagekit.io/dashboard/media-library" target="_blank" rel="noopener noreferrer">Open ImageKit</a>
+<p class="admin-upload-status" data-photo-status role="status" aria-live="polite"></p>
+<button type="button" class="btn btn-outline btn-small" data-photo-clear>Clear photo</button>
+<img id="journalPhotoPreview" class="admin-photo-preview" alt="Journal cover preview" hidden>
+</div></div></div>
+<p>Image uploads are public immediately; article text is published only when you publish the website. Only enabled, complete language editions go live. Unfinished translations stay private in the draft.</p>
+<details class="admin-home-manager" open><summary>English article and SEO</summary>
+<p>English is the required master edition.</p>
+<div class="admin-editor-grid">
+<label>Article title<input name="journalENTitle" maxlength="100"></label>
+<label>SEO title (up to 60 characters)<input name="journalENSeoTitle" maxlength="60"></label>
+<label>Search description (up to 155 characters)<textarea name="journalENDescription" rows="3" maxlength="155"></textarea></label>
+<label>Cover photo description<input name="journalENAlt" maxlength="180"></label>
+<label>Intro / journal card summary<textarea name="journalENIntro" rows="4" maxlength="400"></textarea></label>
+</div>
+<label>Full article<textarea name="journalENBody" rows="12" maxlength="5000" placeholder="Write paragraphs separated by blank lines. Start a section heading with ## followed by a space."></textarea></label>
+</details>
+<details class="admin-home-manager"><summary>German article and SEO</summary>
+<label class="admin-check"><input type="checkbox" name="journalDEEnabled"> Publish this complete German edition</label>
+<div class="admin-editor-grid">
+<label>Article title<input name="journalDETitle" maxlength="100"></label>
+<label>SEO title (up to 60 characters)<input name="journalDESeoTitle" maxlength="60"></label>
+<label>Search description (up to 155 characters)<textarea name="journalDEDescription" rows="3" maxlength="155"></textarea></label>
+<label>Cover photo description<input name="journalDEAlt" maxlength="180"></label>
+<label>Intro / journal card summary<textarea name="journalDEIntro" rows="4" maxlength="400"></textarea></label>
+</div>
+<label>Full article<textarea name="journalDEBody" rows="12" maxlength="5000" placeholder="Write paragraphs separated by blank lines. Start a section heading with ## followed by a space."></textarea></label>
+</details>
+<details class="admin-home-manager"><summary>Japanese article and SEO</summary>
+<label class="admin-check"><input type="checkbox" name="journalJAEnabled"> Publish this complete Japanese edition</label>
+<div class="admin-editor-grid">
+<label>Article title<input name="journalJATitle" maxlength="100"></label>
+<label>SEO title (up to 60 characters)<input name="journalJASeoTitle" maxlength="60"></label>
+<label>Search description (up to 155 characters)<textarea name="journalJADescription" rows="3" maxlength="155"></textarea></label>
+<label>Cover photo description<input name="journalJAAlt" maxlength="180"></label>
+<label>Intro / journal card summary<textarea name="journalJAIntro" rows="4" maxlength="400"></textarea></label>
+</div>
+<label>Full article<textarea name="journalJABody" rows="12" maxlength="5000" placeholder="Write paragraphs separated by blank lines. Start a section heading with ## followed by a space."></textarea></label>
+</details>
+<div class="admin-editor-actions"><button type="button" class="btn btn-outline btn-small" id="journalRemove">Remove article</button></div>
+<p>Save draft below to keep changes private. Publish updates all website sections. Removing an article will remove its public URL on the next publish, but will not delete its ImageKit file. Up to 12 articles, subject to the shared website storage limit.</p>
+</div>
+</section>
+<section data-editor-pane="experiences" class="workspace-editor-pane">
           <details class="admin-create-panel workspace-create" id="newPackagePanel">
             <summary>Add a new package, festival or signature experience</summary>
             <div class="admin-editor-grid">
@@ -739,11 +800,11 @@
   <script src="/experience-data-v2.js"></script>
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/regions-data.js"></script>
-  <script src="/site-content.js?v=guest-gallery-1"></script>
+  <script src="/site-content.js?v=journal-admin-1"></script>
   <script src="/translation-defaults.js"></script>
   <script src="/content-localization.js"></script>
-  <script type="module" src="/admin-content.js?v=guest-gallery-1"></script>
-  <script type="module" src="/admin-workspace.js?v=guest-gallery-1"></script>
+  <script type="module" src="/admin-content.js?v=journal-admin-1"></script>
+  <script type="module" src="/admin-workspace.js?v=journal-admin-1"></script>
   <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>

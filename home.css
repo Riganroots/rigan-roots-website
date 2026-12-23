@@ -307,3 +307,24 @@ html:lang(ja) .home-page .hero-content>p { line-height:1.85; }
 .home-guests-inner .guest-stories-heading h2{margin:0}
 .guest-stories-heading a{color:var(--rigan-forest);font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
 .home-guests-grid[hidden]{display:none!important}
+
+/* Keep the three editorial sections distinct and compact. Tablet-width phones
+   also need single-column storytelling, not squeezed desktop columns. */
+.home-page .premium-story,.home-page .premium-responsible{padding-block:clamp(48px,6vw,80px)}
+.home-page .home-testimonial{min-height:300px;padding-block:clamp(44px,6vw,74px)}
+.home-page .testimonial-copy p{margin:16px 0 0}
+.home-page .editorial-feature-copy,.home-page .premium-story-inner>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+  .home-page :is(.editorial-feature,.premium-story,.premium-responsible){padding-block:clamp(32px,5.5vw,52px)}
+  .home-page .editorial-feature-grid,.home-page .premium-story-inner{grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;max-width:720px}
+  .home-page .editorial-feature-image{width:100%;min-height:0;aspect-ratio:16/10}
+  .home-page .editorial-feature[data-home-section=journey] .editorial-feature-image{grid-row:1}
+  .home-page .editorial-feature-copy{max-width:100%}
+  .home-page .editorial-feature-copy p,.home-page .premium-story p,.home-page .premium-responsible p{margin:14px 0 18px}
+  .home-page .premium-story p{margin-top:0}
+  .home-page .editorial-kicker{margin-bottom:10px}
+  .home-page .home-testimonial{min-height:0;padding-block:clamp(42px,7vw,64px)}
+  .home-page .testimonial-copy blockquote{font-size:clamp(1.9rem,5vw,3rem);line-height:1.18}
+  .home-page :is(.editorial-feature,.premium-story,.premium-responsible) .text-link{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:480px){.home-page .editorial-feature-image{aspect-ratio:4/3}}

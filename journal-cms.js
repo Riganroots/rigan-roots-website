@@ -89,6 +89,7 @@
       const id=params.get('article'),entry=articles[id];
       if(!entry){el('cmsIntro').textContent=strings[lang].missing;setMeta('meta[name="robots"]','noindex,follow');return;}
       renderArticle(id,entry,lang);
+      window.riganAnalytics?.setItem("journal",id);
     }catch(error){if(article){el('cmsIntro').textContent=strings[lang].unavailable;el('cmsRetry').hidden=false;}}
   });
 })();

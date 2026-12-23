@@ -5,7 +5,7 @@ const routes = Object.freeze({
   home: {panel:'website',group:'Website',title:'Homepage',description:'Edit the welcome message, hero photograph and featured journeys.'},
   experiences: {panel:'website',group:'Website',title:'Experiences & festivals',description:'Create or update travel packages, signature journeys, festivals and their photographs.'},
   destinations: {panel:'website',group:'Website',title:'Destinations',description:'Manage the places travellers can explore, their photographs and stories.'},
-  guests: {panel:'website',group:'Website',title:'Guest Stories & Gallery',description:'Add real guest photos, testimonials and captions; arrange and feature them on the homepage.'},
+  guests: {panel:'website',group:'Website',title:'Guest Stories & Gallery',description:'Add real guest photos, testimonials and captions; arrange and publish them to the homepage or gallery.'},
   translations: {panel:'translations',group:'Website',title:'Translations',description:'Manage Japanese and German translations alongside the English content.'},
   bookings: {panel:'bookings',group:'Business',title:'Bookings & quotations',description:'Review enquiries, prepare quotations and manage confirmed trips.'},
   reports: {panel:'reports',group:'Business',title:'Analytics',description:'Review the business report using the booking history currently loaded.'},

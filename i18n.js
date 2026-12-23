@@ -530,6 +530,95 @@
   }
 };
   for (const lang of ['ja','de']) Object.assign(translations[lang], supportingText[lang]);
+  const enquiryText = {
+  "ja": {
+    "Preferred reply method": "ご希望の連絡方法",
+    "Email address": "メールアドレス",
+    "Only your preferred contact detail is required.": "ご希望の連絡方法に必要な連絡先のみが必須です。",
+    "Full name *": "お名前（必須）",
+    "Travel month": "旅行予定月",
+    "Trip flexibility": "日程の柔軟性",
+    "How flexible are your dates?": "日程の柔軟性を選択",
+    "Exact dates / month": "日程・月が決まっている",
+    "Flexible by a few days": "数日程度調整可能",
+    "Flexible by 1–2 weeks": "1〜2週間程度調整可能",
+    "I need advice on the best time": "旅行に適した時期を相談したい",
+    "Number of travellers *": "旅行人数（必須）",
+    "More than 12 / Custom group": "13名以上・その他のグループ",
+    "Preferred experience *": "ご希望の体験（必須）",
+    "Select Experience": "体験を選択",
+    "Custom Trip / I Will Decide Later": "オーダーメイド旅行・後で決める",
+    "What would make this trip special?": "どのような旅をご希望ですか？",
+    "Tell us your interests, accommodation preference or special requests. For groups over 12, include the number of travellers.": "ご興味、宿泊のご希望、その他のご要望をお聞かせください。13名以上の場合は人数もご記入ください。",
+    "Start with the essentials.": "まずは基本情報を入力してください。",
+    "We can confirm the remaining details with you directly.": "その他の詳細は直接ご相談いただけます。",
+    "Request Tailored Quote": "個別のお見積もりを依頼する",
+    "The WhatsApp option opens a draft message for you to review and send.": "WhatsAppでは、送信前に内容を確認できるメッセージが開きます。",
+    "Phone or WhatsApp (optional)": "電話番号・WhatsApp（任意）",
+    "Trip type (optional)": "旅行の種類（任意）",
+    "Preferred destination (optional)": "ご希望の旅先（任意）",
+    "Number of travellers (optional)": "旅行人数（任意）",
+    "Email address *": "メールアドレス（必須）",
+    "Tell us about your travel plans *": "旅行のご希望（必須）",
+    "Send My Tour Inquiry": "旅行について問い合わせる"
+  },
+  "de": {
+    "Preferred reply method": "Bevorzugter Kontaktweg",
+    "Email address": "E-Mail-Adresse",
+    "Only your preferred contact detail is required.": "Nur die Angabe zu Ihrem bevorzugten Kontaktweg ist erforderlich.",
+    "Full name *": "Vollständiger Name *",
+    "Travel month": "Reisemonat",
+    "Trip flexibility": "Flexibilität der Reisedaten",
+    "How flexible are your dates?": "Wie flexibel sind Ihre Reisedaten?",
+    "Exact dates / month": "Feste Termine / fester Monat",
+    "Flexible by a few days": "Einige Tage flexibel",
+    "Flexible by 1–2 weeks": "1–2 Wochen flexibel",
+    "I need advice on the best time": "Beratung zur besten Reisezeit gewünscht",
+    "Number of travellers *": "Anzahl der Reisenden *",
+    "More than 12 / Custom group": "Mehr als 12 / individuelle Gruppe",
+    "Preferred experience *": "Gewünschtes Erlebnis *",
+    "Select Experience": "Erlebnis auswählen",
+    "Custom Trip / I Will Decide Later": "Individuelle Reise / später entscheiden",
+    "What would make this trip special?": "Was würde diese Reise besonders machen?",
+    "Tell us your interests, accommodation preference or special requests. For groups over 12, include the number of travellers.": "Nennen Sie Interessen, Unterkunftswünsche oder besondere Wünsche. Bei mehr als 12 Personen geben Sie bitte die Gruppengröße an.",
+    "Start with the essentials.": "Beginnen Sie mit den wichtigsten Angaben.",
+    "We can confirm the remaining details with you directly.": "Weitere Details können wir direkt mit Ihnen besprechen.",
+    "Request Tailored Quote": "Individuelles Angebot anfragen",
+    "The WhatsApp option opens a draft message for you to review and send.": "Die WhatsApp-Option öffnet einen Nachrichtenentwurf, den Sie prüfen und senden können.",
+    "Phone or WhatsApp (optional)": "Telefon oder WhatsApp (optional)",
+    "Trip type (optional)": "Reiseart (optional)",
+    "Preferred destination (optional)": "Reiseziel (optional)",
+    "Number of travellers (optional)": "Anzahl der Reisenden (optional)",
+    "Email address *": "E-Mail-Adresse *",
+    "Tell us about your travel plans *": "Erzählen Sie uns von Ihren Reiseplänen *",
+    "Send My Tour Inquiry": "Reiseanfrage senden"
+  },
+  "hi": {
+    "Preferred reply method": "पसंदीदा संपर्क का तरीका",
+    "Email address": "ईमेल पता",
+    "Only your preferred contact detail is required.": "केवल पसंदीदा संपर्क की जानकारी आवश्यक है।",
+    "More than 12 / Custom group": "12 से अधिक / विशेष समूह",
+    "Tell us your interests, accommodation preference or special requests. For groups over 12, include the number of travellers.": "अपनी रुचियाँ, ठहरने की पसंद या विशेष अनुरोध बताएँ। 12 से अधिक के समूह की संख्या लिखें।",
+    "The WhatsApp option opens a draft message for you to review and send.": "WhatsApp विकल्प संदेश का प्रारूप खोलता है, जिसे आप जाँचकर भेज सकते हैं।",
+    "Phone or WhatsApp (optional)": "फ़ोन या WhatsApp (वैकल्पिक)",
+    "Trip type (optional)": "यात्रा का प्रकार (वैकल्पिक)",
+    "Preferred destination (optional)": "पसंदीदा गंतव्य (वैकल्पिक)",
+    "Number of travellers (optional)": "यात्रियों की संख्या (वैकल्पिक)"
+  },
+  "es": {
+    "Preferred reply method": "Método de contacto preferido",
+    "Email address": "Correo electrónico",
+    "Only your preferred contact detail is required.": "Solo es obligatorio el dato de contacto que prefieras.",
+    "More than 12 / Custom group": "Más de 12 / grupo personalizado",
+    "Tell us your interests, accommodation preference or special requests. For groups over 12, include the number of travellers.": "Cuéntanos tus intereses, preferencias de alojamiento o peticiones especiales. Indica el número de viajeros si son más de 12.",
+    "The WhatsApp option opens a draft message for you to review and send.": "La opción de WhatsApp abre un borrador para que lo revises y lo envíes.",
+    "Phone or WhatsApp (optional)": "Teléfono o WhatsApp (opcional)",
+    "Trip type (optional)": "Tipo de viaje (opcional)",
+    "Preferred destination (optional)": "Destino preferido (opcional)",
+    "Number of travellers (optional)": "Número de viajeros (opcional)"
+  }
+};
+  for (const lang of Object.keys(enquiryText)) Object.assign(translations[lang], enquiryText[lang]);
   const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();

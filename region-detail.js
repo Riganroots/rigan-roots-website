@@ -47,6 +47,7 @@
       const locale = await window.RiganTranslations.load();
       if(request!==version)return;
       const region=window.RiganTranslations.destination(base,published,locale);
+      window.riganAnalytics?.setItem("destination",base.slug);
       schema.applyExperiences(published);
       const catalog = new Map(Object.values(window.experienceDataV2 || {}).flatMap(group => (group.items || []).map(item => [item.id,item])));
       const related = (region.related || []).map(id => catalog.get(id)).filter(Boolean).map(item=>window.RiganTranslations.experience(item,published,locale));

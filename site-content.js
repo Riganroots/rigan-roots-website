@@ -292,18 +292,7 @@
       image.onload = () => hero.style.setProperty('--home-hero-photo', `url(${JSON.stringify(photo)})`);
       image.src = photo;
     }
-    for (const link of document.querySelectorAll('.home-featured-image')) {
-      const id = new URL(link.href).searchParams.get('experience');
-      const entry = content.experiences[id];
-      if (!entry?.photo) continue;
-      const replacement = new Image();
-      replacement.onload = () => {
-        const current = link.querySelector('img');
-        current.src = entry.photo;
-        if (entry.alt) current.alt = entry.alt;
-      };
-      replacement.src = entry.photo;
-    }
+    // Featured cover updates belong to homepage-content.js, which keeps them lazy.
   }
 
   async function loadPublished() {

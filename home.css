@@ -93,7 +93,7 @@ body.home-page{margin:0;font:400 1rem/1.5 Manrope,system-ui,sans-serif;color:var
 .home-region-strip>a>span,.moment>span{font-size:1rem;line-height:1.5rem;font-weight:600}
 .editorial-feature{background:var(--rigan-paper)}
 .editorial-feature-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:64px;align-items:center}
-.editorial-feature-image{min-height:520px;background:#729174 url('https://ik.imagekit.io/hl26wgmok/tr:w-1200,q-82,f-auto/rigan/home/farmers.jpg.jpg') center/cover no-repeat;border-radius:8px}
+.editorial-feature-image{min-height:520px;background:#729174 center/cover no-repeat;border-radius:8px}
 .editorial-feature-copy{max-width:560px}
 .editorial-kicker{display:block;font-size:.875rem;line-height:1.25rem;color:var(--rigan-gold);font-weight:600;margin-bottom:16px}
 .editorial-feature-copy p,.premium-story p,.premium-responsible p{margin:24px 0;color:var(--rigan-muted)}
@@ -328,3 +328,9 @@ html:lang(ja) .home-page .hero-content>p { line-height:1.85; }
   .home-page :is(.editorial-feature,.premium-story,.premium-responsible) .text-link{display:inline-flex;align-items:center;min-height:44px}
 }
 @media(max-width:480px){.home-page .editorial-feature-image{aspect-ratio:4/3}}
+
+/* Below-the-fold photography: native lazy loading keeps the page usable without JS.
+   Keep the existing overlays, crop, aspect ratios and text stacking. */
+.home-page .editorial-feature-image{position:relative;isolation:isolate;overflow:hidden}
+.home-page .home-lazy-photo{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;pointer-events:none;z-index:-2}
+.home-page .editorial-feature-image>.home-lazy-photo,.home-page .testimonial-photo>.home-lazy-photo{z-index:0}

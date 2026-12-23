@@ -756,12 +756,7 @@
     link.addEventListener('click', event => {
       event.preventDefault();
       const url = createBookingUrl();
-      if (typeof window.gtag === 'function') {
-        const p = new URLSearchParams(window.location.search);
-        window.gtag('event', 'booking_cta_click', {
-          experience_id: p.get('experience') || p.get('id') || ''
-        });
-      }
+      window.riganAnalytics?.track('booking_cta_click');
       window.location.href = url;
     });
 

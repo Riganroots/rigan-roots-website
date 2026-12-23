@@ -1,57 +1,103 @@
-(function () {
+(function(){
   'use strict';
+  // Enable only after the GA4 property and Google tag automatic detection settings have been reviewed.
+  const PROPERTY_PRIVACY_APPROVED = true; // Owner confirmed the GA4 privacy setup.
   const MEASUREMENT_ID = 'G-0064L0NFLH';
-  const KEY = 'rigan-analytics-consent-v1';
-  // Private pages must never initialise analytics, even if a visitor previously consented.
-  const path = window.location.pathname;
-  if (/^\/(admin|staff|quote|trip)(\/|\.html|$)/i.test(path)) return;
-  let choice = '';
-  try { choice = localStorage.getItem(KEY) || ''; } catch {}
-  let started = false;
-  const disableKey = 'ga-disable-' + MEASUREMENT_ID;
-  window[disableKey] = choice !== 'allow';
-
-  function start() {
-    if (started) return;
-    started = true;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-    window[disableKey] = false;
-    window.gtag('js', new Date());
-    window.gtag('config', MEASUREMENT_ID, {
-      send_page_view: false,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-      page_location: window.location.origin + path,
-      page_referrer: ''
-    });
-    window.gtag('event', 'page_view', {page_location:window.location.origin+path,page_referrer:''});
-    const script = document.createElement('script');
-    script.async = true;
-    script.referrerPolicy = 'no-referrer';
-    script.src = 'https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(MEASUREMENT_ID);
-    document.head.appendChild(script);
+  const sourceMedia = Object.freeze({instagram:['organic_social','paid_social'],facebook:['organic_social','paid_social'],tiktok:['organic_social','paid_social'],linkedin:['organic_social','paid_social'],google:['organic','cpc'],newsletter:['email'],partner:['referral']});
+  const campaigns = Object.freeze({'always-on':'Always on','spring-nepal':'Spring Nepal','autumn-nepal':'Autumn Nepal','private-journeys':'Private journeys','signature-experiences':'Signature experiences','travel-journal':'Travel journal'});
+  const landingPages=Object.freeze({'/':'Homepage','/experiences/':'All experiences','/regions/':'Destinations','/journal/':'Travel journal','/journal/de/':'German travel journal','/journal/ja/':'Japanese travel journal','/plan/':'Plan your trip','/experiences/detail/?experience=live-like-a-nepali':'Live Like a Nepali','/experiences/detail/?experience=women-guided-trek':'Women Guided Trek','/experiences/detail/?experience=marriage-in-nepal':'Marriage in Nepal','/regions/detail/?region=kathmandu-valley':'Kathmandu Valley','/regions/detail/?region=pokhara-annapurna':'Pokhara & Annapurna'});
+  window.RiganMarketingConfig=Object.freeze({ready:PROPERTY_PRIVACY_APPROVED,measurementId:MEASUREMENT_ID,sourceMedia,campaigns,landingPages});
+  const path=window.location.pathname.replace(/index\.html$/,'');
+  const publicPages=Object.freeze({'/':'Home','/experiences/':'Experiences','/experiences/detail/':'Experience guide','/regions/':'Destinations','/regions/detail/':'Destination guide','/about/':'Our story','/work-with-us/':'Work with us','/plan/':'Plan trip','/contact/':'Contact','/booking/':'Booking request','/privacy/':'Privacy','/gallery/':'Guest gallery','/journal/':'Journal','/journal/de/':'Journal DE','/journal/ja/':'Journal JA','/journal/article/':'Journal article','/journal/first-nepal-journey/':'First Nepal journey','/journal/de/first-nepal-journey/':'First Nepal journey DE','/journal/ja/first-nepal-journey/':'First Nepal journey JA','/journal/kathmandu-cultural-journey/':'Kathmandu cultural journey','/journal/de/kathmandu-cultural-journey/':'Kathmandu cultural journey DE','/journal/ja/kathmandu-cultural-journey/':'Kathmandu cultural journey JA'});
+  // A strict public path allowlist prevents telemetry on all private or unknown pages.
+  if(!Object.hasOwn(publicPages,path)||!['riganrootsroutes.com','www.riganrootsroutes.com'].includes(location.hostname))return;
+  const disableKey='ga-disable-'+MEASUREMENT_ID;
+  window[disableKey]=true;
+  if(!PROPERTY_PRIVACY_APPROVED)return;
+  const KEY='rigan-analytics-consent-v2',OLD_KEY='rigan-analytics-consent-v1', attributionKey='rigan-marketing-source-v1';
+  let choice='';
+  try{choice=localStorage.getItem(KEY)||(localStorage.getItem(OLD_KEY)==='deny'?'deny':'');}catch{}
+  let started=false, attribution={source:'direct',medium:'none',campaign:'unassigned'};
+  let item=null, viewed=false;
+  const safeUrl='https://riganrootsroutes.com'+path;
+  const language=()=>['en','de','ja','hi','es'].includes(document.documentElement.lang)?document.documentElement.lang:'en';
+  function normalizedSource(source,medium,campaign){
+    if(Object.hasOwn(sourceMedia,source)&&sourceMedia[source].includes(medium))return {source,medium,campaign:Object.hasOwn(campaigns,campaign)?campaign:'unassigned'};
+    if(source==='referral'&&medium==='referral')return {source,medium,campaign:'unassigned'};
+    if(source==='direct'&&medium==='none')return {source,medium,campaign:'unassigned'};
+    return null;
   }
-  function track(name, details={}) {
-    if (choice !== 'allow' || !started) return;
-    window.gtag('event',name,{page_path:path,...details});
+  function attributionForPage(){
+    const q=new URLSearchParams(location.search);
+    const source=String(q.get('utm_source')||'').toLowerCase();
+    if(Object.hasOwn(sourceMedia,source)){
+      const medium=String(q.get('utm_medium')||'').toLowerCase();
+      return normalizedSource(source,sourceMedia[source].includes(medium)?medium:sourceMedia[source][0],q.get('utm_campaign'));
+    }
+    let host='';
+    try{host=new URL(document.referrer).hostname.toLowerCase();}catch{}
+    const matches=(domain)=>host===domain||host.endsWith('.'+domain);
+    const social=['instagram','facebook','tiktok','linkedin'].find(name=>matches(name+'.com'));
+    if(social)return normalizedSource(social,'organic_social','');
+    if(['google.com','google.co.jp','google.de','google.co.uk','google.com.np','google.com.au','google.ca'].some(matches))return normalizedSource('google','organic','');
+    if(host&&host!==location.hostname)return {source:'referral',medium:'referral',campaign:'unassigned'};
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(attributionKey)||'null');
+      if(saved&&Number.isFinite(saved.at)&&Date.now()-saved.at>=0&&Date.now()-saved.at<30*60*1000){
+        const clean=normalizedSource(saved.source,saved.medium,saved.campaign);if(clean)return clean;
+      }
+    }catch{}
+    return {source:'direct',medium:'none',campaign:'unassigned'};
   }
-  function setChoice(next) {
-    choice=next;
-    try { localStorage.setItem(KEY,next); } catch {}
-    window[disableKey] = next !== 'allow';
-    if (next === 'allow') {window[disableKey]=false;start();}
-    else {
-      // Remove accessible first-party GA cookies. Browser-level controls can remove other cookies.
+  function start(){
+    if(started)return;
+    started=true;attribution=attributionForPage();
+    try{sessionStorage.setItem(attributionKey,JSON.stringify({...attribution,at:Date.now()}));}catch{}
+    window.dataLayer=window.dataLayer||[];
+    window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+    window[disableKey]=false;
+    window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('js',new Date());
+    // Explicitly override all campaign details, including unused fields, rather than pass arbitrary URL values.
+    window.gtag('set',{page_location:safeUrl,page_referrer:'',page_title:publicPages[path],campaign_source:attribution.source,campaign_medium:attribution.medium,campaign_name:attribution.campaign,campaign_id:'',campaign_term:'',campaign_content:''});
+    window.gtag('config',MEASUREMENT_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:safeUrl,page_referrer:'',page_title:publicPages[path]});
+    track('page_view');emitItem();
+    const script=document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(MEASUREMENT_ID);document.head.appendChild(script);
+  }
+  const eventTypes=new Set(['page_view','travel_item_view','whatsapp_click','plan_trip_click','booking_cta_click','booking_handoff','enquiry_form_submit','generate_lead','language_change']);
+  function track(name){
+    if(choice!=='allow'||!started||!eventTypes.has(name))return false;
+    if(name==='generate_lead'&&path!=='/booking/')return false;
+    const safe={page_location:safeUrl,page_referrer:'',page_title:publicPages[path],page_path:path,traffic_source:attribution.source,traffic_medium:attribution.medium,marketing_campaign:attribution.campaign,site_language:language()};
+    if(item){safe.item_type=item.type;safe.item_id=item.id;}
+    if(name==='generate_lead')safe.lead_type='booking_request';
+    if(name==='enquiry_form_submit')safe.lead_type='form_attempt';
+    try{window.gtag('event',name,safe);return true;}catch{return false;}
+  }
+  function emitItem(){if(item&&!viewed&&track('travel_item_view'))viewed=true;}
+  function setItem(type,id,view=true){
+    // The callers pass resolved public catalogue identifiers, never raw URL query values.
+    if(!['experience','destination','journal'].includes(type)||typeof id!=='string'||! /^[a-z0-9][a-z0-9-]{0,119}$/.test(id))return;
+    if(item?.type!==type||item?.id!==id){item={type,id};viewed=false;}
+    if(view)emitItem();else viewed=true;
+  }
+  window.riganAnalytics=Object.freeze({track,setItem});
+  function setChoice(next){
+    choice=next;try{localStorage.setItem(KEY,next);}catch{}
+    window[disableKey]=next!=='allow';
+    if(next==='allow'){
+      if(started){window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});emitItem();}
+      else start();
+    }else{
+      if(started)window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+      try{sessionStorage.removeItem(attributionKey);}catch{}
       for(const cookie of document.cookie.split(';')){
-        const key=cookie.split('=')[0].trim();
-        if(!/^_ga(?:_|$)/.test(key))continue;
+        const key=cookie.split('=')[0].trim();if(!/^_ga(?:_|$)/.test(key))continue;
         document.cookie=key+'=; Max-Age=0; path=/; Secure; SameSite=Lax';
         document.cookie=key+'=; Max-Age=0; path=/; domain=.riganrootsroutes.com; Secure; SameSite=Lax';
       }
     }
-    panel.hidden=true;
-    preferences.hidden=false;
+    panel.hidden=true;preferences.hidden=false;
   }
   const panel=document.createElement('section');
   const preferences=document.createElement('button');
@@ -90,19 +136,21 @@
     localize();
     document.addEventListener('rigan:languagechange',localize);
   }
-  if (choice==='allow')start();
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
-  else mount();
+  if(choice==='allow')start();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
   document.addEventListener('click',event=>{
-    const origin=event.target;
-    if(!(origin instanceof Element))return;
-    const target=origin.closest('a,button');if(!target)return;
-    const href=String(target.getAttribute('href')||'').toLowerCase();
-    // Never send hrefs, link text, form fields or arbitrary URL parameters to analytics.
-    if(href.includes('wa.me/')||href.includes('whatsapp.com/'))track('whatsapp_click');
-    else if(href.startsWith('/plan/'))track('plan_trip_click');
+    if(!(event.target instanceof Element))return;
+    const target=event.target.closest('a,button');if(!target)return;
+    // The URL is read solely for classification; no URL, link text, or input is emitted.
+    let href;try{href=new URL(target.getAttribute('href')||'',location.origin);}catch{return;}
+    if(target.id==='whatsappBtn'||target.id==='firebaseBookingBtn')return; // Already counted at the validated handoff.
+    if(href.hostname==='wa.me'||href.hostname==='api.whatsapp.com'||href.hostname==='www.whatsapp.com')track('whatsapp_click');
+    else if(href.origin===location.origin&&href.pathname==='/plan/')track('plan_trip_click');
+    else if(href.origin===location.origin&&href.pathname==='/booking/')track('booking_cta_click');
   });
   document.addEventListener('submit',event=>{
-    if(event.target instanceof HTMLFormElement)track('enquiry_submit');
+    if(!(event.target instanceof HTMLFormElement)||!['/plan/','/contact/'].includes(path))return;
+    let action;try{action=new URL(event.target.getAttribute('action')||'',location.origin);}catch{return;}
+    if(action.origin==='https://formspree.io'&&action.pathname==='/f/mbdpwkoz'&&event.target.checkValidity())track('enquiry_form_submit');
   });
 })();

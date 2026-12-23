@@ -40,6 +40,7 @@ function findExperience(id) {
 window.riganContent?.applyExperiences(await window.riganContentReady);
 const matchedExperience = findExperience(experienceId);
 const unavailableAddedExperience = !matchedExperience && experienceId.startsWith('custom-') && !['custom-nepal-trip','custom-trip','custom-nepal-region'].includes(experienceId);
+window.riganAnalytics?.setItem('experience',matchedExperience?.id||'custom-nepal-trip',false);
 const selected = matchedExperience || {
   id: experienceId,
   name: 'Custom Nepal Trip',
@@ -344,29 +345,14 @@ form.addEventListener('submit', async event => {
     await setDoc(bookingDoc, booking);
     lastSuccessfulBooking = { ...booking };
 
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'booking_request_submit', {
-        experience_id: booking.experienceId,
-        booking_status: 'New',
-        traveller_count: travellers
-      });
-    }
+    // A lead is counted only after Firebase confirms the booking request was saved.
+    window.riganAnalytics?.track('generate_lead');
 
     let teamNotificationSent = false;
     try {
       teamNotificationSent = await notifyTeam(booking);
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'booking_team_notification_sent', {
-          experience_id: booking.experienceId
-        });
-      }
     } catch (notificationError) {
       console.warn('Booking saved but team email notification failed:', notificationError);
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'booking_team_notification_failed', {
-          experience_id: booking.experienceId
-        });
-      }
     }
 
     document.getElementById('bookingReference').textContent = bookingRef;

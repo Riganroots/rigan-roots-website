@@ -1290,14 +1290,14 @@
     }
   </style>
 <link rel="stylesheet" href="/mobile-consistency.css">
-<script defer src="/analytics.js"></script>
+<script defer src="/analytics.js?v=marketing-1"></script>
 <!-- MULTILINGUAL SUPPORT -->
 <link rel="stylesheet" href="/i18n.css">
 <script src="/translation-defaults.js?v=1" defer></script>
 <script src="/content-localization.js?v=1" defer></script>
 <script src="/i18n.js?v=translations-20261222" defer></script>
 <script src="/experience-localizer.js?v=translations-20261222" defer></script>
-<script defer src="/booking-link.js"></script>
+<script defer src="/booking-link.js?v=marketing-1"></script>
 <style id="experience-detail-premium">
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,22,17,.22),transparent 55%)}
 .info-bar{border:1px solid rgba(23,77,47,.08)}
@@ -2170,6 +2170,8 @@ Please send me more information about availability, itinerary, inclusions, and p
         return;
       }
 
+      window.riganAnalytics?.setItem('experience',selected.id || createSafeSlug(selected));
+
       const heroImage =
         selected.image || fallbackImage;
 
@@ -2722,6 +2724,7 @@ Please send me more information about availability, itinerary, inclusions, and p
       ).addEventListener(
         "click",
         function () {
+          window.riganAnalytics?.track("whatsapp_click");
           const message =
             buildWhatsAppMessage();
 
@@ -2810,17 +2813,7 @@ Please send me more information about availability, itinerary, inclusions, and p
             "formStatus"
           ).style.display = "block";
 
-          if (typeof window.gtag === "function") {
-            window.gtag(
-              "event",
-              "booking_handoff_from_detail",
-              {
-                experience_id:
-                  selected.id ||
-                  createSafeSlug(selected)
-              }
-            );
-          }
+          window.riganAnalytics?.track('booking_handoff');
 
           window.location.href =
             bookingUrl.pathname +

@@ -638,9 +638,7 @@
     if (observer) observer.observe(document.body, { childList: true, subtree: true });
     updateSwitcher(lang);
     if (updateHistory) updateUrl(lang);
-    if (track && typeof window.gtag === 'function') {
-      window.gtag('event', 'language_change', { language: lang });
-    }
+    if (track) window.riganAnalytics?.track('language_change');
     document.dispatchEvent(new CustomEvent('rigan:languagechange', { detail: { language: lang } }));
   }
 

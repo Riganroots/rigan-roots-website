@@ -6,11 +6,49 @@
     node.replaceChildren(document.createTextNode(lines[0]));
     for (const line of lines.slice(1)) node.append(document.createElement('br'), document.createTextNode(line));
   }
+  // Limit responsive transformations to width-only URLs in our ImageKit account.
+  // Other approved media URLs retain their exact original transformations.
+  function responsiveSources(url) {
+    const match = /^https:\/\/ik\.imagekit\.io\/hl26wgmok\/tr:w-(\d+)(?:,(?:q-\d+|f-auto|fo-auto))*\//.exec(url);
+    if (!match) return '';
+    const cap = Number(match[1]);
+    return [...new Set([320,480,640,800,960,1280,cap].filter(width => width <= cap))]
+      .sort((a,b) => a-b).map(width => url.replace(/\/tr:w-\d+/, '/tr:w-' + width) + ' ' + width + 'w').join(', ');
+  }
+  const pendingPhoto = new WeakMap();
+  function updatePhoto(image, url, alt) {
+    if (!image || !url) return;
+    if (image.getAttribute('src') === url) {
+      if (typeof alt === 'string') image.alt = alt;
+      return;
+    }
+    // Capture the original bundled image; if a published photo fails, restore it.
+    const previous = pendingPhoto.get(image);
+    if (previous) image.removeEventListener('error',previous.onError);
+    const original = previous?.original || Object.fromEntries(['src','srcset','sizes','alt'].map(name=>[name,image.getAttribute(name)]));
+    const onError = () => {
+      pendingPhoto.delete(image);
+      for (const name of ['sizes','srcset','src','alt']) {
+        if (original[name] === null) image.removeAttribute(name);
+        else image.setAttribute(name,original[name]);
+      }
+    };
+    pendingPhoto.set(image,{original,onError});
+    image.addEventListener('error',onError,{once:true});
+    const sources = responsiveSources(url);
+    if (sources) {
+      image.sizes = image.dataset.photoSizes || '100vw';
+      image.srcset = sources;
+    } else {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+    }
+    if (typeof alt === 'string') image.alt = alt;
+    image.src = url;
+  }
   function changeBackground(node, url) {
     if (!node || !url) return;
-    const image = new Image();
-    image.onload = () => { node.style.backgroundImage = 'url(' + JSON.stringify(url) + ')'; };
-    image.src = url;
+    updatePhoto(node.querySelector('.home-lazy-photo'), url);
   }
   function loadCatalog() {
     if (window.experienceDataV2) return Promise.resolve(true);
@@ -25,15 +63,7 @@
   function setPhoto(card, entry) {
     const url = window.riganContent.imageUrl(entry?.photo || entry?.image);
     if (!url) return;
-    const image = card.querySelector('img');
-    if (!image) return;
-    // Keep a valid bundled photo until the replacement actually loads.
-    const replacement = new Image();
-    replacement.onload = () => {
-      image.src = url;
-      image.alt = entry.alt || entry.imageAlt || '';
-    };
-    replacement.src = url;
+    updatePhoto(card.querySelector('img'),url,entry.alt || entry.imageAlt || '');
   }
   function updateCard(card, item, slot) {
     const name = item.name;
@@ -61,6 +91,8 @@
     values[2].textContent = (Array.isArray(item.bestFor) ? item.bestFor.slice(0,2).join(', ') : item.bestFor) || item.style || 'Ask us';
     // A generic Nepal fallback avoids displaying the previous card's unrelated photo.
     const img = card.querySelector('img');
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
     img.src = '/assets/images/hero-boudhanath.webp';
     img.alt = '';
     setPhoto(card, item);
@@ -85,7 +117,6 @@
         const heading = card.querySelector('h3');
         heading.id = 'home-featured-position-' + (index + 1);
         card.setAttribute('aria-labelledby',heading.id);
-        if (content.experiences[id]?.photo) setPhoto(card,content.experiences[id]);
         return card;
       }
       const item = catalog.get(id);
@@ -157,9 +188,16 @@
       setText(description,base.description);
       const photoNode = block.matches('[data-home-photo]') ? block : block.querySelector('[data-home-photo]');
       changeBackground(photoNode, entry?.photo);
-      if (photoNode && entry?.position) photoNode.style.backgroundPosition = schema.photoPosition(entry.position) || 'center';
+      const photoImage = photoNode?.querySelector('.home-lazy-photo');
+      if (photoImage && entry?.position) photoImage.style.objectPosition = schema.photoPosition(entry.position) || 'center';
     }
     await updateFeatured(content);
+    // Apply published cover overrides to the final card selection without eager preloads.
+    for (const card of document.querySelectorAll('.home-featured-card')) {
+      const link = card.querySelector('.home-featured-image');
+      const id = new URL(link.href).searchParams.get('experience');
+      if (content.experiences[id]?.photo) setPhoto(card,content.experiences[id]);
+    }
     const baseHero = {heading:content.design.heading || 'Nepal, beyond\nthe expected.',subtitle:content.design.subtitle || 'From the quiet of the Himalayas to the warmth of a Nepali home, discover a country through the people who know it best.'};
     const baseCards = Array.from(document.querySelectorAll('.home-featured-card')).map(card=>{
       const link=card.querySelector('.home-featured-detail'), title=card.querySelector('h3 a'), description=card.querySelector('.home-featured-copy > p');

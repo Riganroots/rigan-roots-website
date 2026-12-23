@@ -449,6 +449,7 @@ function saveGuestFields() {
   const raw = Object.fromEntries(guestFields.map(key=>[key,guestField(key).value.trim()]));
   raw.approved=field('guestApproved').checked;
   raw.featured=field('guestFeatured').checked;
+  raw.gallery=field('guestGallery').checked;
   const clean=schema.cleanGuestStory(raw);
   if(raw.photo && !clean.photo) throw new Error('Guest photos must use your own ImageKit account or a local website image.');
   content.home.guestStories[activeGuest]=clean;
@@ -457,7 +458,7 @@ function refreshGuestOptions(index=activeGuest) {
   guestSelect.replaceChildren();
   const stories=content.home.guestStories;
   if(!stories.length) guestSelect.append(new Option('No guest stories yet',''));
-  stories.forEach((story,i)=>guestSelect.append(new Option((i+1)+'. '+(story.name || story.destination || story.caption.slice(0,50) || 'Untitled story')+(story.featured?' — featured':' — hidden'),String(i))));
+  stories.forEach((story,i)=>guestSelect.append(new Option((i+1)+'. '+(story.name || story.destination || story.caption.slice(0,50) || 'Untitled story')+(story.featured?' — homepage + gallery':story.gallery?' — gallery only':' — hidden'),String(i))));
   selectGuest(stories.length ? Math.max(0,Math.min(index,stories.length-1)) : -1);
 }
 function selectGuest(index) {
@@ -468,6 +469,7 @@ function selectGuest(index) {
   guestFields.forEach(key=>guestField(key).value=entry?.[key] || '');
   field('guestApproved').checked=Boolean(entry?.approved);
   field('guestFeatured').checked=Boolean(entry?.featured);
+  field('guestGallery').checked=Boolean(entry?.gallery);
   const controls=editor.querySelector('[data-photo-target="guestPhoto"]');
   controls.querySelector('[data-photo-file]').value='';
   controls.querySelector('[data-photo-status]').textContent='';

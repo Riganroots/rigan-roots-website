@@ -636,7 +636,7 @@
 <script defer src="/analytics.js?v=marketing-1"></script>
 <!-- MULTILINGUAL SUPPORT -->
 <link rel="stylesheet" href="/i18n.css">
-<script src="/i18n.js" defer></script>
+<script src="/i18n.js?v=enquiry-1" defer></script>
 
 <!-- SEO PAGE SCHEMA -->
 <script type="application/ld+json">
@@ -853,15 +853,14 @@
             <div class="form-row">
 
               <div class="form-group">
-                <label for="phone">Phone or WhatsApp *</label>
+                <label for="phone">Phone or WhatsApp (optional)</label>
 
                 <input
                   id="phone"
                   type="tel"
                   name="phone"
                   placeholder="+977..."
-                  autocomplete="tel"
-                  required
+                  autocomplete="tel" maxlength="40"
                 >
               </div>
 
@@ -882,12 +881,11 @@
             <div class="form-row">
 
               <div class="form-group">
-                <label for="trip-type">Trip type *</label>
+                <label for="trip-type">Trip type (optional)</label>
 
                 <select
                   id="trip-type"
                   name="trip_type"
-                  required
                 >
                   <option value="">Select trip type</option>
                   <option value="Cultural Tour">Cultural Tour</option>
@@ -902,12 +900,11 @@
               </div>
 
               <div class="form-group">
-                <label for="destination">Preferred destination *</label>
+                <label for="destination">Preferred destination (optional)</label>
 
                 <select
                   id="destination"
                   name="destination"
-                  required
                 >
                   <option value="">Select destination</option>
                   <option value="Kathmandu">Kathmandu</option>
@@ -960,7 +957,7 @@
             <div class="form-row">
 
               <div class="form-group">
-                <label for="travellers">Number of travellers *</label>
+                <label for="travellers">Number of travellers (optional)</label>
 
                 <input
                   id="travellers"
@@ -969,7 +966,6 @@
                   min="1"
                   max="100"
                   placeholder="For example: 2"
-                  required
                 >
               </div>
 

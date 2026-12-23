@@ -32,6 +32,62 @@ import { RESOURCE_ID, ASSIGNMENT_TYPES, normalizeResource, parseDirectory, setRe
 
 import { validUid, ROLES, ROLE_LABELS, CATEGORIES, normalizeProfile, taskSnapshot } from './staff-access.js?v=staff-20261221';
 
+import { nepalToday, normalizeFollowup, validateFollowup, followupState, followupMatches } from './crm-followup.js?v=1';
+
+const crmEl=id=>document.getElementById(id);
+const crmFilter=crmEl('crmFilter');
+let crmRevision=0, crmDirty=false, crmBusy=false;
+const crmFieldIds=['crmNextDate','crmPriority','crmLastDate','crmMethod','crmNote'];
+function loadCrmFields(item){
+  const f=normalizeFollowup(item?.crmFollowup);
+  crmRevision=f.revision;
+  crmEl('crmNextDate').value=f.nextDate;
+  crmEl('crmPriority').value=f.priority;
+  crmEl('crmLastDate').value=f.lastContactDate;
+  crmEl('crmLastDate').max=nepalToday();
+  crmEl('crmMethod').value=f.lastContactMethod;
+  crmEl('crmNote').value=f.note;
+  crmDirty=false;
+  clearNotice(crmEl('crmNotice'));
+}
+function setCrmBusy(busy){
+  crmBusy=busy;
+  [...crmFieldIds,'crmSave'].forEach(id=>{crmEl(id).disabled=busy;});
+}
+function renderCrmSummary(){
+  const today=nepalToday();
+  const due=bookings.filter(item=>followupMatches(item,'Due',today)).length;
+  const unscheduled=bookings.filter(item=>followupMatches(item,'Unscheduled',today)).length;
+  crmEl('crmSummary').textContent=due+' due or overdue · '+unscheduled+' without a date · '+bookings.length+' loaded bookings (Nepal time)';
+}
+async function saveCrmFollowup(){
+  const item=selectedBooking(),uid=auth.currentUser?.uid;
+  if(!item||!uid||crmBusy)return;
+  const input={nextDate:crmEl('crmNextDate').value,priority:crmEl('crmPriority').value,lastContactDate:crmEl('crmLastDate').value,lastContactMethod:crmEl('crmMethod').value,note:crmEl('crmNote').value.trim()};
+  const error=validateFollowup(input);
+  if(error){setNotice(crmEl('crmNotice'),error,'error');return;}
+  const expected=crmRevision, saved={...input,revision:expected+1};
+  const ref=doc(db,'bookings',item.id);
+  setCrmBusy(true);
+  try{
+    await runTransaction(db,async tx=>{
+      const snapshot=await tx.get(ref);
+      if(!snapshot.exists()||normalizeFollowup(snapshot.data().crmFollowup).revision!==expected)throw new Error('crm-conflict');
+      tx.update(ref,{crmFollowup:saved,updatedAt:serverTimestamp()});
+    });
+    if(auth.currentUser?.uid!==uid)return;
+    bookings=bookings.map(b=>b.id===item.id?{...b,crmFollowup:saved}:b);
+    renderBookings();
+    if(selectedBookingId===item.id){
+      loadCrmFields({crmFollowup:saved});
+      setNotice(crmEl('crmNotice'),'Follow-up saved.','success');
+    }
+  }catch(error){
+    if(auth.currentUser?.uid===uid&&selectedBookingId===item.id){
+      setNotice(crmEl('crmNotice'),error.message==='crm-conflict'?'This follow-up changed elsewhere. Copy any unsaved note, close the booking, refresh and try again.':'Could not save follow-up. Please try again.','error');
+    }
+  }finally{setCrmBusy(false);}
+}
 const staffPanel=document.getElementById('staffManagement');
 const staffFields=document.getElementById('staffProfileFields');
 const staffTaskPanel=document.getElementById('staffTaskPanel');
@@ -259,6 +315,7 @@ async function copyText(text) {
 function currentFilteredBookings() {
   const search = searchInput.value.trim().toLowerCase();
   const status = statusFilter.value;
+  const today=nepalToday();
   return bookings.filter(item => {
     const haystack = [
       item.bookingRef,
@@ -269,7 +326,7 @@ function currentFilteredBookings() {
       item.nationality,
       item.tripType
     ].join(' ').toLowerCase();
-    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status) && (paymentFilter.value === 'All' || paymentFilter.value === paymentSummary(item).status) && (opsFilter.value === 'All' || opsFilter.value === getPlan(item).status);
+    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status) && (paymentFilter.value === 'All' || paymentFilter.value === paymentSummary(item).status) && (opsFilter.value === 'All' || opsFilter.value === getPlan(item).status) && followupMatches(item,crmFilter.value,today);
   });
 }
 
@@ -538,6 +595,7 @@ function resetAnalytics(){
 }
 
 function renderBookings() {
+  renderCrmSummary();
   renderAnalytics();
   if(resourcePanel.open)renderResourceList();
   if(selectedBooking())renderAssignmentHint();
@@ -563,7 +621,7 @@ function renderBookings() {
         <td><select class="status-select" data-booking-id="${escapeHtml(item.id)}">${options}</select></td>
         <td><strong>${escapeHtml(pay.status)}</strong><div class="small">${pay.entries.length ? escapeHtml(formatMinor(pay.balance,pay.currency) + " due") : "No receipts recorded"}</div></td>
         <td><strong>${escapeHtml(ops.status)}</strong><div class="small">${escapeHtml((item.tripOperations?.departure ? "Departure: " : "Requested: ") + (ops.departure || "—"))}</div></td>
-        <td><span class="next-action">${escapeHtml(nextActionFor(item))}</span></td>
+        <td><span class="next-action">${escapeHtml(nextActionFor(item))}</span><div class="crm-row-state">${escapeHtml(followupState(item))}${normalizeFollowup(item.crmFollowup).nextDate && followupState(item)!=="Closed" ? " · "+escapeHtml(normalizeFollowup(item.crmFollowup).nextDate) : ""}${normalizeFollowup(item.crmFollowup).priority==="High" && followupState(item)!=="Closed" ? " · High priority" : ""}</div></td>
         <td>${escapeHtml(formatDate(item.createdAt))}</td>
         <td><button class="btn btn-outline btn-small view-booking" type="button" data-booking-id="${escapeHtml(item.id)}">View details</button></td>
       </tr>`;
@@ -641,6 +699,7 @@ function openBookingDetails(id) {
   if (!item) return;
   previouslyFocusedElement = document.activeElement;
   selectedBookingId = id;
+  loadCrmFields(item);
   clearNotice(detailNotice);
   detailTitle.textContent = item.bookingRef || 'Booking';
   detailGrid.innerHTML = [
@@ -692,7 +751,9 @@ function openBookingDetails(id) {
 
 function closeBookingDetails() {
   if (detailModal.hidden) return;
-  if (auth.currentUser && ((opsDirty&&!opsBusy)||(portalDirty&&!portalBusy)||(staffTaskDirty&&!staffTaskBusy)) && !window.confirm('Discard unsaved trip plan, portal or staff task changes?')) return;
+  if(auth.currentUser&&crmBusy)return;
+  if (auth.currentUser && (crmDirty||(opsDirty&&!opsBusy)||(portalDirty&&!portalBusy)||(staffTaskDirty&&!staffTaskBusy)) && !window.confirm('Discard unsaved follow-up, trip plan, portal or staff task changes?')) return;
+  loadCrmFields(null);
   staffTaskDirty=false;staffTaskPanel.open=false;staffEl('staffTaskInstructions').value='';staffEl('staffTaskTitle').value='';clearNotice(staffAssignNotice);
   portalDirty=false;portalPanel.open=false;portalInstructions.value='';portalExpiry.value='';
   document.getElementById('portalPreview').replaceChildren();document.getElementById('portalLinkText').textContent='';clearNotice(portalNotice);
@@ -1386,6 +1447,7 @@ async function loadBookings(append = false) {
         nextActionHint.textContent = nextActionFor(refreshedSelected);
         renderStatusHistory(refreshedSelected);
         renderPayments(refreshedSelected);
+        if(!crmDirty&&!crmBusy)loadCrmFields(refreshedSelected);
         if(!opsDirty&&!opsBusy)loadOperationsFields(refreshedSelected);
         else renderOperationsCosts(refreshedSelected);
         if(!portalDirty&&!portalBusy)loadPortalFields(refreshedSelected);else renderPortalPreview(refreshedSelected);
@@ -1429,6 +1491,9 @@ loginForm.addEventListener('submit', async event => {
   }
 });
 
+crmFilter.addEventListener('change',renderBookings);
+crmFieldIds.forEach(id=>crmEl(id).addEventListener('input',()=>{crmDirty=true;}));
+crmEl('crmSave').addEventListener('click',saveCrmFollowup);
 logoutBtn.addEventListener('click', () => signOut(auth));
 document.getElementById('refreshBtn').addEventListener('click', () => loadBookings(false));
 loadMoreBtn.addEventListener('click', () => loadBookings(true));
@@ -1522,6 +1587,7 @@ document.getElementById('clearFilters').addEventListener('click', () => {
   statusFilter.value = 'All';
   paymentFilter.value = 'All';
   opsFilter.value = 'All';
+  crmFilter.value = 'All';
   renderBookings();
 });
 
@@ -1532,6 +1598,8 @@ onAuthStateChanged(auth, async user => {
     logoutBtn.hidden = true;
     adminEmail.textContent = '';
     bookings = [];
+    crmFilter.value='All';
+    renderCrmSummary();
     resetAnalytics();
     resetResources();
     resetStaff();

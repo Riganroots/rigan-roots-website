@@ -4,11 +4,11 @@
   const PROPERTY_PRIVACY_APPROVED = true; // Owner confirmed the GA4 privacy setup.
   const MEASUREMENT_ID = 'G-0064L0NFLH';
   const sourceMedia = Object.freeze({instagram:['organic_social','paid_social'],facebook:['organic_social','paid_social'],tiktok:['organic_social','paid_social'],linkedin:['organic_social','paid_social'],google:['organic','cpc'],newsletter:['email'],partner:['referral']});
-  const campaigns = Object.freeze({'always-on':'Always on','spring-nepal':'Spring Nepal','autumn-nepal':'Autumn Nepal','private-journeys':'Private journeys','signature-experiences':'Signature experiences','travel-journal':'Travel journal'});
-  const landingPages=Object.freeze({'/':'Homepage','/experiences/':'All experiences','/regions/':'Destinations','/journal/':'Travel journal','/journal/de/':'German travel journal','/journal/ja/':'Japanese travel journal','/plan/':'Plan your trip','/experiences/detail/?experience=live-like-a-nepali':'Live Like a Nepali','/experiences/detail/?experience=women-guided-trek':'Women Guided Trek','/experiences/detail/?experience=marriage-in-nepal':'Marriage in Nepal','/regions/detail/?region=kathmandu-valley':'Kathmandu Valley','/regions/detail/?region=pokhara-annapurna':'Pokhara & Annapurna'});
+  const campaigns = Object.freeze({'always-on':'Always on','spring-nepal':'Spring Nepal','autumn-nepal':'Autumn Nepal','private-journeys':'Private journeys','signature-experiences':'Signature experiences','travel-journal':'Travel journal','trade-partnerships':'Trade partnerships'});
+  const landingPages=Object.freeze({'/':'Homepage','/experiences/':'All experiences','/regions/':'Destinations','/journal/':'Travel journal','/journal/de/':'German travel journal','/journal/ja/':'Japanese travel journal','/plan/':'Plan your trip','/partners/':'Travel trade partnerships','/partners/de/':'Travel trade partnerships DE','/partners/ja/':'Travel trade partnerships JA','/experiences/detail/?experience=live-like-a-nepali':'Live Like a Nepali','/experiences/detail/?experience=women-guided-trek':'Women Guided Trek','/experiences/detail/?experience=marriage-in-nepal':'Marriage in Nepal','/regions/detail/?region=kathmandu-valley':'Kathmandu Valley','/regions/detail/?region=pokhara-annapurna':'Pokhara & Annapurna'});
   window.RiganMarketingConfig=Object.freeze({ready:PROPERTY_PRIVACY_APPROVED,measurementId:MEASUREMENT_ID,sourceMedia,campaigns,landingPages});
   const path=window.location.pathname.replace(/index\.html$/,'');
-  const publicPages=Object.freeze({'/':'Home','/experiences/':'Experiences','/experiences/detail/':'Experience guide','/regions/':'Destinations','/regions/detail/':'Destination guide','/about/':'Our story','/work-with-us/':'Work with us','/plan/':'Plan trip','/contact/':'Contact','/booking/':'Booking request','/privacy/':'Privacy','/gallery/':'Guest gallery','/journal/':'Journal','/journal/de/':'Journal DE','/journal/ja/':'Journal JA','/journal/article/':'Journal article','/journal/first-nepal-journey/':'First Nepal journey','/journal/de/first-nepal-journey/':'First Nepal journey DE','/journal/ja/first-nepal-journey/':'First Nepal journey JA','/journal/kathmandu-cultural-journey/':'Kathmandu cultural journey','/journal/de/kathmandu-cultural-journey/':'Kathmandu cultural journey DE','/journal/ja/kathmandu-cultural-journey/':'Kathmandu cultural journey JA'});
+  const publicPages=Object.freeze({'/':'Home','/experiences/':'Experiences','/experiences/detail/':'Experience guide','/regions/':'Destinations','/regions/detail/':'Destination guide','/about/':'Our story','/work-with-us/':'Work with us','/plan/':'Plan trip','/contact/':'Contact','/booking/':'Booking request','/privacy/':'Privacy','/gallery/':'Guest gallery','/partners/':'Travel trade partnerships','/partners/de/':'Travel trade partnerships DE','/partners/ja/':'Travel trade partnerships JA','/journal/':'Journal','/journal/de/':'Journal DE','/journal/ja/':'Journal JA','/journal/article/':'Journal article','/journal/first-nepal-journey/':'First Nepal journey','/journal/de/first-nepal-journey/':'First Nepal journey DE','/journal/ja/first-nepal-journey/':'First Nepal journey JA','/journal/kathmandu-cultural-journey/':'Kathmandu cultural journey','/journal/de/kathmandu-cultural-journey/':'Kathmandu cultural journey DE','/journal/ja/kathmandu-cultural-journey/':'Kathmandu cultural journey JA'});
   // A strict public path allowlist prevents telemetry on all private or unknown pages.
   if(!Object.hasOwn(publicPages,path)||!['riganrootsroutes.com','www.riganrootsroutes.com'].includes(location.hostname))return;
   const disableKey='ga-disable-'+MEASUREMENT_ID;
@@ -64,7 +64,7 @@
     track('page_view');emitItem();
     const script=document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(MEASUREMENT_ID);document.head.appendChild(script);
   }
-  const eventTypes=new Set(['page_view','travel_item_view','whatsapp_click','plan_trip_click','booking_cta_click','booking_handoff','enquiry_form_submit','generate_lead','language_change']);
+  const eventTypes=new Set(['page_view','travel_item_view','whatsapp_click','plan_trip_click','booking_cta_click','booking_handoff','enquiry_form_submit','partner_enquiry_submit','company_profile_click','generate_lead','language_change']);
   function track(name){
     if(choice!=='allow'||!started||!eventTypes.has(name))return false;
     if(name==='generate_lead'&&path!=='/booking/')return false;
@@ -72,6 +72,7 @@
     if(item){safe.item_type=item.type;safe.item_id=item.id;}
     if(name==='generate_lead')safe.lead_type='booking_request';
     if(name==='enquiry_form_submit')safe.lead_type='form_attempt';
+    if(name==='partner_enquiry_submit')safe.lead_type='partner_form_attempt';
     try{window.gtag('event',name,safe);return true;}catch{return false;}
   }
   function emitItem(){if(item&&!viewed&&track('travel_item_view'))viewed=true;}
@@ -147,10 +148,13 @@
     if(href.hostname==='wa.me'||href.hostname==='api.whatsapp.com'||href.hostname==='www.whatsapp.com')track('whatsapp_click');
     else if(href.origin===location.origin&&href.pathname==='/plan/')track('plan_trip_click');
     else if(href.origin===location.origin&&href.pathname==='/booking/')track('booking_cta_click');
+    else if(href.origin===location.origin&&href.pathname==='/partners/rigan-company-profile.pdf')track('company_profile_click');
   });
   document.addEventListener('submit',event=>{
-    if(!(event.target instanceof HTMLFormElement)||!['/plan/','/contact/'].includes(path))return;
+    if(!(event.target instanceof HTMLFormElement))return;
+    const partner=['/partners/','/partners/de/','/partners/ja/'].includes(path)&&event.target.id==='partnerEnquiryForm';
+    if(!partner&&!['/plan/','/contact/'].includes(path))return;
     let action;try{action=new URL(event.target.getAttribute('action')||'',location.origin);}catch{return;}
-    if(action.origin==='https://formspree.io'&&action.pathname==='/f/mbdpwkoz'&&event.target.checkValidity())track('enquiry_form_submit');
+    if(action.origin==='https://formspree.io'&&action.pathname==='/f/mbdpwkoz'&&event.target.checkValidity())track(partner?'partner_enquiry_submit':'enquiry_form_submit');
   });
 })();

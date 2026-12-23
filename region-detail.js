@@ -54,7 +54,13 @@
       document.title = title;
       document.querySelector('meta[name="description"]').content = region.description.slice(0,160);
       const canonical = new URL('/regions/detail/?region=' + encodeURIComponent(region.slug),location.origin).href;
-      document.querySelector('link[rel="canonical"]').href = canonical;
+      let canonicalLink = document.querySelector('link[rel="canonical"]');
+      if (!canonicalLink) {
+        canonicalLink = document.createElement('link');
+        canonicalLink.rel = 'canonical';
+        document.head.append(canonicalLink);
+      }
+      canonicalLink.href = canonical;
       for (const [key,value] of Object.entries({title,description:region.description.slice(0,160),image:new URL(region.photo,location.origin).href,url:canonical})) {
         document.querySelector('meta[property="og:'+key+'"]').content = value;
       }

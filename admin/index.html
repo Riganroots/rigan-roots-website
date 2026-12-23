@@ -146,7 +146,7 @@
           </section>
           <section data-editor-pane="guests" class="workspace-editor-pane">
             <h2 class="workspace-section-title">Guest Stories &amp; Gallery</h2>
-            <p>Add real guest photographs and optional testimonials. Only feature stories with permission. Uploads to ImageKit are public immediately; website changes go live only after publishing.</p>
+            <p>Add real guest photographs and optional testimonials. Only publish stories with permission. <a href="/gallery/" target="_blank" rel="noopener">View the public gallery</a>. Uploads to ImageKit are public immediately; website changes go live only after publishing.</p>
             <div class="admin-editor-grid">
               <label>Choose a guest story<select name="guestSelect" id="guestSelect"></select></label>
               <div><button type="button" class="btn btn-primary btn-small" id="guestAdd">+ Add guest story</button></div>
@@ -170,7 +170,8 @@
                     <img id="guestPhotoPreview" class="admin-photo-preview" alt="Guest photograph preview" hidden>
                   </div>
                 </div>
-                <label class="admin-check"><input type="checkbox" name="guestFeatured"> Show on homepage after publishing</label>
+                <label class="admin-check"><input type="checkbox" name="guestFeatured"> Show on homepage and in gallery after publishing</label>
+                <label class="admin-check"><input type="checkbox" name="guestGallery"> Show in gallery after publishing (homepage optional)</label>
               </div>
               <details class="admin-home-manager"><summary>Optional Japanese and German translations</summary>
                 <p>Use approved translations. Blank fields display the original text.</p>
@@ -738,11 +739,11 @@
   <script src="/experience-data-v2.js"></script>
   <script src="/experience-enrichment-v3.js"></script>
   <script src="/regions-data.js"></script>
-  <script src="/site-content.js?v=guest-stories-20261222"></script>
+  <script src="/site-content.js?v=guest-gallery-1"></script>
   <script src="/translation-defaults.js"></script>
   <script src="/content-localization.js"></script>
-  <script type="module" src="/admin-content.js?v=guest-stories-20261222"></script>
-  <script type="module" src="/admin-workspace.js?v=guest-stories-20261222"></script>
+  <script type="module" src="/admin-content.js?v=guest-gallery-1"></script>
+  <script type="module" src="/admin-workspace.js?v=guest-gallery-1"></script>
   <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=staff-20261221"></script>
   <script type="module" src="/quote-admin.js?v=payments-20261221"></script>

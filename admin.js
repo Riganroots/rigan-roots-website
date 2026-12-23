@@ -34,6 +34,62 @@ import { validUid, ROLES, ROLE_LABELS, CATEGORIES, normalizeProfile, taskSnapsho
 
 import { nepalToday, normalizeFollowup, validateFollowup, followupState, followupMatches } from './crm-followup.js?v=1';
 
+import { leadSource, isManualLead, canEditLead, prepareLead, sourceReport } from './lead-intake.js?v=1';
+const leadEl=id=>document.getElementById(id);
+const leadForm=leadEl('leadForm'),leadPanel=leadEl('leadPanel'),leadFilter=leadEl('leadFilter');
+const leadKeys=['leadSource','fullName','phone','email','contactHandle','experienceName','nationality','travelDate','travellers','specialRequests'];
+let leadEditId='',leadEditRevision=0,leadBusy=false;
+function resetLeadForm(){
+  leadForm.reset();leadEditId='';leadEditRevision=0;
+  leadEl('leadTitle').textContent='Add an enquiry';leadEl('leadSave').textContent='Save enquiry';
+  clearNotice(leadEl('leadNotice'));
+}
+function editManualLead(){
+  const item=selectedBooking();
+  if(!canEditLead(item)||leadBusy)return;
+  closeBookingDetails();if(!detailModal.hidden)return;
+  resetLeadForm();leadEditId=item.id;leadEditRevision=item.leadRevision||0;
+  for(const key of leadKeys)leadForm.elements[key].value=key==='travellers'&&!item[key]?'':item[key]||'';
+  leadEl('leadTitle').textContent='Edit enquiry · '+item.bookingRef;leadEl('leadSave').textContent='Save changes';
+  leadPanel.open=true;leadPanel.scrollIntoView({block:'start'});leadForm.elements.fullName.focus();
+}
+async function saveLead(event){
+  event.preventDefault();const uid=auth.currentUser?.uid;
+  if(!uid||leadBusy||isLoadingBookings)return;
+  const {data,error}=prepareLead(Object.fromEntries(new FormData(leadForm)));
+  if(error){setNotice(leadEl('leadNotice'),error,'error');return;}
+  const editing=leadEditId,revision=leadEditRevision;
+  if(!editing&&!leadEl('leadPermission').checked){setNotice(leadEl('leadNotice'),'Confirm this is a genuine enquiry you are permitted to handle.','error');return;}
+  if(!editing&&bookings.some(b=>b.status!=='Cancelled'&&((data.email&&String(b.email||'').toLowerCase()===data.email.toLowerCase())||(data.phone&&safePhone(b.phone)===safePhone(data.phone))||(data.contactHandle&&b.leadSource===data.leadSource&&String(b.contactHandle||'').toLowerCase()===data.contactHandle.toLowerCase())))&&!window.confirm('A matching contact is already in the loaded bookings. Create a separate enquiry?'))return;
+  const ref=editing?doc(db,'bookings',editing):doc(collection(db,'bookings'));
+  const suffix=Array.from(crypto.getRandomValues(new Uint8Array(3)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const bookingRef='RIG-'+nepalToday().replaceAll('-','')+'-'+suffix;
+  leadBusy=true;const fields=Array.from(leadForm.elements);fields.forEach(el=>el.disabled=true);
+  try{
+    const saved=await runTransaction(db,async tx=>{
+      const snap=await tx.get(ref);
+      if(editing){
+        if(!snap.exists()||!canEditLead(snap.data())||(snap.data().leadRevision||0)!==revision)throw new Error('lead-conflict');
+        const patch={...data,leadRevision:revision+1,updatedAt:serverTimestamp()};
+        tx.update(ref,patch);return {...snap.data(),...patch};
+      }
+      if(snap.exists())throw new Error('lead-conflict');
+      const record={...data,schemaVersion:1,leadRevision:1,bookingRef,status:'New',experienceId:'manual-custom',displayedPrice:'Request Quote',duration:'',location:'Nepal',tripType:'Custom Trip',language:'en',sourceUrl:'',pageUrl:'',consent:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+      tx.set(ref,record);return {...record,createdAt:new Date().toISOString()};
+    });
+    if(auth.currentUser?.uid!==uid)return;
+    const item={...saved,id:ref.id};
+    if(bookings.some(b=>b.id===ref.id))bookings=bookings.map(b=>b.id===ref.id?item:b);else bookings=[item,...bookings];
+    resetLeadForm();renderStats();renderBookings();
+    setNotice(leadEl('leadNotice'),(editing?'Updated ':'Saved ')+item.bookingRef+'. Find it in bookings, then schedule the next follow-up.','success');
+  }catch(error){
+    if(auth.currentUser?.uid===uid)setNotice(leadEl('leadNotice'),error.message==='lead-conflict'?'Enquiry changed elsewhere or is no longer editable. Refresh and open it again.':error.code==='permission-denied'?'Not saved. Confirm updated Firestore rules are deployed and your admin is active.':'Could not save. Check your connection and refresh bookings before trying again.','error');
+  }finally{leadBusy=false;fields.forEach(el=>el.disabled=false);}
+}
+function renderLeadSourceSummary(){
+  const rows=sourceReport(bookings);
+  leadEl('leadSources').textContent=rows.length?rows.map(r=>r.source+': '+r.confirmed+'/'+r.total+' confirmed').join(' · '):'No loaded enquiries yet.';
+}
 const crmEl=id=>document.getElementById(id);
 const crmFilter=crmEl('crmFilter');
 let crmRevision=0, crmDirty=false, crmBusy=false;
@@ -324,9 +380,11 @@ function currentFilteredBookings() {
       item.email,
       item.experienceName,
       item.nationality,
-      item.tripType
+      item.tripType,
+      item.contactHandle,
+      leadSource(item)
     ].join(' ').toLowerCase();
-    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status) && (paymentFilter.value === 'All' || paymentFilter.value === paymentSummary(item).status) && (opsFilter.value === 'All' || opsFilter.value === getPlan(item).status) && followupMatches(item,crmFilter.value,today);
+    return (!search || haystack.includes(search)) && (status === 'All' || item.status === status) && (paymentFilter.value === 'All' || paymentFilter.value === paymentSummary(item).status) && (opsFilter.value === 'All' || opsFilter.value === getPlan(item).status) && followupMatches(item,crmFilter.value,today) && (leadFilter.value==='All'||leadSource(item)===leadFilter.value);
   });
 }
 
@@ -440,6 +498,10 @@ async function updateBookingStatus(id, newStatus, control = null) {
     return true;
   }
 
+  if(isManualLead(booking)&&['Quoted','Confirmed','Paid','Completed'].includes(newStatus)&&(!booking.travelDate||!booking.travellers)){
+    if(control)control.value=previousStatus;
+    setNotice(selectedBookingId===id?detailNotice:dashboardNotice,'Confirm travel date and group size in Edit enquiry before advancing.','error');return false;
+  }
   if (control) control.disabled = true;
   const historyEntry = {
     from: previousStatus,
@@ -596,6 +658,7 @@ function resetAnalytics(){
 
 function renderBookings() {
   renderCrmSummary();
+  renderLeadSourceSummary();
   renderAnalytics();
   if(resourcePanel.open)renderResourceList();
   if(selectedBooking())renderAssignmentHint();
@@ -609,10 +672,10 @@ function renderBookings() {
     const email = String(item.email || '').trim();
     return `
       <tr data-id="${escapeHtml(item.id)}">
-        <td><div class="booking-ref">${escapeHtml(item.bookingRef || '—')}</div><div class="small">${escapeHtml(item.language || 'en')}</div></td>
+        <td><div class="booking-ref">${escapeHtml(item.bookingRef || '—')}</div><div class="small">${escapeHtml(leadSource(item))} · ${escapeHtml(item.language || 'en')}</div></td>
         <td><strong>${escapeHtml(item.fullName || '—')}</strong><div class="small">${escapeHtml(item.nationality || '')}</div><div class="small">${escapeHtml(email)}</div></td>
         <td><strong>${escapeHtml(item.experienceName || '—')}</strong><div class="small">${escapeHtml(item.displayedPrice || 'Request Quote')}</div></td>
-        <td><strong>${escapeHtml(item.travelDate || '—')}</strong><div class="small">${escapeHtml(item.travellers || 0)} traveller(s) • ${escapeHtml(item.tripType || '')}</div></td>
+        <td><strong>${escapeHtml(item.travelDate || '—')}</strong><div class="small">${item.travellers?escapeHtml(item.travellers)+' traveller(s)':'Group size TBD'} • ${escapeHtml(item.tripType || '')}</div></td>
         <td>
           <div>${escapeHtml(item.phone || '—')}</div>
           ${item.phone ? `<a class="whatsapp-link" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}
@@ -704,12 +767,14 @@ function openBookingDetails(id) {
   detailTitle.textContent = item.bookingRef || 'Booking';
   detailGrid.innerHTML = [
     detailItem('Traveller', item.fullName),
+    detailItem('Enquiry source', leadSource(item)),
+    detailItem('Social / other contact', item.contactHandle),
     detailItem('Nationality', item.nationality),
     detailItem('Phone / WhatsApp', item.phone),
     detailItem('Email', item.email),
     detailItem('Experience', item.experienceName),
     detailItem('Travel date', item.travelDate),
-    detailItem('Travellers', item.travellers),
+    detailItem('Travellers', item.travellers || 'To be confirmed'),
     detailItem('Trip type', item.tripType),
     detailItem('Preferred contact', item.preferredContact),
     detailItem('Displayed price', item.displayedPrice || 'Request Quote'),
@@ -723,6 +788,7 @@ function openBookingDetails(id) {
   const safeSource = safeAdminSource(item.sourceUrl);
   if (safeSource) links.push(`<a class="btn btn-outline btn-small" href="${escapeHtml(safeSource)}" target="_blank" rel="noopener noreferrer">Source page</a>`);
   detailActions.innerHTML = links.join('');
+  leadEl('leadEdit').hidden=!canEditLead(item);
 
   detailStatus.value = item.status || 'New';
   nextActionHint.textContent = nextActionFor(item);
@@ -1372,13 +1438,13 @@ function exportCsv() {
     return;
   }
   const headers = [
-    'Booking Ref','Status','Traveller','Nationality','Phone','Email','Experience','Travel Date','Travellers','Trip Type','Preferred Contact','Quoted Amount','Currency','Payment Record Status','Net Received','Outstanding','Overpayment','Ledger Currency','Operations Status','Departure','End Date','Guide / Host','Driver / Transport','Accommodation','Checklist Completed','Supplier Costs by Currency','Planned Margin','Quote Less Actual Costs','Margin Currency','Special Requests','Internal Notes','Created'
+    'Booking Ref','Enquiry source','Status','Traveller','Nationality','Phone','Email','Experience','Travel Date','Travellers','Trip Type','Preferred Contact','Quoted Amount','Currency','Payment Record Status','Net Received','Outstanding','Overpayment','Ledger Currency','Operations Status','Departure','End Date','Guide / Host','Driver / Transport','Accommodation','Checklist Completed','Supplier Costs by Currency','Planned Margin','Quote Less Actual Costs','Margin Currency','Special Requests','Internal Notes','Created'
   ];
   const lines = [headers.map(csvCell).join(',')];
   filtered.forEach(item => {
     const p=paymentSummary(item),o=getPlan(item),cost=costSummary(item,o);
     lines.push([
-      item.bookingRef,item.status,item.fullName,item.nationality,item.phone,item.email,item.experienceName,item.travelDate,item.travellers,item.tripType,item.preferredContact,item.quotedAmount ?? '',item.quotedCurrency || '',p.status,p.entries.length?p.net/100:'',p.entries.length&&p.balance!==null?p.balance/100:'',p.entries.length?p.credit/100:'',p.entries.length?p.currency:'',o.status,item.tripOperations?.departure||'',o.endDate,o.guide,o.driver,o.hotel,(o.checks?.length||0)+'/'+CHECKLIST.length,costExport(item),cost.plannedMargin===null?'':cost.plannedMargin/100,cost.actualMargin===null?'':cost.actualMargin/100,(cost.plannedMargin!==null||cost.actualMargin!==null)?cost.currency:'',item.specialRequests || '',item.internalNotes || '',formatDate(item.createdAt)
+      item.bookingRef,leadSource(item),item.status,item.fullName,item.nationality,item.phone,item.email,item.experienceName,item.travelDate,item.travellers,item.tripType,item.preferredContact,item.quotedAmount ?? '',item.quotedCurrency || '',p.status,p.entries.length?p.net/100:'',p.entries.length&&p.balance!==null?p.balance/100:'',p.entries.length?p.credit/100:'',p.entries.length?p.currency:'',o.status,item.tripOperations?.departure||'',o.endDate,o.guide,o.driver,o.hotel,(o.checks?.length||0)+'/'+CHECKLIST.length,costExport(item),cost.plannedMargin===null?'':cost.plannedMargin/100,cost.actualMargin===null?'':cost.actualMargin/100,(cost.plannedMargin!==null||cost.actualMargin!==null)?cost.currency:'',item.specialRequests || '',item.internalNotes || '',formatDate(item.createdAt)
     ].map(csvCell).join(','));
   });
   const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -1393,7 +1459,7 @@ function exportCsv() {
 }
 
 async function loadBookings(append = false) {
-  if (isLoadingBookings) return;
+  if (isLoadingBookings || leadBusy) return;
   isLoadingBookings = true;
   const requestUid=auth.currentUser?.uid;
   const previousCursor=lastBookingDoc,previousHasMore=hasMoreBookings;
@@ -1491,6 +1557,10 @@ loginForm.addEventListener('submit', async event => {
   }
 });
 
+leadForm.addEventListener('submit',saveLead);
+leadEl('leadReset').addEventListener('click',resetLeadForm);
+leadEl('leadEdit').addEventListener('click',editManualLead);
+leadFilter.addEventListener('change',renderBookings);
 crmFilter.addEventListener('change',renderBookings);
 crmFieldIds.forEach(id=>crmEl(id).addEventListener('input',()=>{crmDirty=true;}));
 crmEl('crmSave').addEventListener('click',saveCrmFollowup);
@@ -1588,6 +1658,7 @@ document.getElementById('clearFilters').addEventListener('click', () => {
   paymentFilter.value = 'All';
   opsFilter.value = 'All';
   crmFilter.value = 'All';
+  leadFilter.value = 'All';
   renderBookings();
 });
 
@@ -1599,6 +1670,7 @@ onAuthStateChanged(auth, async user => {
     adminEmail.textContent = '';
     bookings = [];
     crmFilter.value='All';
+    leadFilter.value='All';resetLeadForm();leadPanel.open=false;renderLeadSourceSummary();
     renderCrmSummary();
     resetAnalytics();
     resetResources();

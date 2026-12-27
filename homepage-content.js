@@ -178,6 +178,8 @@
   function localizeStoryLinks(){
     const lang=(document.documentElement.lang||'en').split('-')[0],copy=storyLinks[lang]||storyLinks.en;
     for (const link of document.querySelectorAll('[data-home-story-link]')) link.textContent=copy[link.dataset.homeStoryLink];
+    const footerLink=document.getElementById('homeGalleryFooterLink');
+    if(footerLink) footerLink.textContent=({en:'Guest gallery',ja:'お客様の写真ギャラリー',de:'Gästegalerie',hi:'अतिथि फोटो गैलरी',es:'Galería de viajeros'})[lang] || 'Guest gallery';
   }
   document.addEventListener('DOMContentLoaded',localizeStoryLinks);
   document.addEventListener('rigan:languagechange',localizeStoryLinks);

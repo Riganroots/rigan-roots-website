@@ -295,10 +295,10 @@
     // Featured cover updates belong to homepage-content.js, which keeps them lazy.
   }
 
-  async function loadPublished() {
+  async function loadPublished(timeout = 1500) {
     try {
       const response = await fetch('https://firestore.googleapis.com/v1/projects/rigan-9d5cc/databases/(default)/documents/siteContent/published', {
-        signal: AbortSignal.timeout(1500)
+        signal: AbortSignal.timeout(timeout)
       });
       if (!response.ok) return null;
       return readPayload((await response.json()).fields?.payload?.stringValue);
@@ -308,7 +308,12 @@
   }
 
   window.riganContent = { photoPosition, imageUrl, readPayload, applyExperiences, experienceFields, packageCategories, regionCategories, listFields, availableId, cleanPackage, cleanDestination, destinationComplete, publishable, publicDestinations, homeBlocks, homeSections, defaultFeatured, cleanHome, featuredIds, validateFeatured, cleanGuestStory, cleanGuestStories, publishedGuestStories, publicGalleryStories, guestStoryLimit, journalLimit, journalLocales, journalFields, cleanJournalArticle, cleanJournal, journalEditionComplete, publicJournal };
-  window.riganContentReady = loadPublished();
+  // Keep static content available immediately. On photo-story pages only, retry
+  // once after a failed fast read; never fetch draft or private content.
+  window.riganContentReady = loadPublished().then(content => {
+    const page = document.body?.dataset.riganPage;
+    return content || (page === 'home' || page === 'guest-gallery' ? loadPublished(4500) : null);
+  });
   document.addEventListener('DOMContentLoaded', async () => {
     if (document.body.dataset.riganPage) applyDesign(await window.riganContentReady);
   });

@@ -344,3 +344,26 @@
     body[data-rigan-page="detail"] .itinerary-tool { flex:1 1 100%; }
   }
 }
+
+/* Related journeys and booking actions: small effects, no layout shift. */
+body[data-rigan-page="detail"] .related-card:focus-within,
+body[data-rigan-page="region-detail"] .destination-experience:focus-within { border-color: var(--rigan-gold); }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body[data-rigan-page="detail"] .related-card,
+  body[data-rigan-page="region-detail"] .destination-experience {
+    transition: transform 230ms ease, box-shadow 230ms ease, border-color 180ms ease;
+  }
+  body[data-rigan-page="detail"] .related-card:hover,
+  body[data-rigan-page="region-detail"] .destination-experience:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px #172d231c;
+  }
+  body[data-rigan-page="detail"] :is(.hero-primary,.hero-secondary,.inquiry-btn,.itinerary-tool,.day-head,.trip-nav-quote),
+  body[data-rigan-page="region-detail"] :is(.destination-primary,.destination-outline) {
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  body[data-rigan-page="detail"] :is(.hero-primary,.inquiry-btn,.trip-nav-quote):hover,
+  body[data-rigan-page="region-detail"] .destination-primary:hover {
+    box-shadow: 0 4px 12px #172d2326;
+  }
+}

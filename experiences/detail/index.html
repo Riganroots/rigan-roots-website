@@ -1293,8 +1293,8 @@
 <script defer src="/analytics.js?v=marketing-1"></script>
 <!-- MULTILINGUAL SUPPORT -->
 <link rel="stylesheet" href="/i18n.css">
-<script src="/translation-defaults.js?v=1" defer></script>
-<script src="/content-localization.js?v=1" defer></script>
+<script src="/catalog-media.js?v=1" defer></script>
+<script src="/content-localization.js?v=lazy-defaults-1" defer></script>
 <script src="/i18n.js?v=translations-20261222" defer></script>
 <script src="/experience-localizer.js?v=translations-20261222" defer></script>
 <script defer src="/booking-link.js?v=marketing-1"></script>
@@ -2387,11 +2387,12 @@ Please send me more information about availability, itinerary, inclusions, and p
       const sideImages = gallery.slice(1).map(function (image, index) {
         return `
           <img
+            ${window.RiganCatalogMedia.attrs(image, "(max-width: 740px) 48vw, 33vw")}
             src="${escapeHTML(image)}"
             alt="${escapeHTML(selected.name)} — photo ${index + 2}"
             loading="lazy"
             decoding="async"
-            onerror="this.remove()"
+            onerror="window.RiganCatalogMedia.recover(this, 'remove')"
           >
         `;
       }).join("");
@@ -2403,7 +2404,7 @@ Please send me more information about availability, itinerary, inclusions, and p
           alt="${escapeHTML(selected.imageAlt || selected.name)}"
           loading="lazy"
           decoding="async"
-          onerror="this.src='${fallbackImage}'"
+          onerror="window.RiganCatalogMedia.recover(this)"
         >
         ${sideImages ? `<div class="gallery-side">${sideImages}</div>` : ""}
       `;
@@ -2615,10 +2616,11 @@ Please send me more information about availability, itinerary, inclusions, and p
                   href="/experiences/detail/?experience=${relatedSlug}"
                 >
                   <img
+                    ${window.RiganCatalogMedia.attrs(item.image || fallbackImage)}
                     src="${escapeHTML(item.image || fallbackImage)}"
                     alt="${escapeHTML(item.name)}"
                     loading="lazy"
-                    onerror="this.src='${fallbackImage}'"
+                    onerror="window.RiganCatalogMedia.recover(this)"
                    decoding="async">
 
                   <div>
@@ -2902,5 +2904,6 @@ Please send me more information about availability, itinerary, inclusions, and p
 
 </body>
 </html>
+
 
 

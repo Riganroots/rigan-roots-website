@@ -17,7 +17,8 @@
     const url = window.riganContent.imageUrl(item.image);
     if (url) {
       const img = document.createElement('img');
-      img.src = url;
+      img.onerror = () => window.RiganCatalogMedia.recover(img);
+      window.RiganCatalogMedia.assign(img,url);
       img.alt = item.imageAlt || item.name;
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -66,8 +67,11 @@
         document.querySelector('meta[property="og:'+key+'"]').content = value;
       }
       const cover = $('destination-cover');
-      cover.addEventListener('error',()=>{cover.hidden = true;},{once:true});
-      cover.src = schema.imageUrl(region.photo);
+      cover.hidden = false;
+      cover.onerror = () => window.RiganCatalogMedia.recover(cover,'hide');
+      const coverUrl = schema.imageUrl(region.photo);
+      if (coverUrl) window.RiganCatalogMedia.assign(cover,coverUrl,'100vw');
+      else cover.hidden = true;
       // Existing library covers may be illustrative; avoid claiming an unverified subject.
       cover.alt = '';
       for (const [key,value] of Object.entries({name:region.name,category:region.type,duration:region.duration,season:region.season,'best-for':region.bestFor,description:region.description,story:region.story})) put('destination-'+key,value);
@@ -114,4 +118,5 @@
   document.addEventListener('DOMContentLoaded',render);
   document.addEventListener('rigan:languagechange',render);
 })();
+
 

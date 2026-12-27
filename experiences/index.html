@@ -1274,8 +1274,8 @@
 <script defer src="/analytics.js?v=marketing-1"></script>
 <!-- MULTILINGUAL SUPPORT -->
 <link rel="stylesheet" href="/i18n.css">
-<script src="/translation-defaults.js?v=1" defer></script>
-<script src="/content-localization.js?v=1" defer></script>
+<script src="/catalog-media.js?v=1" defer></script>
+<script src="/content-localization.js?v=lazy-defaults-1" defer></script>
 <script src="/i18n.js?v=translations-20261222" defer></script>
 
 <!-- SEO PAGE SCHEMA -->
@@ -2093,9 +2093,10 @@ Please send me more information about availability, itinerary, inclusions, and p
               >
                 <img
                   loading="lazy"
+                  ${window.RiganCatalogMedia.attrs(image)}
                   src="${safeImage}"
                   alt="${escapeHTML(item.imageAlt || item.name)}"
-                  onerror="this.src='/assets/images/hero-boudhanath.webp';"
+                  onerror="window.RiganCatalogMedia.recover(this)"
                  decoding="async">
 
                 <span class="card-category">
@@ -2358,4 +2359,5 @@ Please send me more information about availability, itinerary, inclusions, and p
 
 </body>
 </html>
+
 

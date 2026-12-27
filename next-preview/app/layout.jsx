@@ -1,3 +1,4 @@
+import "./journey-preview.css";
 import "./catalog-preview.css";
 export const metadata = {
   title: "Rigan Roots & Routes | Next.js development preview",
@@ -10,7 +11,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <link rel="preload" as="image" href="/assets/images/treks/poon-hill.webp" fetchPriority="high" />
         <link rel="preload" as="font" href="/assets/fonts/cormorant-garamond-latin-ad07f7e30e.woff2" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href="/styles/rigan-design.css" />
         <link rel="stylesheet" href="/styles/home.css" />

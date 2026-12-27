@@ -28,6 +28,8 @@ for (const folder of ["app", "components", "lib"]) {
 }
 for (const path of wanted) await copy(join(source, path), join(preview, "public", path));
 console.log("Prepared", wanted.size, "local assets for the static preview.");
+const {buildResponsiveImages}=await import("./build-responsive-images.mjs");
+await buildResponsiveImages(source,preview,wanted);
 
 // Keep the summary derived from the canonical built-in catalog; do not send
 // the full itineraries to the homepage. Download only for an alternate featured ID.

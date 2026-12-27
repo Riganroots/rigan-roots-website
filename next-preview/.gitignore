@@ -8,3 +8,5 @@ lib/generated-catalog.json
 
 lib/generated-journal.json
 lib/generated-contact.json
+
+lib/generated-admin-preview.json

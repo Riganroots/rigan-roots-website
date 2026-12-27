@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const preview = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = resolve(preview, "..");
-const stylesheetNames = ["rigan-design.css", "home.css", "rigan-catalog.css"];
+const stylesheetNames = ["rigan-design.css", "home.css", "i18n.css", "rigan-catalog.css"];
 const wanted = new Set(["assets/fonts/Cormorant-Garamond-OFL.txt", "assets/fonts/Manrope-OFL.txt"]);
 async function copy(from, to) {
   await mkdir(dirname(to), { recursive: true });
@@ -44,3 +44,5 @@ const result=join(preview,"public/preview-data/experience-summary.json");
 await mkdir(dirname(result),{recursive:true});
 await writeFile(result,JSON.stringify(summary));
 await copy(join(source,"assets/images/hero-boudhanath.webp"),join(preview,"public/assets/images/hero-boudhanath.webp"));
+
+await import("./build-preview-locales.mjs");

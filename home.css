@@ -424,3 +424,27 @@ html:lang(ja) .home-page .hero-content>p { line-height:1.85; }
 .home-page .editorial-feature-image{position:relative;isolation:isolate;overflow:hidden}
 .home-page .home-lazy-photo{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;pointer-events:none;z-index:-2}
 .home-page .editorial-feature-image>.home-lazy-photo,.home-page .testimonial-photo>.home-lazy-photo{z-index:0}
+
+/* Modern visual rhythm. The admin-controlled images and text remain unchanged. */
+.home-page { --section-pad: clamp(56px,7vw,96px); }
+.home-page .rigan-header { border-radius: var(--rigan-radius); box-shadow: 0 8px 28px #10271b20; }
+.home-page .rigan-nav-links a,.home-page .rigan-menu-toggle { border-radius: 8px; }
+.home-page .hero .btn,.home-page .home-final .btn { border-radius: 8px; }
+.home-page .journey-finder-panel { border-radius: var(--rigan-radius-lg); box-shadow: var(--rigan-shadow); }
+.home-page .journey-finder-form :is(select,button),.home-page .home-search-fields :is(input,button) { border-radius: 8px; }
+.home-page .home-section-row { gap: 12px 24px; }
+.home-page .editorial-feature-image { border-radius: var(--rigan-radius-lg); }
+.home-page .home-guests { background: var(--rigan-paper); }
+.home-page .home-guest-card { background: var(--rigan-cream); border: 1px solid var(--rigan-line); border-radius: var(--rigan-radius); overflow: hidden; }
+.home-page .home-guest-frame { border-radius: 0; aspect-ratio: 4/3; }
+.home-page .home-guest-frame img { object-fit: contain; background: var(--rigan-cream); }
+.home-page .home-guest-card figcaption { margin: 0; padding: clamp(16px,2vw,24px); gap: 8px; }
+.home-page .home-guest-card .guest-destination { color: var(--rigan-gold); font-weight: 700; }
+.home-page .home-guest-card figcaption p { line-height: 1.65; }
+.home-page .home-planning-steps li { border-radius: var(--rigan-radius); background: #ffffff09; }
+@media (max-width: 1199px) { .home-page .rigan-nav-links { border-radius: var(--rigan-radius); } }
+@media (max-width: 700px) {
+  .home-page .hero { padding-bottom: 84px; }
+  .home-page .editorial-feature-image { border-radius: var(--rigan-radius); }
+  .home-page .journey-finder-panel { border-radius: var(--rigan-radius); }
+}

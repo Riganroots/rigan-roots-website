@@ -448,3 +448,53 @@ html:lang(ja) .home-page .hero-content>p { line-height:1.85; }
   .home-page .editorial-feature-image { border-radius: var(--rigan-radius); }
   .home-page .journey-finder-panel { border-radius: var(--rigan-radius); }
 }
+
+/* Photography-led home interactions. Preserve full text and accessible links. */
+.home-page :is(.home-featured-card,.journey-finder-panel):focus-within {
+  border-color: var(--rigan-gold);
+}
+.home-page .home-featured-card :is(a,button):focus-visible {
+  outline-offset: -3px;
+}
+.home-page .home-featured-image:focus-visible {
+  outline: 3px solid var(--rigan-gold-light);
+  outline-offset: -5px;
+}
+.home-page :is(.home-region-strip>a,.editorial-cat,.moment):focus-visible {
+  outline: 3px solid var(--rigan-gold);
+  outline-offset: 3px;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .home-page :is(.home-region-strip>a,.editorial-cat,.moment) > .home-lazy-photo {
+    transition: transform 420ms var(--motion);
+  }
+  .home-page :is(.home-region-strip>a,.editorial-cat,.moment):hover > .home-lazy-photo {
+    transform: scale(1.035);
+  }
+  .home-page :is(.home-region-strip>a,.editorial-cat,.moment) {
+    transition: box-shadow 220ms ease, transform 220ms var(--motion);
+  }
+  .home-page :is(.home-region-strip>a,.editorial-cat,.moment):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px #172d2326;
+  }
+  .home-page :is(.hero .btn,.home-final .btn,.journey-finder-form button,.home-search-fields button) {
+    transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms var(--motion);
+  }
+  .home-page :is(.hero .btn,.home-final .btn,.journey-finder-form button,.home-search-fields button):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px #172d232e;
+  }
+  .home-page :is(.hero .btn,.home-final .btn,.journey-finder-form button,.home-search-fields button):active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+  .home-page .text-link { transition: color 180ms ease, text-underline-offset 180ms ease; }
+  .home-page .text-link:hover { opacity: 1; text-underline-offset: 6px; }
+}
+/* Existing legacy button/image effects must not move on touch or reduced motion. */
+@media (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+  .home-page .btn:is(:hover,:active),
+  .home-page .journey-finder-form button:active,
+  .home-page .home-featured-image:hover img { transform: none; }
+}

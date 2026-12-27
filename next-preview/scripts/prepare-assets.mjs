@@ -46,3 +46,5 @@ await writeFile(result,JSON.stringify(summary));
 await copy(join(source,"assets/images/hero-boudhanath.webp"),join(preview,"public/assets/images/hero-boudhanath.webp"));
 
 await import("./build-preview-locales.mjs");
+
+await import("./build-catalog.mjs");

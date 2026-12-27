@@ -1,4 +1,5 @@
 "use client";
+import "../app/journey-preview.css";
 import {useEffect,useState} from "react";
 import {T,LocaleLink,useLocale} from "./Locale";
 import {readJournal,editionLang,journalPath,articlePath,bodyBlocks,trustedEditorialHref,journalLangs} from "../lib/journal.mjs";

@@ -1,0 +1,17 @@
+{
+  "name": "rigan-next-preview",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {"node": ">=20.9.0"},
+  "scripts": {
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "dev": "npm run prepare:assets && next dev",
+    "build": "npm run prepare:assets && next build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

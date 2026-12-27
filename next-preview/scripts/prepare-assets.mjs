@@ -50,3 +50,5 @@ await import("./build-preview-locales.mjs");
 await import("./build-catalog.mjs");
 
 await import("./build-journal.mjs");
+
+await import("./build-admin-preview.mjs");

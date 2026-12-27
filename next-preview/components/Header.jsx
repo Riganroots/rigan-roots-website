@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { T, LocaleLink, useLocale } from "./Locale";
 import { translate } from "../lib/preview-locales.mjs";
@@ -14,6 +15,7 @@ const links = [
 
 export default function Header() {
   const locale = useLocale();
+  const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const nav = useRef(null);
   const button = useRef(null);
@@ -58,7 +60,7 @@ export default function Header() {
         <div className="rigan-nav-links" id="navLinks">
           {links.map(([label, path]) => (
             <LocaleLink key={path} href={path === "/" ? "/" : live + path}
-              aria-current={path === "/" ? "page" : undefined}
+              aria-current={(path === "/" ? pathname === "/" : pathname.startsWith(path)) ? "page" : undefined}
               className={path === "/plan/" ? "rigan-nav-trip" : undefined}
               onClick={() => setOpen(false)}>{translate(locale,label)}</LocaleLink>
           ))}

@@ -4,8 +4,8 @@ import {english,LANGS,validLang,loadLocale,translate,localizedHref} from "../lib
 import {previewHref} from "../lib/catalog.mjs";
 const LocaleContext=createContext({locale:english,requested:"en",loading:false,failed:false,choose:()=>{}});
 export const useLocale=()=>useContext(LocaleContext).locale;
-export function LocaleProvider({children}){
-  const [locale,setLocale]=useState(english),[requested,setRequested]=useState("en"),[loading,setLoading]=useState(false),[failed,setFailed]=useState(false);
+export function LocaleProvider({children,initialLang}){
+  const [locale,setLocale]=useState(initialLang&&validLang(initialLang)?{...english,lang:initialLang}:english),[requested,setRequested]=useState(initialLang||"en"),[loading,setLoading]=useState(false),[failed,setFailed]=useState(false);
   const request=useRef(0),cache=useRef(new Map([["en",Promise.resolve(english)]]));
   async function choose(lang){
     if(!validLang(lang))return;
@@ -18,14 +18,14 @@ export function LocaleProvider({children}){
     if(!value){setFailed(true);return;}
     setLocale(value);
     try{localStorage.setItem("rigan-language",lang)}catch{}
-    const url=new URL(location.href);if(lang==="en")url.searchParams.delete("lang");else url.searchParams.set("lang",lang);
+    const url=new URL(location.href);if(lang==="en"&&(!initialLang||initialLang==="en"))url.searchParams.delete("lang");else url.searchParams.set("lang",lang);
     history.replaceState(null,"",url.pathname+url.search+url.hash);
   }
   useEffect(()=>{
     const urlLang=new URLSearchParams(location.search).get("lang");
     let saved;try{saved=localStorage.getItem("rigan-language")}catch{}
     const browser=(navigator.language||"en").slice(0,2).toLowerCase();
-    choose(validLang(urlLang)?urlLang:validLang(saved)?saved:validLang(browser)?browser:"en");
+    choose(validLang(urlLang)?urlLang:validLang(initialLang)?initialLang:validLang(saved)?saved:validLang(browser)?browser:"en");
     return ()=>{request.current++;};
   },[]);
   useEffect(()=>{document.documentElement.lang=locale.lang;},[locale.lang]);

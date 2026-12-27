@@ -12,7 +12,7 @@ test("the exported homepage preserves key public content and is not indexed", as
   }
   assert.match(html, /class="rigan-menu-toggle"/);
   assert.match(html, /aria-controls="navLinks"/);
-  assert.match(html, /https:\/\/riganrootsroutes\.com\/plan\/#planForm/);
+  assert.match(html, /href="\/plan\/#planForm"/);
   assert.match(html, /action="\/experiences\/#experience-results"/);
   assert.equal((html.match(/<img[^>]+class="home-lazy-photo"/g) || []).length, 23);
   assert.ok(!html.includes("googletagmanager.com"));

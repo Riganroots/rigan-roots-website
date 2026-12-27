@@ -46,7 +46,7 @@ function packageEntry(entry) {
 }
 function guestStory(entry) {
   const story={photo:safePhoto(entry?.photo,true),alt:text(entry?.alt,180),approved:entry?.approved===true,featured:entry?.featured===true,gallery:entry?.gallery===true};
-  for(const [key,limit] of Object.entries({name:100,destination:120,caption:400,quote:800})) story[key]=text(entry?.[key],limit);
+  for(const [key,limit] of Object.entries({name:100,destination:120,caption:400,quote:800,jaDestination:120,jaCaption:400,jaQuote:800,deDestination:120,deCaption:400,deQuote:800})) story[key]=text(entry?.[key],limit);
   return story;
 }
 export function parsePublished(raw) {

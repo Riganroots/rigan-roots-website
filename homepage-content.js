@@ -6,9 +6,20 @@
     node.replaceChildren(document.createTextNode(lines[0]));
     for (const line of lines.slice(1)) node.append(document.createElement('br'), document.createTextNode(line));
   }
+  // Keep canonical originals in admin content. Versioned copies are only presentation candidates.
+  const localSources = Object.freeze({
+    "/assets/images/adventures/biking-nepal.jpg": "/assets/images/adventures/biking-nepal-home-v1-320.webp 320w, /assets/images/adventures/biking-nepal-home-v1-640.webp 640w, /assets/images/adventures/biking-nepal-home-v1-800.webp 800w, /assets/images/adventures/biking-nepal.jpg 1066w",
+    "/assets/images/culture/cultural-journey.jpg": "/assets/images/culture/cultural-journey-home-v1-320.webp 320w, /assets/images/culture/cultural-journey-home-v1-640.webp 640w, /assets/images/culture/cultural-journey-home-v1-800.webp 800w, /assets/images/culture/cultural-journey.jpg 1600w",
+    "/assets/images/experiences/himalayan-village.jpg": "/assets/images/experiences/himalayan-village-home-v1-320.webp 320w, /assets/images/experiences/himalayan-village-home-v1-640.webp 640w, /assets/images/experiences/himalayan-village-home-v1-800.webp 800w, /assets/images/experiences/himalayan-village.jpg 1600w",
+    "/assets/images/regions/pokhara.jpg": "/assets/images/regions/pokhara-home-v1-320.webp 320w, /assets/images/regions/pokhara-home-v1-640.webp 640w, /assets/images/regions/pokhara-home-v1-800.webp 800w, /assets/images/regions/pokhara.jpg 960w",
+    "/assets/images/regions/shey-phoksundo.jpg": "/assets/images/regions/shey-phoksundo-home-v1-320.webp 320w, /assets/images/regions/shey-phoksundo-home-v1-640.webp 640w, /assets/images/regions/shey-phoksundo-home-v1-800.webp 800w, /assets/images/regions/shey-phoksundo.jpg 1066w",
+    "/assets/images/treks/annapurna-base-camp.jpg": "/assets/images/treks/annapurna-base-camp-home-v1-320.webp 320w, /assets/images/treks/annapurna-base-camp-home-v1-640.webp 640w, /assets/images/treks/annapurna-base-camp-home-v1-800.webp 800w, /assets/images/treks/annapurna-base-camp.jpg 1600w",
+    "/assets/images/treks/everest-view-trek.jpg": "/assets/images/treks/everest-view-trek-home-v1-320.webp 320w, /assets/images/treks/everest-view-trek-home-v1-640.webp 640w, /assets/images/treks/everest-view-trek-home-v1-800.webp 800w, /assets/images/treks/everest-view-trek.jpg 1200w"
+  });
   // Limit responsive transformations to width-only URLs in our ImageKit account.
   // Other approved media URLs retain their exact original transformations.
   function responsiveSources(url) {
+    if (Object.hasOwn(localSources,url)) return localSources[url];
     const match = /^https:\/\/ik\.imagekit\.io\/hl26wgmok\/tr:w-(\d+)(?:,(?:q-\d+|f-auto|fo-auto))*\//.exec(url);
     if (!match) return '';
     const cap = Number(match[1]);
@@ -140,7 +151,10 @@
     const cards=approved.map(story=>{
       const card=document.createElement('figure');card.className='home-guest-card';
       const frame=document.createElement('div');frame.className='home-guest-frame';
-      const image=document.createElement('img');image.src=story.photo;image.alt=story.alt;image.loading='lazy';image.decoding='async';
+      const image=document.createElement('img');image.alt=story.alt;image.loading='lazy';image.decoding='async';
+      const sources=responsiveSources(story.photo);
+      if(sources){image.sizes='(max-width: 580px) 95vw, (max-width: 900px) 48vw, 33vw';image.srcset=sources;}
+      image.src=story.photo;
       frame.append(image);card.append(frame);
       const caption=document.createElement('figcaption');
       const localized=key=>story[lang+key[0].toUpperCase()+key.slice(1)] || story[key];
@@ -238,3 +252,4 @@
     await translateHome();
   });
 })();
+

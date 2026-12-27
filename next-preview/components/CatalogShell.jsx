@@ -1,3 +1,4 @@
+import "../app/catalog-preview.css";
 import Header from "./Header";
 import {Footer,WhatsAppLink} from "./HomeSections";
 import {LocaleProvider,LanguageSwitcher,T} from "./Locale";

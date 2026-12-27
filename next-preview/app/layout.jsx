@@ -1,3 +1,4 @@
+import "./catalog-preview.css";
 export const metadata = {
   title: "Rigan Roots & Routes | Next.js development preview",
   description: "Development preview of the Rigan homepage, focused on private journeys and authentic Nepal experiences.",

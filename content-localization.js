@@ -75,12 +75,15 @@
           return {...window.RiganExperienceLocales[lang],...(window.RiganCompleteExperienceLocales?.[lang] || {})};
         }
         // A missing generated file must not break the existing translations.
-        if (languages.includes(lang) && !window.RiganTranslationDefaults?.[lang]) await script('/translation-defaults.js?v=1');
       }
+      // English never downloads the large Japanese/German defaults. Load them
+      // alongside selected language assets on routes without an eager script.
+      const defaultsReady = languages.includes(lang) && !window.RiganTranslationDefaults?.[lang]
+        ? script('/translation-defaults.js?v=1') : Promise.resolve(true);
       if (!window.RiganExperienceLocales?.[lang]) await script('/experience-locale-'+lang+'.js');
       await script('/experience-locale-'+lang+'-extra.js');
       if (languages.includes(lang)) {
-        await Promise.all([script('/experience-locales-complete.js'),script('/experience-practical-locales.js')]);
+        await Promise.all([defaultsReady,script('/experience-locales-complete.js'),script('/experience-practical-locales.js')]);
         return {...(window.RiganExperienceLocales?.[lang] || {}),...(window.RiganCompleteExperienceLocales?.[lang] || {})};
       }
       return window.RiganExperienceLocales?.[lang] || {};
@@ -151,4 +154,5 @@
   }
   window.RiganTranslations={languages,experienceFields,destinationFields,homeFields,heroFields,cleanEntry,parse,load,bundled,language,phrase,practical,experience,destination,home,hero};
 })();
+
 

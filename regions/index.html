@@ -788,6 +788,16 @@
       background-repeat: no-repeat;
     }
 
+    .region-card-top > .region-card-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+
     .region-card-top::after {
       content: "";
       position: absolute;
@@ -1262,8 +1272,8 @@
 <script defer src="/analytics.js?v=marketing-1"></script>
 <!-- MULTILINGUAL SUPPORT -->
 <link rel="stylesheet" href="/i18n.css">
-<script src="/translation-defaults.js?v=1" defer></script>
-<script src="/content-localization.js?v=1" defer></script>
+<script src="/catalog-media.js?v=1" defer></script>
+<script src="/content-localization.js?v=lazy-defaults-1" defer></script>
 <script src="/i18n.js?v=translations-20261222" defer></script>
 
 <!-- SEO PAGE SCHEMA -->
@@ -1786,10 +1796,11 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
             return `
               <article class="region-card">
 
-                <div
-                  class="region-card-top"
-                  style="background-image: url('${escapeHTML(getRegionImage(region))}');"
-                >
+                <div class="region-card-top">
+                  <img class="region-card-photo" alt="" loading="lazy" decoding="async"
+                    ${window.RiganCatalogMedia.attrs(getRegionImage(region))}
+                    src="${escapeHTML(getRegionImage(region))}"
+                    onerror="window.RiganCatalogMedia.recover(this)">
 
                   <span class="region-type">
                     ${escapeHTML(region.type)}
@@ -1943,5 +1954,6 @@ Please send me a suggested itinerary, estimated price, accommodation options, tr
 
 </body>
 </html>
+
 
 

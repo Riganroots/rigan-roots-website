@@ -431,3 +431,31 @@ body[data-rigan-page] .rigan-editorial-hero img { border-radius: var(--rigan-rad
 @media (max-width: 700px) {
   body[data-rigan-page] .rigan-editorial-hero img { border-radius: var(--rigan-radius); }
 }
+
+/* Editorial micro-interactions: instant keyboard states, subtle desktop motion.
+   No animation dependency, JS listener, or persistent compositor hint. */
+body[data-rigan-page] .rigan-nav-links a:focus-visible {
+  outline: 2px solid var(--rigan-gold);
+  outline-offset: 2px;
+}
+body[data-rigan-page] .rigan-nav-links .rigan-nav-trip:focus-visible {
+  outline-color: var(--rigan-gold);
+}
+body[data-rigan-page] .rigan-menu-toggle:active {
+  background: var(--rigan-cream);
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body[data-rigan-page] .rigan-nav-links a,
+  body[data-rigan-page] .rigan-menu-toggle {
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+  body[data-rigan-page] .rigan-nav-links .rigan-nav-trip:hover {
+    box-shadow: 0 4px 12px #172d2324;
+  }
+  body[data-rigan-page] .rigan-footer a {
+    transition: color 180ms ease;
+  }
+  body[data-rigan-page] .rigan-footer a:hover {
+    color: var(--rigan-gold-light);
+  }
+}

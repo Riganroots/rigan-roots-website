@@ -254,3 +254,53 @@ body[data-rigan-page="regions"] .region-action { border-radius: 8px; }
   .home-page .home-featured-card:hover { border-color: var(--rigan-gold); }
 }
 @media (max-width:700px) { .home-page .home-featured-grid { gap: 22px; } }
+
+/* Card effects are confined to fine-pointer devices. No content moves on touch. */
+.home-page .home-featured-card:focus-within,
+body[data-rigan-page="experiences"] .card:focus-within,
+body[data-rigan-page="regions"] .region-card:focus-within {
+  border-color: var(--rigan-gold);
+}
+body[data-rigan-page="experiences"] .card-image-link:focus-visible {
+  outline: 3px solid var(--rigan-gold-light);
+  outline-offset: -5px;
+  z-index: 1;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .home-page .home-featured-card,
+  body[data-rigan-page="experiences"] .card,
+  body[data-rigan-page="regions"] .region-card {
+    transition: transform 230ms ease, box-shadow 230ms ease, border-color 180ms ease;
+  }
+  .home-page .home-featured-card:hover,
+  body[data-rigan-page="experiences"] .card:hover,
+  body[data-rigan-page="regions"] .region-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px #172d2320;
+    border-color: var(--rigan-gold);
+  }
+  body[data-rigan-page="experiences"] .card-image-link img,
+  body[data-rigan-page="regions"] .region-card-photo {
+    transition: transform 420ms ease;
+  }
+  body[data-rigan-page="experiences"] .card-image-link:hover img,
+  body[data-rigan-page="regions"] .region-card:hover .region-card-photo {
+    transform: scale(1.035);
+  }
+  .home-page .home-featured-enquiry,
+  body[data-rigan-page="experiences"] .card-action,
+  body[data-rigan-page="regions"] .region-action {
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .home-page .home-featured-enquiry:hover,
+  body[data-rigan-page="experiences"] .plan-btn:hover,
+  body[data-rigan-page="regions"] .plan-btn:hover {
+    box-shadow: 0 4px 12px #172d2326;
+  }
+}
+@media (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+  body[data-rigan-page="experiences"] .card-image-link:hover img,
+  body[data-rigan-page="regions"] .region-card:hover .region-card-photo {
+    transform: none;
+  }
+}

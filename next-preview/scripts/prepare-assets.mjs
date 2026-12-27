@@ -48,3 +48,5 @@ await copy(join(source,"assets/images/hero-boudhanath.webp"),join(preview,"publi
 await import("./build-preview-locales.mjs");
 
 await import("./build-catalog.mjs");
+
+await import("./build-journal.mjs");

@@ -1,14 +1,17 @@
 /* Shared public-site palette, navigation, and page components. */
 body[data-rigan-page] {
-  --rigan-forest: #153d2d;
-  --rigan-pine: #24563e;
+  --rigan-forest: #12392b;
+  --rigan-pine: #256044;
   --rigan-ink: #172d23;
-  --rigan-cream: #f7f3e9;
-  --rigan-paper: #fffcf6;
+  --rigan-cream: #f5f1e8;
+  --rigan-paper: #fffdf8;
   --rigan-gold: #835f31;
   --rigan-gold-light: #d6ba84;
-  --rigan-line: #e2d8c6;
-  --rigan-muted: #4d6055;
+  --rigan-line: #dfd8ca;
+  --rigan-muted: #465a50;
+  --rigan-radius: 12px;
+  --rigan-radius-lg: 20px;
+  --rigan-shadow: 0 8px 24px #172d230c;
   --green: var(--rigan-forest);
   --dark: var(--rigan-ink);
   --olive: #b5c68f;
@@ -391,8 +394,8 @@ body[data-rigan-theme="slate"] {
    ordinary non-modal navigation; keyboard focus and escape are managed by runtime. */
 .rigan-navigation { min-width:0; }
 .rigan-brand { min-width:0; }
-.rigan-nav-links a { border-radius:4px; }
-.rigan-menu-toggle { border-radius:4px; }
+.rigan-nav-links a { border-radius:8px; }
+.rigan-menu-toggle { border-radius:8px; }
 @media (max-width:1199px) {
   .rigan-nav-links { max-height:calc(100vh - 76px); max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px)); overscroll-behavior:contain; }
   .rigan-nav-links a { white-space:normal; min-height:48px; overflow-wrap:anywhere; }
@@ -416,4 +419,15 @@ body[data-rigan-theme="slate"] {
   body[data-rigan-page]:has(form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),textarea):focus)
     :is(.floating-whatsapp,.floating,a.whatsapp,.language-switcher) { display:none!important; }
   body[data-rigan-page] form :is(input,select,textarea,button) { scroll-margin-top:100px; scroll-margin-bottom:100px; }
+}
+
+/* Modern editorial shell — public pages only. Keep the existing sticky/menu behavior. */
+body[data-rigan-page] .rigan-header { box-shadow: 0 3px 14px #172d230a; }
+body[data-rigan-page] .rigan-nav-links .rigan-nav-trip { border-radius: 8px; }
+body[data-rigan-page] .rigan-footer { padding-block: clamp(44px,6vw,76px); }
+body[data-rigan-page] .rigan-footer-inner { gap: clamp(24px,4vw,56px); }
+body[data-rigan-page] .rigan-footer :is(p,address) { color: #f5f1e8; }
+body[data-rigan-page] .rigan-editorial-hero img { border-radius: var(--rigan-radius-lg); }
+@media (max-width: 700px) {
+  body[data-rigan-page] .rigan-editorial-hero img { border-radius: var(--rigan-radius); }
 }

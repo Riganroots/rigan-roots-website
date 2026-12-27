@@ -44,3 +44,12 @@ body[data-rigan-page="guest-gallery"] .skip-link { position:fixed; top:8px; left
 body[data-rigan-page="guest-gallery"] .skip-link:focus { transform:none; }
 /* Square frames use more of portrait photographs while keeping every face visible. */
 .guest-gallery-frame { aspect-ratio:1/1; }
+
+/* Guest photos aren't links: no misleading pointer, lift, or face-cropping. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .guest-gallery-card { transition: border-color 200ms ease, box-shadow 200ms ease; }
+  .guest-gallery-card:hover { border-color: var(--rigan-gold); box-shadow: 0 8px 20px #172d2317; }
+  .guest-gallery-action { transition: background-color 180ms ease, box-shadow 180ms ease; }
+  .guest-gallery-action:hover { box-shadow: 0 4px 12px #172d2326; }
+}
+.guest-gallery-action:focus-visible { outline: 2px solid var(--rigan-gold); outline-offset: 4px; }

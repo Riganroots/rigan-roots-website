@@ -2,6 +2,7 @@
 import { createContext, Fragment, useContext, useEffect, useState } from "react";
 import { emptyContent, readPublished, livePhoto, responsiveSources, needsCatalog, featuredCards, LIVE } from "../lib/published-home.mjs";
 
+import localVariants from "../lib/generated-responsive-images.json";
 import { T, LocaleLink, useLocale, localProps } from "./Locale";
 import { translate, translatedField, localizedCard } from "../lib/preview-locales.mjs";
 
@@ -66,13 +67,15 @@ export function PublishedImage({block,override,alt="",fallbackAlt="",src,srcSet,
   const candidate=livePhoto(override||entry?.photo);
   const [failed,setFailed]=useState("");
   const useOverride=candidate&&failed!==candidate;
-  const variants=useOverride?responsiveSources(candidate):srcSet;
+  const [failedOptimization,setFailedOptimization]=useState("");
+  const optimized=!useOverride&&src&&Object.hasOwn(localVariants,src)&&failedOptimization!==src?localVariants[src]:null;
+  const variants=useOverride?responsiveSources(candidate):optimized?.srcSet||srcSet||responsiveSources(src||"");
   if(!useOverride&&!src)return null;
-  return <img {...props} src={useOverride?candidate:src} alt={candidate&&!useOverride?fallbackAlt:alt}
+  return <img {...props} src={useOverride?candidate:optimized?.src||src} alt={candidate&&!useOverride?fallbackAlt:alt}
     loading={loading} decoding={decoding}
     srcSet={variants||undefined} sizes={variants?(sizes||props["data-photo-sizes"]||"100vw"):undefined}
     style={{...style,...(entry?.position?{objectPosition:entry.position}:{})}}
-    onError={()=>{if(useOverride)setFailed(candidate);}}/>;
+    onError={()=>{if(useOverride)setFailed(candidate);else if(optimized)setFailedOptimization(src);}}/>;
 }
 export function FeaturedGrid() {
   const content=usePublished();

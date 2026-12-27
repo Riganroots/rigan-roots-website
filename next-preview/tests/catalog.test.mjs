@@ -28,10 +28,10 @@ test("localized detail honors manual text, preserves edited English fallback, do
  const e=localizedEntry(base,locale,{...emptyCatalog,experiences:{trip:{subtitle:"Edited"}}});
  assert.equal(e.id,"trip");assert.equal(e.name,"Reise");assert.equal(e.subtitle,"Edited");assert.equal(e.itinerary[0].text,"Neu");assert.equal(e.photo,undefined);
 });
-test("legacy catalog queries remain on preview, real quote and map links keep live destinations",()=>{
+test("legacy catalog queries remain on preview, quote selection opens the preview planner and map links keep live destinations",()=>{
  assert.equal(previewHref("https://riganrootsroutes.com/experiences/detail/?experience=trip#itinerary","ja"),"/experiences/detail/?experience=trip&lang=ja#itinerary");
  assert.equal(experienceHref("trip"),"/experiences/detail/?experience=trip");
- assert.equal(previewHref(quoteHref("trip"),"ja"),"https://riganrootsroutes.com/plan/?experience=trip#planForm");
+ assert.equal(previewHref(quoteHref("trip"),"ja"),"/plan/?experience=trip&lang=ja#planForm");
  assert.equal(previewHref("https://external.test/regions/","de"),"https://external.test/regions/");
  assert.match(mapHref({latitude:27,longitude:85}),/27%2C85/);
 });

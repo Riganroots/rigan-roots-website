@@ -31,7 +31,7 @@ The build generates `out/`. The tests verify key homepage headings, links, noind
 
 ## Performance gate and migration plan
 
-React/Next.js is not itself a speed improvement. The current proof of concept's initial JS references total approximately 574 KB uncompressed (178 KB locally gzipped); the exported HTML is approximately 85 KB uncompressed (13 KB gzipped). These are build measurements, not live transfer or loading-time results. Optimize dependencies/client boundaries and measure both versions under the same slow-network conditions before any production switch.
+React/Next.js is not itself a speed improvement. Phase 10 measured the existing HTML homepage against the exported preview. Modern JS references are approximately 40.5 KB gzipped for HTML versus 147.3 KB for Next.js, while responsive WebP copies reduce the preview's default local photo inventory by about 67%. These are static file measurements, not live loading times. See [PERFORMANCE.md](PERFORMANCE.md) for measurement scope, repeatable scripts, and the required browser/staging gate. Keep the live HTML website unchanged until that gate is satisfied.
 
 1. Verify responsive visuals and mobile menu interaction in a real browser.
 2. Homepage language switching and read-only published integration implemented; verify all admin-driven changes in a staging browser.
@@ -71,3 +71,7 @@ The local photo helper checks MIME and file signatures, decodes in the browser, 
 - Existing Firestore rules restrict draft reads and content writes to active administrators; public published documents are separately allowlisted. Existing English and translation editors use revision-checked transactions. These are source inspections, not proof of the deployed rules or authorization behavior.
 - Existing Cloudflare ImageKit Worker restricts origins, checks a Firebase token via Google and verifies the active admin record, bounds the upload body at 5 MB, checks image signatures, keeps the private ImageKit key in the Worker environment, and validates the returned ImageKit URL. Mocked requests test denied origin, missing token, inactive admin, bad signature, oversize body and a simulated successful upload. No actual provider call or Firebase write occurs.
 - Before production integration: verify deployed rules in Firebase Emulator/staging, test unauthorized and authorized uploads with test accounts, confirm secrets are rotated (especially any key previously shared in chat), test concurrency and publication rollback, and perform the browser/mobile/low-bandwidth audit. No live secrets or deployment settings were changed.
+
+## Phase 10 — static performance and regression checks
+
+See [PERFORMANCE.md](PERFORMANCE.md). The seven local photo derivatives are generated with pinned build-only Sharp, and original root assets remain intact. The modern JS inventory is still larger than the HTML version. A real browser is required before assigning performance scores or deciding to replace production.

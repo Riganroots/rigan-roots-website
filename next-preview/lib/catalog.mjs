@@ -73,7 +73,7 @@ export function previewHref(href,lang="en"){
   if(typeof href!=="string")return href;
   try{
     const url=new URL(href,LIVE);
-    if(url.origin!==LIVE||!["/experiences/","/experiences/detail/","/regions/"].includes(url.pathname))return href;
+    if(url.origin!==LIVE||!["/experiences/","/experiences/detail/","/regions/","/regions/detail/","/journal/","/journal/article/","/contact/","/plan/"].includes(url.pathname)&&!/^\/journal\/(?:de\/|ja\/)?(?:best-time-to-visit-nepal\/|first-nepal-journey\/|kathmandu-cultural-journey\/)?$/.test(url.pathname))return href;
     if(lang!=="en")url.searchParams.set("lang",lang);
     return url.pathname+url.search+url.hash;
   }catch{return href}

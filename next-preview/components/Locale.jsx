@@ -1,6 +1,7 @@
 "use client";
 import {createContext,useContext,useEffect,useRef,useState} from "react";
 import {english,LANGS,validLang,loadLocale,translate,localizedHref} from "../lib/preview-locales.mjs";
+import {previewHref} from "../lib/catalog.mjs";
 const LocaleContext=createContext({locale:english,requested:"en",loading:false,failed:false,choose:()=>{}});
 export const useLocale=()=>useContext(LocaleContext).locale;
 export function LocaleProvider({children}){
@@ -38,10 +39,10 @@ export function localProps(locale,props){
 }
 export function LocaleTag({as:Tag,children,...props}){return <Tag {...localProps(useLocale(),props)}>{children}</Tag>}
 export function LocaleLink({href,children,...props}){
-  const locale=useLocale();return <a {...localProps(locale,props)} href={localizedHref(href,locale.lang)}>{children}</a>
+  const locale=useLocale();return <a {...localProps(locale,props)} href={previewHref(localizedHref(href,locale.lang),locale.lang)}>{children}</a>
 }
 export function LocaleForm({children,...props}){
-  const locale=useLocale();return <form {...localProps(locale,props)}>
+  const locale=useLocale();return <form {...localProps(locale,props)} action={previewHref(props.action,locale.lang==="en"?"en":locale.lang)}>
     {locale.lang!=="en"&&<input type="hidden" name="lang" value={locale.lang}/>}
     {children}
   </form>

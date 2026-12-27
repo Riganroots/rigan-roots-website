@@ -11,6 +11,7 @@ function fields(entry,limits){
   for(const [k,max] of Object.entries(limits)){
     const value=entry?.[k];
     if(max==="list"){const list=Array.isArray(value)?value.slice(0,30).map(v=>text(v,300)).filter(Boolean):[];if(list.length)out[k]=list;}
+    else if(max==="itinerary"){const steps=Array.isArray(value)?value.slice(0,60).map(s=>({day:text(Array.isArray(s)?s[0]:s?.day,120),text:text(Array.isArray(s)?s[1]:s?.text,2000)})).filter(s=>s.day):[];if(steps.length)out[k]=steps;}
     else {const val=text(value,max);if(val)out[k]=val;}
   }
   return out;
@@ -20,7 +21,7 @@ export function parseTranslated(raw){
   if(typeof raw!=="string"||raw.length>600000)return out;
   let data;try{data=JSON.parse(raw)}catch{return out}
   out.hero=fields(data?.hero,{heading:120,subtitle:300});
-  for(const [group,limits] of Object.entries({home:{title:180,description:800},experiences:{name:160,subtitle:300,overview:2500,location:160,duration:120,style:160,bestFor:"list"},destinations:{name:160}})){
+  for(const [group,limits] of Object.entries({home:{title:180,description:800},experiences:{name:160,subtitle:300,overview:2500,location:160,duration:120,style:160,season:120,difficulty:120,groupSize:120,accommodation:1500,bestFor:"list",highlights:"list",includes:"list",excludes:"list",packing:"list",goodToKnow:"list",itinerary:"itinerary"},destinations:{name:160,description:2500,duration:120,season:120,bestFor:300,story:2500,travelNotes:1800,mapLabel:160,highlights:"list"}})){
     for(const [id,entry] of Object.entries(data?.[group]||{}))if(permitted(id))out[group][id]=fields(entry,limits);
   }
   return out;

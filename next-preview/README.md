@@ -19,14 +19,14 @@ npm run build
 npm test
 ```
 
-The build generates `out/`. The tests verify key homepage headings, links, noindex metadata, lazy images and local asset references. No analytics or Firebase writes are made by the preview. One credential-free read of the public published document refreshes the bundled English homepage after hydration. Search forms now lead to the preview catalog; plan and contact links lead to the live Rigan website. No data is submitted to a new backend.
+The build generates `out/`. The tests verify key homepage headings, links, noindex metadata, lazy images and local asset references. No analytics or Firebase writes are made by the preview. One credential-free read of the public published document refreshes the bundled English homepage after hydration. Search forms lead to the preview catalog; journal, plan and contact links open preview pages. The final live enquiry handoff uses the original website. No data is submitted to a new backend.
 
 ## Current scope
 
 - English bundled homepage with its existing design, story sections, photos, local fonts and mobile CSS.
 - Twelve server-rendered section components, a reusable Photo component and a React client navigation component.
 - Existing static asset and responsive ImageKit sources; no generated stock photographs or external framework CDN.
-- Live homepage remains the source of truth. English published Firebase homepage overrides, section visibility, signature selection and approved guest stories are now connected read-only; on-demand Japanese, German, Hindi and Spanish homepage switching is implemented; analytics remains pending. The guest gallery link opens the existing live gallery. Experience and region routes now have preview implementations; other routes still link to the live website.
+- Live homepage remains the source of truth. English published Firebase homepage overrides, section visibility, signature selection and approved guest stories are now connected read-only; on-demand Japanese, German, Hindi and Spanish homepage switching is implemented; analytics remains pending. The guest gallery link opens the existing live gallery. Experience, region, journal, contact and plan routes now have preview implementations; other routes still link to the live website.
 - The preview is marked noindex and has not been deployed.
 
 ## Performance gate and migration plan
@@ -35,7 +35,7 @@ React/Next.js is not itself a speed improvement. The current proof of concept's 
 
 1. Verify responsive visuals and mobile menu interaction in a real browser.
 2. Homepage language switching and read-only published integration implemented; verify all admin-driven changes in a staging browser.
-3. Experience and region previews implemented; migrate journal, contact and planning pages next. Verify canonical URLs and multilingual coverage before rollout.
+3. Experience, region, journal, contact and planning previews implemented. Verify canonical URLs and multilingual coverage before rollout.
 4. Migrate admin only after permissions and upload/enquiry flows are covered by tests. Keep current Firebase, ImageKit and Cloudflare architecture.
 5. Run Lighthouse, accessibility, SEO, security and functional regression checks on an isolated staging host. Compare bytes, timings and Core Web Vitals against the optimized HTML site.
 6. Only after owner approval, stage a reversible production rollout. Never route live customer traffic to a partially migrated site.
@@ -50,6 +50,12 @@ The English static export is the initial view. The switcher loads only the selec
 
 ## Phase 7 — experience and destination catalog
 
-The static preview exports /experiences/, /experiences/detail/?experience=ID (also id=ID), and /regions/?region=SLUG, preserving the root site query contracts and region aliases. Lists pre-render from the canonical 47 experiences and 40 regions; selected trip detail loads one JSON record after hydration. The builder reads the existing experience enrichment and destination sources, not a new editor or database. Existing public published edits, new complete custom entries and hidden destinations are read with a bounded, credential-free GET; no Firebase writes. Existing photos (including local repository photo paths) are served from the live site or original ImageKit URLs, with responsive ImageKit sources and fallback space. Quotation requests continue on the live planning page; obsolete bundled prices are not exposed. Routes remain noindex.
+The static preview exports /experiences/, /experiences/detail/?experience=ID (also id=ID), and /regions/?region=SLUG, preserving the root site query contracts and region aliases. Lists pre-render from the canonical 47 experiences and 40 regions; selected trip detail loads one JSON record after hydration. The builder reads the existing experience enrichment and destination sources, not a new editor or database. Existing public published edits, new complete custom entries and hidden destinations are read with a bounded, credential-free GET; no Firebase writes. Existing photos (including local repository photo paths) are served from the live site or original ImageKit URLs, with responsive ImageKit sources and fallback space. Quotation links open the preview journey planner, with the final handoff to the live planning page. Obsolete bundled prices are not exposed. Routes remain noindex.
 
 Localized detail bundles are fetched only for the selected trip and language. Japanese/German public edits override bundled copy; existing practical translations and English fallback remain in use when existing sources do not translate a field. Hindi/Spanish destination and detailed trip coverage is incomplete in the original sources. No machine-translated admin text is invented. Print opens the browser print dialog (including itinerary steps); a dedicated downloadable branded PDF, embedded maps, full legacy search parity, and actual browser/mobile and slow-network tests remain pending. Query-based details are client-rendered in this static preview, so production SEO rendering is not yet ready.
+
+## Phase 8 — journal, contact and journey planning
+
+The build reads the three existing editorial guides in English, German and Japanese directly from their canonical root HTML sources. Nine full articles and three journal hubs are exported at their original paths, plus /journal/article/?article=ID for public dashboard articles. The existing /regions/detail/?region=SLUG alias is also exported. Approved and visible dashboard posts are fetched from the public published document only; entries with incomplete enabled editions or unapproved/external covers are excluded. CMS body text is rendered as text and optional headings, not arbitrary HTML. The Hindi and Spanish interface is translated; the journal falls back to English where the original edition is unavailable.
+
+The preview contact page uses existing public contact settings from site-config.js; the preview journey planner uses the current catalog and published edits. No personal details are collected in the preview. The final live enquiry link deliberately forwards only validated experience/region IDs and language to the original /plan/ form; contact enquiries open the original /contact/ form. Formspree, WhatsApp enquiry behavior, booking approval and deposits remain on the live site without modifications. Final production form migration and end-to-end submissions must be tested separately in an approved staging environment. All preview routes are noindex; no live traffic is redirected. The home hero preload is no longer applied to every route.

@@ -1,4 +1,5 @@
 "use client";
+import "../app/journey-preview.css";
 import {useEffect,useMemo,useState} from "react";
 import {T,LocaleLink,useLocale} from "./Locale";
 import {translate} from "../lib/preview-locales.mjs";

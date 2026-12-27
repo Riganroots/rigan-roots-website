@@ -13,6 +13,7 @@ export default function RootLayout({ children }) {
         <link rel="preload" as="font" href="/assets/fonts/cormorant-garamond-latin-ad07f7e30e.woff2" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href="/styles/rigan-design.css" />
         <link rel="stylesheet" href="/styles/home.css" />
+        <link rel="stylesheet" href="/styles/i18n.css" />
         <link rel="stylesheet" href="/styles/rigan-catalog.css" />
       </head>
       <body className="home-page" data-rigan-page="home">{children}</body>

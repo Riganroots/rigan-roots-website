@@ -3,7 +3,7 @@
 body[data-rigan-page] {
   --catalog-display:"Cormorant Garamond","Palatino Linotype",Georgia,serif;
   --catalog-body:Manrope,system-ui,sans-serif;
-  --catalog-radius:4px;
+  --catalog-radius:var(--rigan-radius,12px);
 }
 html:lang(ja) body[data-rigan-page] {
   --catalog-display:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
@@ -233,3 +233,24 @@ html:lang(ja) body[data-rigan-page] :is(.card-body h3,.region-name,.home-region-
   body[data-rigan-page] :is(.card,.region-card,.card-image-link img,.card-action,.region-action) { transition:none; }
   body[data-rigan-page="experiences"] .card-image-link:hover img { transform:none; }
 }
+
+/* Consistent card geometry and editorial spacing, independent of uploaded photo sizes. */
+.home-page .home-featured-card { background: var(--rigan-paper); border: 1px solid var(--rigan-line); border-radius: var(--catalog-radius); overflow: hidden; }
+.home-page .home-featured-image { border-radius: 0; }
+.home-page .home-featured-copy { padding: clamp(18px,2vw,26px); }
+.home-page .home-featured-enquiry { border-radius: 8px; }
+body[data-rigan-page="experiences"] .card,
+body[data-rigan-page="regions"] .region-card { box-shadow: var(--rigan-shadow); }
+body[data-rigan-page="experiences"] .card-body h3,
+body[data-rigan-page="regions"] .region-name { text-wrap: balance; }
+body[data-rigan-page="experiences"] :is(.card-category,.card-badge),
+body[data-rigan-page="regions"] .region-type { border-radius: 6px; }
+body[data-rigan-page="experiences"] .meta span,
+body[data-rigan-page="regions"] .region-tag { border-radius: 6px; }
+body[data-rigan-page="experiences"] .card-action,
+body[data-rigan-page="regions"] .region-action { border-radius: 8px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .home-page .home-featured-card { transition: border-color .18s ease; }
+  .home-page .home-featured-card:hover { border-color: var(--rigan-gold); }
+}
+@media (max-width:700px) { .home-page .home-featured-grid { gap: 22px; } }

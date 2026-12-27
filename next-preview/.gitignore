@@ -3,3 +3,12 @@ node_modules/
 out/
 public/
 audit-local.json
+
+lib/generated-catalog.json
+
+lib/generated-journal.json
+lib/generated-contact.json
+
+lib/generated-admin-preview.json
+
+lib/generated-responsive-images.json

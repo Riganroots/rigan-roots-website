@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+
+import { T, LocaleLink, useLocale } from "./Locale";
+import { translate } from "../lib/preview-locales.mjs";
 
 const live = "https://riganrootsroutes.com";
 const links = [
@@ -10,6 +14,8 @@ const links = [
 ];
 
 export default function Header() {
+  const locale = useLocale();
+  const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const nav = useRef(null);
   const button = useRef(null);
@@ -36,27 +42,27 @@ export default function Header() {
 
   return (
     <header className="rigan-header">
-      <nav className="rigan-navigation" aria-label="Main navigation" ref={nav}
+      <nav className="rigan-navigation" aria-label={translate(locale,"Main navigation")} ref={nav}
         onBlur={(event) => {
           if (event.relatedTarget && !nav.current?.contains(event.relatedTarget)) setOpen(false);
         }}>
-        <a className="rigan-brand" href="/" aria-label="Rigan Roots & Routes home">
+        <LocaleLink className="rigan-brand" href="/" aria-label="Rigan Roots & Routes home">
           <img src="/assets/images/brand/logo-nav-9db394534.webp" width={42} height={43} alt="" />
           <span>Rigan Roots <span>&amp; Routes</span></span>
-        </a>
+        </LocaleLink>
         <button className="rigan-menu-toggle" id="menuBtn" ref={button} type="button"
           aria-controls="navLinks" aria-expanded={open}
-          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={translate(locale,open ? "Close navigation menu" : "Open navigation menu")}
           onClick={() => setOpen(!open)}>
           <span className="rigan-menu-icon" aria-hidden="true" />
-          <span aria-hidden="true">Menu</span>
+          <span aria-hidden="true"><T>Menu</T></span>
         </button>
         <div className="rigan-nav-links" id="navLinks">
           {links.map(([label, path]) => (
-            <a key={path} href={path === "/" ? "/" : live + path}
-              aria-current={path === "/" ? "page" : undefined}
+            <LocaleLink key={path} href={path === "/" ? "/" : live + path}
+              aria-current={(path === "/" ? pathname === "/" : pathname.startsWith(path)) ? "page" : undefined}
               className={path === "/plan/" ? "rigan-nav-trip" : undefined}
-              onClick={() => setOpen(false)}>{label}</a>
+              onClick={() => setOpen(false)}>{translate(locale,label)}</LocaleLink>
           ))}
         </div>
       </nav>

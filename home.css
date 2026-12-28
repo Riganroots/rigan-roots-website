@@ -498,3 +498,34 @@ html:lang(ja) .home-page .hero-content>p { line-height:1.85; }
   .home-page .journey-finder-form button:active,
   .home-page .home-featured-image:hover img { transform: none; }
 }
+
+/* Modern editorial arrival: subtle movement only; content and photos are
+   visible at every frame, even without JS or support for scroll timelines. */
+@keyframes rigan-hero-arrival {
+  from { translate: 0 8px; }
+  to { translate: 0 0; }
+}
+@keyframes rigan-editorial-arrival {
+  from { translate: 0 12px; }
+  to { translate: 0 0; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .home-page .hero-content { animation: rigan-hero-arrival 420ms ease-out; }
+  .home-page .hero-content:focus-within { animation: none; }
+  @supports (animation-timeline:view()) and (animation-range:entry 0% entry 80%) {
+    .home-page :is(.home-section-row h2,.editorial-head h2,
+      .editorial-feature-image,.editorial-feature-copy h2,
+      .premium-story h2,.premium-responsible h2,
+      .testimonial-copy blockquote,.guest-stories-heading h2) {
+      animation-name: rigan-editorial-arrival;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .home-page .hero-content { animation: none; translate: none; }
+}

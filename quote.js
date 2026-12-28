@@ -1,4 +1,5 @@
 import { db } from './firebase-config.js';
+import { safeProposalPhoto } from './proposal-preview.js?v=1';
 import {
   doc,
   getDoc,
@@ -75,7 +76,8 @@ function isExpired(data) {
 
 function renderStatus(data) {
   const statusEl = document.getElementById('quoteStatus');
-  const status = String(data.status || 'active').toLowerCase();
+  const raw = String(data.status || 'active').toLowerCase();
+  const status = raw==='active'&&isExpired(data)?'expired':raw;
   statusEl.className = `status-pill ${status === 'active' ? '' : status}`.trim();
   statusEl.textContent = status === 'active' ? 'Active' : status.charAt(0).toUpperCase() + status.slice(1);
 }
@@ -88,6 +90,10 @@ function renderQuote(data) {
   setText('bookingRef', data.bookingRef);
   setText('quoteVersion', data.version);
   renderStatus(data);
+  const cover=document.getElementById('publishedProposalCover');
+  const photo=safeProposalPhoto(data.coverPhoto,location.origin);
+  cover.hidden=!photo;
+  if(photo){cover.onerror=()=>{cover.hidden=true;};cover.src=photo;}else cover.removeAttribute('src');
   setText('customerName', data.customerName);
   setText('travelDate', data.travelDate);
   setText('travellers', data.travellers);
@@ -208,7 +214,18 @@ async function acceptQuote() {
   }
 }
 
-printQuoteBtn.addEventListener('click', () => window.print());
+printQuoteBtn.addEventListener('click', async () => {
+  const cover=document.getElementById('publishedProposalCover');
+  if(!cover.hidden&&!cover.complete){
+    printQuoteBtn.disabled=true;
+    await Promise.race([new Promise(resolve=>{
+      cover.addEventListener('load',resolve,{once:true});
+      cover.addEventListener('error',resolve,{once:true});
+    }),new Promise(resolve=>setTimeout(resolve,5000))]);
+    printQuoteBtn.disabled=false;
+  }
+  window.print();
+});
 acceptQuoteBtn.addEventListener('click', acceptQuote);
 loadQuote();
 

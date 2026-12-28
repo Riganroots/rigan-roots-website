@@ -803,10 +803,10 @@
         <button class="btn btn-outline btn-small" id="usePaymentDefaults" type="button">Use payment defaults</button>
 
         <div class="quote-field-head">
-          <label for="quoteItinerary">Itinerary</label>
+          <label for="quoteItinerary">Itinerary &amp; accommodation</label>
           <button class="btn btn-outline btn-small" id="loadPackageItinerary" type="button">Load package itinerary</button>
         </div>
-        <textarea id="quoteItinerary" rows="11" placeholder="Day 1 — ..."></textarea>
+        <textarea id="quoteItinerary" rows="11" placeholder="Day 1 — activities, travel, accommodation and meals…"></textarea><p class="small">Include confirmed or proposed hotels and room arrangements in the itinerary. Review all details before sending.</p>
 
         <div class="quote-two-col">
           <label>Included
@@ -825,13 +825,14 @@
         </label>
 
         <div class="quote-actions">
+          <button class="btn btn-outline" id="draftProposalBtn" type="button" disabled>Preview draft / PDF</button>
           <button class="btn btn-primary" id="publishQuoteBtn" type="button">Save & Publish Quote</button>
-          <button class="btn btn-outline" id="openQuoteBtn" type="button" disabled>Preview / Print</button>
+          <button class="btn btn-outline" id="openQuoteBtn" type="button" disabled>Open published quote / PDF</button>
           <button class="btn btn-outline" id="copyQuoteLinkBtn" type="button" disabled>Copy Link</button>
           <button class="btn btn-whatsapp" id="quoteWhatsAppBtn" type="button" disabled>WhatsApp Quote</button>
           <button class="btn btn-outline" id="quoteEmailBtn" type="button" disabled>Email Quote</button>
         </div>
-        <div class="quote-link" id="quoteLinkText"></div>
+        <p class="small">Draft preview uses your current unsaved quotation fields and the available package cover photo. It does not publish or confirm anything. If a supported package cover is available, it will also be included in the next published quotation version. Use the published quote for the final customer document.</p><div class="quote-link" id="quoteLinkText"></div>
         <div class="quote-history" id="quoteHistory"></div>
         <div class="notice" id="quoteNotice" role="status"></div>
       </section>
@@ -920,7 +921,7 @@
   <script type="module" src="/marketing-admin.js?v=1"></script>
   <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=pipeline-20261228"></script>
-  <script type="module" src="/quote-admin.js?v=leads-20261223"></script>
+  <script type="module" src="/quote-admin.js?v=proposal-print-1"></script>
 </body>
 </html>
 

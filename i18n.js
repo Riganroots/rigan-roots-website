@@ -619,6 +619,90 @@
   }
 };
   for (const lang of Object.keys(enquiryText)) Object.assign(translations[lang], enquiryText[lang]);
+  // Private journey enquiry copy.
+  const privateQuoteText = {
+  "ja": {
+    "Trip details": "旅行の詳細",
+    "Contact details": "連絡先",
+    "What happens next?": "次のステップ",
+    "Send your request": "ご希望を送信",
+    "Share your travel preferences and contact details.": "旅のご希望とご連絡先をお知らせください。",
+    "Receive a personalized proposal": "オーダーメイドのご提案を受け取る",
+    "We review the route, availability and logistics before preparing your quotation.": "ルート、空き状況、手配内容を確認してからお見積もりを作成します。",
+    "Review and confirm": "内容を確認して予約を確定",
+    "Confirm your travel arrangements with our team. No payment is required to request a quote.": "旅行内容はスタッフと確認して確定します。見積もり依頼にお支払いは不要です。",
+    "More experiences": "その他の体験",
+    "Plan your Nepal trip": "ネパール旅行を計画する",
+    "Tell us where you’d like to go, when you’re travelling and who’s coming. We’ll use those details to prepare a tailored quote.": "ご希望の行き先、旅行時期、同行者についてお聞かせください。内容に合わせてお見積もりを作成します。",
+    "Tell us about your Nepal trip": "ネパール旅行のご希望をお聞かせください",
+    "A few details are enough to begin. We will help shape the rest.": "まずは簡単な情報だけで十分です。残りの計画は一緒に考えましょう。",
+    "Add more trip details": "旅行の詳細を追加する",
+    "Optional": "任意",
+    "Tailored Quotation": "個別のお見積もり",
+    "We prepare your quotation after confirming dates, group size, accommodation, transport, permits and inclusions.": "日程、人数、宿泊、交通、許可証、料金に含まれる内容を確認してお見積もりを作成します。"
+  },
+  "de": {
+    "Trip details": "Reisedetails",
+    "Contact details": "Kontaktdaten",
+    "What happens next?": "Wie geht es weiter?",
+    "Send your request": "Anfrage senden",
+    "Share your travel preferences and contact details.": "Teilen Sie uns Ihre Reisewünsche und Kontaktdaten mit.",
+    "Receive a personalized proposal": "Ein individuelles Angebot erhalten",
+    "We review the route, availability and logistics before preparing your quotation.": "Wir prüfen Route, Verfügbarkeit und Logistik, bevor wir Ihr Angebot erstellen.",
+    "Review and confirm": "Prüfen und bestätigen",
+    "Confirm your travel arrangements with our team. No payment is required to request a quote.": "Bestätigen Sie Ihre Reiseplanung mit unserem Team. Für eine Angebotsanfrage ist keine Zahlung erforderlich.",
+    "More experiences": "Weitere Erlebnisse",
+    "Plan your Nepal trip": "Planen Sie Ihre Nepalreise",
+    "Tell us where you’d like to go, when you’re travelling and who’s coming. We’ll use those details to prepare a tailored quote.": "Wohin und wann möchten Sie reisen, und wer kommt mit? Auf dieser Grundlage erstellen wir ein individuelles Angebot.",
+    "Tell us about your Nepal trip": "Erzählen Sie uns von Ihrer Nepalreise",
+    "A few details are enough to begin. We will help shape the rest.": "Ein paar Angaben reichen für den Anfang. Den Rest gestalten wir gemeinsam.",
+    "Add more trip details": "Weitere Reisedetails hinzufügen",
+    "Optional": "Optional",
+    "Tailored Quotation": "Individuelles Angebot",
+    "We prepare your quotation after confirming dates, group size, accommodation, transport, permits and inclusions.": "Wir erstellen Ihr Angebot nach Klärung von Reisedaten, Gruppengröße, Unterkunft, Transport, Genehmigungen und enthaltenen Leistungen."
+  },
+  "hi": {
+    "Trip details": "यात्रा विवरण",
+    "Contact details": "संपर्क विवरण",
+    "What happens next?": "अब आगे क्या होगा?",
+    "Send your request": "अपना अनुरोध भेजें",
+    "Share your travel preferences and contact details.": "अपनी यात्रा की पसंद और संपर्क विवरण साझा करें।",
+    "Receive a personalized proposal": "व्यक्तिगत प्रस्ताव प्राप्त करें",
+    "We review the route, availability and logistics before preparing your quotation.": "हम आपका कोटेशन तैयार करने से पहले मार्ग, उपलब्धता और व्यवस्थाओं की जाँच करते हैं।",
+    "Review and confirm": "समीक्षा करें और पुष्टि करें",
+    "Confirm your travel arrangements with our team. No payment is required to request a quote.": "हमारी टीम के साथ अपनी यात्रा व्यवस्था की पुष्टि करें। कोटेशन माँगने के लिए भुगतान आवश्यक नहीं है।",
+    "More experiences": "और अनुभव",
+    "Plan your Nepal trip": "अपनी नेपाल यात्रा की योजना बनाएँ",
+    "Tell us where you’d like to go, when you’re travelling and who’s coming. We’ll use those details to prepare a tailored quote.": "बताएँ कि आप कहाँ जाना चाहते हैं, कब यात्रा करेंगे और आपके साथ कौन आएगा। हम इन जानकारियों के आधार पर व्यक्तिगत कोटेशन तैयार करेंगे।",
+    "Tell us about your Nepal trip": "अपनी नेपाल यात्रा के बारे में बताएँ",
+    "A few details are enough to begin. We will help shape the rest.": "शुरू करने के लिए कुछ जानकारी पर्याप्त है। बाकी योजना बनाने में हम मदद करेंगे।",
+    "Add more trip details": "यात्रा का और विवरण जोड़ें",
+    "Optional": "वैकल्पिक",
+    "Tailored Quotation": "व्यक्तिगत कोटेशन",
+    "We prepare your quotation after confirming dates, group size, accommodation, transport, permits and inclusions.": "हम तारीखें, समूह का आकार, आवास, परिवहन, परमिट और शामिल सेवाओं की पुष्टि के बाद आपका कोटेशन तैयार करते हैं।"
+  },
+  "es": {
+    "Trip details": "Detalles del viaje",
+    "Contact details": "Datos de contacto",
+    "What happens next?": "¿Qué sucede después?",
+    "Send your request": "Envía tu solicitud",
+    "Share your travel preferences and contact details.": "Comparte tus preferencias de viaje y datos de contacto.",
+    "Receive a personalized proposal": "Recibe una propuesta personalizada",
+    "We review the route, availability and logistics before preparing your quotation.": "Revisamos la ruta, disponibilidad y logística antes de preparar tu presupuesto.",
+    "Review and confirm": "Revisa y confirma",
+    "Confirm your travel arrangements with our team. No payment is required to request a quote.": "Confirma los preparativos con nuestro equipo. No es necesario pagar para solicitar un presupuesto.",
+    "More experiences": "Más experiencias",
+    "Plan your Nepal trip": "Planifica tu viaje a Nepal",
+    "Tell us where you’d like to go, when you’re travelling and who’s coming. We’ll use those details to prepare a tailored quote.": "Cuéntanos adónde quieres ir, cuándo viajarás y quién te acompaña. Con esos datos prepararemos un presupuesto a medida.",
+    "Tell us about your Nepal trip": "Cuéntanos sobre tu viaje a Nepal",
+    "A few details are enough to begin. We will help shape the rest.": "Bastan unos pocos datos para empezar. Te ayudaremos a dar forma al resto.",
+    "Add more trip details": "Añadir más detalles del viaje",
+    "Optional": "Opcional",
+    "Tailored Quotation": "Presupuesto personalizado",
+    "We prepare your quotation after confirming dates, group size, accommodation, transport, permits and inclusions.": "Preparamos tu presupuesto tras confirmar las fechas, el tamaño del grupo, el alojamiento, el transporte, los permisos y los servicios incluidos."
+  }
+};
+  for (const lang of Object.keys(privateQuoteText)) Object.assign(translations[lang], privateQuoteText[lang]);
   const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
   const originalText = new WeakMap();
   const originalAttrs = new WeakMap();

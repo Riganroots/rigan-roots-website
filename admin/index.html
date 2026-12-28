@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin.css?v=media-20261222">
-  <link rel="stylesheet" href="/admin-workspace.css?v=pipeline-20261228">
+  <link rel="stylesheet" href="/admin-workspace.css?v=trade-partners-1">
 <style>
 .crm-queue{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;margin:12px 0}
 .crm-queue p{margin:4px 0 0}.crm-queue select{width:auto;max-width:100%}
@@ -63,6 +63,7 @@
       <button type="button" data-workspace-route="payments">Payment settings</button>
       <button type="button" data-workspace-route="staff">Staff accounts</button>
       <button type="button" data-workspace-route="suppliers">Supplier directory</button>
+      <button type="button" data-workspace-route="partners">Travel partners</button>
       <a class="workspace-view-site" href="/" target="_blank" rel="noopener noreferrer">View public website ↗</a>
     </nav>
     <div class="workspace-main">
@@ -507,6 +508,50 @@
       <div class="notice" id="resourceNotice" role="status"></div>
     </details>
 
+    <section class="card partner-directory" id="partnerDirectory" data-workspace-panel="partners" hidden aria-label="Private travel partner directory">
+      <header class="partner-section-head">
+        <div><h2>Travel trade partners</h2><p>Keep overseas agencies and travel designers organized. Records and negotiated rates are visible only to active admins.</p></div>
+        <button type="button" class="btn btn-outline" id="partnerReload">Reload</button>
+      </header>
+      <div class="partner-stats">
+        <div><span>Follow-ups due</span><strong id="partnerDueCount">—</strong></div>
+        <div><span>Active partners</span><strong id="partnerActiveCount">—</strong></div>
+      </div>
+      <div class="partner-filters">
+        <label>Find partner<input type="search" id="partnerSearch" placeholder="Company, country, contact…" autocomplete="off"></label>
+        <label>Relationship status<select id="partnerFilter"><option value="All">All statuses</option><option>Prospect</option><option>Contacted</option><option>In discussion</option><option>Active partner</option><option>On hold</option><option>Archived</option></select></label>
+        <label class="partner-check"><input type="checkbox" id="partnerDueOnly"> Follow-up due or overdue</label>
+        <label class="partner-check"><input type="checkbox" id="partnerArchived"> Include archived</label>
+      </div>
+      <p class="small" id="partnerCount" aria-live="polite">No records loaded.</p>
+      <div class="partner-list" id="partnerList"></div>
+      <button type="button" class="btn btn-outline" id="partnerMore" hidden>Load older partners</button>
+      <form id="partnerForm" class="partner-form">
+        <fieldset id="partnerFields" disabled>
+          <legend id="partnerLegend">Add travel partner</legend>
+          <div class="partner-form-grid">
+            <label>Company / agency *<input name="company" maxlength="120" required placeholder="Agency or tour operator"></label>
+            <label>Country / market *<input name="market" maxlength="100" required placeholder="e.g. Japan, Germany, UK"></label>
+            <label>Contact name<input name="contactName" maxlength="100"></label>
+            <label>Business email<input name="email" type="email" maxlength="160"></label>
+            <label>Business phone<input name="phone" type="tel" maxlength="40"></label>
+            <label>Website<input name="website" type="url" maxlength="250" placeholder="https://"></label>
+            <label>Enquiry source<select name="source"><option>Website enquiry</option><option>Email</option><option>LinkedIn</option><option>Referral</option><option>Travel fair</option><option>Other</option></select></label>
+            <label>Relationship status<select name="stage"><option>Prospect</option><option>Contacted</option><option>In discussion</option><option>Active partner</option><option>On hold</option><option>Archived</option></select></label>
+            <label>Next follow-up<input name="nextFollowup" type="date" min="2000-01-01" max="2099-12-31"></label>
+            <label>Currency for rate notes<select name="currency"><option value="">Not specified</option><option>USD</option><option>EUR</option><option>JPY</option><option>GBP</option><option>NPR</option><option>INR</option><option>Other</option></select></label>
+            <label class="partner-wide">Partnership interest<input name="interest" maxlength="300" placeholder="Private cultural journeys, trekking, luxury, group tours…"></label>
+            <label class="partner-wide">Private agreed rates / commercial terms<textarea name="rateNotes" maxlength="1800" rows="4" placeholder="Record agreed rates, basis per person or per group, validity dates and conditions. Leave blank until negotiated."></textarea></label>
+            <label class="partner-wide">Related booking / enquiry references<input name="bookingRefs" maxlength="300" placeholder="Optional RIG references; manual record only"></label>
+            <label class="partner-wide">Private relationship / enquiry notes<textarea name="notes" maxlength="1800" rows="4" placeholder="Record correspondence, requirements and agreed next actions."></textarea></label>
+          </div>
+          <p class="small">Add genuine business contacts only. No passport, card or bank details. Archive inactive partners rather than duplicating records. Website partnership enquiries still arrive via the existing form; add them here manually.</p>
+          <div class="partner-form-actions"><button type="submit" class="btn btn-primary" id="partnerSave">Save partner</button><button type="button" class="btn btn-outline" id="partnerNew">New / clear form</button></div>
+        </fieldset>
+      </form>
+      <div class="notice" id="partnerNotice" role="status" aria-live="polite"></div>
+    </section>
+
     <details class="card admin-editor workspace-panel" data-workspace-panel="marketing">
 <summary>Marketing &amp; customer conversion</summary>
 <div class="admin-editor-body">
@@ -917,11 +962,12 @@
   <script src="/content-localization.js"></script>
   <script type="module" src="/admin-content.js?v=journal-admin-1"></script>
   <script src="/analytics.js?v=partnerships-1"></script>
-  <script type="module" src="/admin-workspace.js?v=marketing-1"></script>
+  <script type="module" src="/admin-workspace.js?v=trade-partners-1"></script>
   <script type="module" src="/marketing-admin.js?v=1"></script>
   <script type="module" src="/admin-translations.js"></script>
   <script type="module" src="/admin.js?v=pipeline-20261228"></script>
   <script type="module" src="/quote-admin.js?v=proposal-print-1"></script>
+  <script type="module" src="/partner-admin.js?v=1"></script>
 </body>
 </html>
 

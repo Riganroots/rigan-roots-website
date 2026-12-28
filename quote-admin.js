@@ -1,4 +1,6 @@
 import { auth, db } from './firebase-config.js';
+import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { buildDraftProposal, openDraftProposal, safeProposalPhoto } from './proposal-preview.js?v=1';
 import {
   arrayUnion,
   collection,
@@ -40,6 +42,13 @@ const loadPackageItineraryBtn = document.getElementById('loadPackageItinerary');
 let currentBooking = null;
 let currentBookingId = null;
 let currentQuoteUrl = '';
+const draftProposalBtn = document.getElementById('draftProposalBtn');
+let draftWindow = null;
+let quoteLoadGeneration = 0;
+let lastQuoteUid = null;
+function closeDraft(){if(draftWindow&&!draftWindow.closed)draftWindow.close();draftWindow=null;}
+function resetQuoteContext(){quoteLoadGeneration++;currentBooking=null;currentBookingId=null;currentQuoteUrl='';draftProposalBtn.disabled=true;setQuoteActions('');closeDraft();}
+onAuthStateChanged(auth,user=>{const uid=user?.uid||null;if(uid!==lastQuoteUid){lastQuoteUid=uid;resetQuoteContext();}});
 
 document.addEventListener('rigan:booking-status-changed', event => {
   if (!currentBooking || !currentBookingId) return;
@@ -191,14 +200,14 @@ async function findBookingByReference(reference) {
 }
 
 async function loadCurrentBooking() {
-  const reference = detailTitle.textContent.trim();
-  if (!reference || reference === 'Booking') return;
+  const reference = detailTitle.textContent.trim(),uid=auth.currentUser?.uid,generation=++quoteLoadGeneration;
+  if (!uid||!reference || reference === 'Booking') return;
   try {
     const [booking, content] = await Promise.all([
       findBookingByReference(reference),
       window.riganContentReady
     ]);
-    if (detailModal.hidden || reference !== detailTitle.textContent.trim()) return;
+    if (generation!==quoteLoadGeneration||auth.currentUser?.uid!==uid||detailModal.hidden || reference !== detailTitle.textContent.trim()) return;
     window.riganContent?.applyExperiences(content);
     if (!booking) {
       setQuoteNotice('Could not load this booking for quotation.', 'error');
@@ -207,7 +216,9 @@ async function loadCurrentBooking() {
     currentBooking = booking;
     currentBookingId = booking.id;
     populateQuoteBuilder();
+    draftProposalBtn.disabled=false;
   } catch (error) {
+    if(generation!==quoteLoadGeneration||auth.currentUser?.uid!==uid)return;
     console.error('Could not load quotation booking:', error);
     setQuoteNotice('Could not load quotation details. Refresh and try again.', 'error');
   }
@@ -273,6 +284,9 @@ async function publishQuote() {
     return;
   }
 
+  const bookingId=currentBookingId,requestUid=auth.currentUser?.uid,requestGeneration=quoteLoadGeneration,experienceId=currentBooking.experienceId;
+  if(!requestUid)return;
+  const draftContent={itinerary:clean(quoteItinerary.value),inclusions:clean(quoteIncludes.value),exclusions:clean(quoteExcludes.value),paymentTerms:clean(quotePaymentTerms.value),cancellationTerms:clean(quoteCancellationTerms.value)};
   publishQuoteBtn.disabled = true;
   setQuoteNotice('Publishing secure customer quotation…', 'info');
 
@@ -283,9 +297,11 @@ async function publishQuote() {
     const balanceAmount = Math.max(0, totalAmount - depositAmount);
     const token = secureToken();
     const validUntil = quoteValidUntil.value;
+    // Save the vetted catalog image reference with this quotation version.
+    const coverPhoto = safeProposalPhoto(findExperience(experienceId)?.image,location.origin);
     const validUntilAt = Timestamp.fromDate(new Date(`${validUntil}T23:59:59`));
     const nowIso = new Date().toISOString();
-    const bookingDocRef = doc(db, 'bookings', currentBookingId);
+    const bookingDocRef = doc(db, 'bookings', bookingId);
     const newQuoteRef = doc(db, 'publicQuotes', token);
 
     const transactionResult = await runTransaction(db, async transaction => {
@@ -321,11 +337,7 @@ async function publishQuote() {
         depositAmount,
         balanceAmount,
         validUntil,
-        itinerary: clean(quoteItinerary.value),
-        inclusions: clean(quoteIncludes.value),
-        exclusions: clean(quoteExcludes.value),
-        paymentTerms: clean(quotePaymentTerms.value),
-        cancellationTerms: clean(quoteCancellationTerms.value),
+        ...draftContent,
         createdAt: nowIso
       };
 
@@ -333,7 +345,7 @@ async function publishQuote() {
         schemaVersion: 1,
         status: 'active',
         token,
-        bookingId: currentBookingId,
+        bookingId,
         bookingRef: clean(liveBooking.bookingRef, 40),
         quoteNumber: number,
         version,
@@ -346,6 +358,7 @@ async function publishQuote() {
         duration: clean(liveBooking.duration || '', 120),
         location: clean(liveBooking.location || 'Nepal', 160),
         language: clean(liveBooking.language || 'en', 10),
+        coverPhoto: liveBooking.experienceId===experienceId?coverPhoto:'',
         currency,
         totalAmount,
         depositAmount,
@@ -408,6 +421,7 @@ async function publishQuote() {
       return { liveBooking, version, number, quoteDraft, update, historyEntry };
     });
 
+    if(auth.currentUser?.uid!==requestUid||requestGeneration!==quoteLoadGeneration||currentBookingId!==bookingId){if(auth.currentUser?.uid===requestUid)document.getElementById('refreshBtn')?.click();return;}
     const { liveBooking, version, number, quoteDraft, update, historyEntry } = transactionResult;
 
     currentBooking = {
@@ -432,6 +446,7 @@ async function publishQuote() {
     setQuoteNotice(`Quote ${number} published. Previous quote links are superseded automatically.`, 'success');
     document.getElementById('refreshBtn')?.click();
   } catch (error) {
+    if(auth.currentUser?.uid!==requestUid||requestGeneration!==quoteLoadGeneration)return;
     console.error('Quote publish failed:', error);
     const code = String(error?.message || '');
     if (code === 'LEAD_INCOMPLETE') {
@@ -487,6 +502,7 @@ function sendQuoteEmail() {
 }
 
 const modalObserver = new MutationObserver(() => {
+  resetQuoteContext();
   if (!detailModal.hidden) {
     window.setTimeout(loadCurrentBooking, 0);
   } else {
@@ -499,6 +515,20 @@ const modalObserver = new MutationObserver(() => {
 });
 modalObserver.observe(detailModal, { attributes: true, attributeFilter: ['hidden'] });
 
+draftProposalBtn.addEventListener('click',()=>{
+  if(!currentBooking||detailModal.hidden||!auth.currentUser||currentBooking.bookingRef!==detailTitle.textContent.trim())return;
+  const data=buildDraftProposal(currentBooking,{
+    total:quotedAmount.value,deposit:quoteDeposit.value,currency:quotedCurrency.value,
+    validity:quoteValidUntil.value,itinerary:quoteItinerary.value,included:quoteIncludes.value,
+    excluded:quoteExcludes.value,payment:quotePaymentTerms.value,cancellation:quoteCancellationTerms.value
+  },findExperience(currentBooking.experienceId)?.image,location.origin);
+  closeDraft();
+  try{
+    draftWindow=openDraftProposal(data,location.origin);
+    if(!draftWindow)setQuoteNotice('Allow pop-ups for the admin site to open your draft PDF preview.','error');
+    else setQuoteNotice('Draft opened. Review and print or save as PDF in the new tab. Nothing was published.','success');
+  }catch{setQuoteNotice('Could not open draft preview. Please try again.','error');}
+});
 quotedAmount.addEventListener('input', updateBalance);
 quotedCurrency.addEventListener('change', updateBalance);
 quoteDeposit.addEventListener('input', updateBalance);

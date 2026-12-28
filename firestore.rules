@@ -374,6 +374,39 @@ service cloud.firestore {
       }
     }
 
+
+    // International B2B relationship records. Never readable by public visitors or staff.
+    function validTradePartner() {
+      let p = request.resource.data;
+      let keys = ['schemaVersion','company','market','contactName','email','phone','website','source','stage','nextFollowup','currency','interest','rateNotes','bookingRefs','notes','revision','createdAt','updatedAt'];
+      return p.keys().hasAll(keys) && p.keys().hasOnly(keys)
+        && p.schemaVersion == 1
+        && p.company is string && p.company.size() >= 1 && p.company.size() <= 120
+        && p.market is string && p.market.size() >= 1 && p.market.size() <= 100
+        && p.contactName is string && p.contactName.size() <= 100
+        && p.email is string && p.email.size() <= 160
+        && p.phone is string && p.phone.size() <= 40
+        && p.website is string && p.website.size() <= 250 && (p.website == '' || p.website.matches('^https://[^ ]+$'))
+        && p.source in ['Website enquiry','Email','LinkedIn','Referral','Travel fair','Other']
+        && p.stage in ['Prospect','Contacted','In discussion','Active partner','On hold','Archived']
+        && p.nextFollowup is string && (p.nextFollowup == '' || p.nextFollowup.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$'))
+        && p.currency in ['','USD','EUR','JPY','GBP','NPR','INR','Other']
+        && p.interest is string && p.interest.size() <= 300
+        && p.rateNotes is string && p.rateNotes.size() <= 1800
+        && p.bookingRefs is string && p.bookingRefs.size() <= 300
+        && p.notes is string && p.notes.size() <= 1800
+        && p.revision is int && p.revision >= 1
+        && p.createdAt is timestamp && p.updatedAt == request.time;
+    }
+    match /tradePartners/{partnerId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isAdmin() && validTradePartner()
+        && request.resource.data.revision == 1 && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && validTradePartner()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.revision == resource.data.revision + 1;
+    }
+
     match /admins/{userId} {
       allow read: if signedIn() && request.auth.uid == userId;
       allow write: if false;

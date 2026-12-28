@@ -13,7 +13,8 @@ const routes = Object.freeze({
   marketing: {panel:'marketing',group:'Business',title:'Marketing & reach',description:'Build campaign links and open website traffic, search and conversion reports.'},
   payments: {panel:'payments',group:'Business',title:'Payment settings',description:'Set default deposit amounts and payment instructions for quotations.'},
   staff: {panel:'staff',group:'Business',title:'Staff accounts',description:'Manage team access and assigned tasks.'},
-  suppliers: {panel:'suppliers',group:'Business',title:'Supplier directory',description:'Manage guides, accommodation, transport and local partners.'}
+  suppliers: {panel:'suppliers',group:'Business',title:'Supplier directory',description:'Manage guides, accommodation, transport and local partners.'},
+  partners: {panel:'partners',group:'Business',title:'Travel partners',description:'Manage international trade contacts, commercial terms and upcoming follow-ups.'}
 });
 const byId = id => document.getElementById(id);
 const panelNodes = Array.from(dashboard.querySelectorAll('[data-workspace-panel]'));

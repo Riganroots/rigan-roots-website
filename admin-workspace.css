@@ -108,3 +108,38 @@
 .workspace-media-pages {display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px}
 .workspace-browse-photo {background:#edf2e8}
 @media(max-width:560px){.workspace-media-dialog{padding:12px}.workspace-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.workspace-media-header h2{font-size:17px}.workspace-media-header p{font-size:12px}.workspace-media-dialog input{font-size:16px}}
+
+/* Sales pipeline: an alternative to the existing wide booking table. */
+.workspace-bookings .pipeline-attention {padding:16px;margin-bottom:14px;border-radius:12px}
+.pipeline-heading,.pipeline-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pipeline-heading h2,.pipeline-toolbar h2 {font-size:17px;color:var(--workspace-forest);margin:0 0 3px}
+.pipeline-quick-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.pipeline-quick-grid button {min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:1px solid var(--workspace-line);border-radius:9px;background:var(--workspace-paper);color:var(--workspace-forest);padding:12px;cursor:pointer;overflow-wrap:anywhere;font:inherit}
+.pipeline-quick-grid button span {font-weight:700;font-size:12px}
+.pipeline-quick-grid button strong {font-size:26px;line-height:1.1}
+.pipeline-quick-grid button small {font-size:11px;color:var(--workspace-moss)}
+.pipeline-quick-grid button[aria-pressed=true],.pipeline-toggle button[aria-pressed=true] {border-color:var(--workspace-forest);background:#e7eee7;color:var(--workspace-forest);box-shadow:inset 0 0 0 1px var(--workspace-forest)}
+.pipeline-toolbar {padding:16px;border-bottom:1px solid var(--workspace-line)}
+.pipeline-toggle {display:flex;gap:6px}
+.pipeline-toggle .btn {min-height:44px}
+.booking-pipeline {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px;padding:14px}
+.pipeline-lane {min-width:0;background:var(--workspace-paper);border:1px solid var(--workspace-line);border-radius:10px;padding:10px}
+.pipeline-lane-head {display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+.pipeline-lane-head h3 {font-size:14px;color:var(--workspace-forest);margin:0;overflow-wrap:anywhere}
+.pipeline-count {font-size:12px;font-weight:700;background:#e2eae2;color:var(--workspace-forest);padding:4px 8px;border-radius:20px}
+.pipeline-cards {display:grid;gap:8px}
+.pipeline-booking {width:100%;min-width:0;text-align:start;display:flex;flex-direction:column;gap:5px;padding:12px;background:white;border:1px solid var(--workspace-line);border-radius:8px;color:var(--workspace-forest);font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.pipeline-ref,.pipeline-meta {font-size:11px;color:var(--workspace-moss)}
+.pipeline-guest {font-size:14px}
+.pipeline-trip {font-size:12px;color:var(--workspace-forest)}
+.pipeline-badges {display:flex;flex-wrap:wrap;gap:5px;margin:3px 0}
+.pipeline-badge {font-size:11px;font-weight:700;color:#325746;background:#e9efe8;border-radius:4px;padding:3px 6px}
+.pipeline-urgent {background:#ffede6;color:#9a3b24}
+.pipeline-high {background:#f6e9cf;color:#774b0d}
+.pipeline-next {font-size:11px;color:var(--workspace-moss);border-top:1px solid var(--workspace-line);padding-top:7px}
+.pipeline-booking:focus-visible,.pipeline-quick-grid button:focus-visible {outline:2px solid var(--workspace-forest);outline-offset:2px}
+@media(hover:hover) and (pointer:fine) {
+  .pipeline-booking:hover,.pipeline-quick-grid button:hover {border-color:var(--workspace-forest);background:#f3f7f2}
+}
+@media(max-width:1120px) {.booking-pipeline {grid-template-columns:repeat(2,minmax(0,1fr))}.pipeline-quick-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px) {.booking-pipeline {grid-template-columns:minmax(0,1fr);padding:10px}.pipeline-toolbar {padding:12px}.pipeline-quick-grid button {padding:10px}.pipeline-toggle {width:100%}.pipeline-toggle button {flex:1}.pipeline-booking {min-height:88px}}

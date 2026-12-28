@@ -659,6 +659,119 @@ function resetAnalytics(){
   for(const id of ['analyticsKpis','analyticsMonthly','analyticsStatuses','analyticsPackages','analyticsNationalities','analyticsFinance','analyticsCash'])document.getElementById(id).replaceChildren();
 }
 
+
+/* Read-only sales pipeline, using the same loaded data, filters and detail modal. */
+let bookingView = 'pipeline';
+const pipelineEl = document.getElementById('bookingPipeline');
+const tableWrap = document.getElementById('bookingTableWrap');
+const pipelineBtn = document.getElementById('pipelineViewBtn');
+const tableBtn = document.getElementById('tableViewBtn');
+const priorityRank = {Overdue:0,'Due today':1,Unscheduled:2,Upcoming:3,Closed:4};
+function pipelineOrder(a,b,today) {
+  const rankA=priorityRank[followupState(a,today)]??5, rankB=priorityRank[followupState(b,today)]??5;
+  const fa=normalizeFollowup(a.crmFollowup),fb=normalizeFollowup(b.crmFollowup);
+  return rankA-rankB
+    || Number(fb.priority==='High')-Number(fa.priority==='High')
+    || (rankA===4 ? 0 : (fa.nextDate||'9999').localeCompare(fb.nextDate||'9999'))
+    || timestampMs(b.createdAt)-timestampMs(a.createdAt);
+}
+function pipelineNode(tag,className,text) {
+  const el=document.createElement(tag);
+  if(className)el.className=className;
+  if(text!==undefined)el.textContent=String(text);
+  return el;
+}
+function renderPipelineAttention() {
+  const today=nepalToday();
+  const counts={
+    New:bookings.filter(b=>b.status==='New').length,
+    Due:bookings.filter(b=>followupMatches(b,'Due',today)).length,
+    Quoted:bookings.filter(b=>b.status==='Quoted').length,
+    Unscheduled:bookings.filter(b=>followupMatches(b,'Unscheduled',today)).length
+  };
+  for(const [key,value] of Object.entries(counts)) {
+    document.getElementById('pipeline'+key).textContent=value;
+  }
+  const noOtherFilters=!searchInput.value.trim()&&paymentFilter.value==='All'&&opsFilter.value==='All'&&leadFilter.value==='All';
+  document.querySelectorAll('[data-pipeline-quick]').forEach(btn=>{
+    const key=btn.dataset.pipelineQuick;
+    const active=noOtherFilters&&(key==='Due'||key==='Unscheduled'
+      ? crmFilter.value===key&&statusFilter.value==='All'
+      : statusFilter.value===key&&crmFilter.value==='All');
+    btn.setAttribute('aria-pressed',String(active));
+  });
+}
+function renderPipeline(filtered) {
+  pipelineEl.replaceChildren();
+  const today=nepalToday();
+  const stages=[...STATUSES,'Other'];
+  const fragment=document.createDocumentFragment();
+  for(const stage of stages){
+    const items=filtered.filter(b=>stage==='Other'?!STATUSES.includes(b.status):b.status===stage).sort((a,b)=>pipelineOrder(a,b,today));
+    if(!items.length)continue;
+    const lane=pipelineNode('section','pipeline-lane');
+    lane.setAttribute('aria-label',stage+' bookings');
+    const heading=pipelineNode('div','pipeline-lane-head');
+    heading.append(pipelineNode('h3','',stage),pipelineNode('span','pipeline-count',items.length));
+    lane.append(heading);
+    const cards=pipelineNode('div','pipeline-cards');
+    for(const item of items){
+      const card=pipelineNode('button','pipeline-booking');
+      card.type='button';
+      card.dataset.pipelineBooking=item.id;
+      const follow=normalizeFollowup(item.crmFollowup);
+      const state=followupState(item,today);
+      const label=pipelineNode('span','pipeline-ref',item.bookingRef||'Booking');
+      const badges=pipelineNode('span','pipeline-badges');
+      const stateTag=pipelineNode('span','pipeline-badge',state);
+      if(state==='Overdue'||state==='Due today')stateTag.classList.add('pipeline-urgent');
+      badges.append(stateTag);
+      if(follow.priority==='High'&&state!=='Closed')badges.append(pipelineNode('span','pipeline-badge pipeline-high','High priority'));
+      const travel=[item.travelDate, item.travellers?item.travellers+' traveller(s)':'Group size TBD'].filter(Boolean).join(' · ');
+      card.append(label,pipelineNode('strong','pipeline-guest',item.fullName||'Unnamed traveller'),
+        pipelineNode('span','pipeline-trip',item.experienceName||'Custom Nepal journey'),
+        pipelineNode('span','pipeline-meta',leadSource(item)+' · '+travel),
+        badges);
+      if(follow.nextDate&&state!=='Closed')card.append(pipelineNode('span','pipeline-meta','Follow-up: '+follow.nextDate));
+      card.append(pipelineNode('span','pipeline-next',nextActionFor(item)));
+      cards.append(card);
+    }
+    lane.append(cards);
+    fragment.append(lane);
+  }
+  pipelineEl.append(fragment);
+}
+function setBookingView(view) {
+  bookingView=view==='table'?'table':'pipeline';
+  renderBookings();
+}
+function resetBookingFilters() {
+  searchInput.value='';
+  statusFilter.value='All';
+  paymentFilter.value='All';
+  opsFilter.value='All';
+  crmFilter.value='All';
+  leadFilter.value='All';
+}
+pipelineBtn.addEventListener('click',()=>setBookingView('pipeline'));
+tableBtn.addEventListener('click',()=>setBookingView('table'));
+pipelineEl.addEventListener('click',event=>{
+  const button=event.target.closest('[data-pipeline-booking]');
+  if(button&&pipelineEl.contains(button)&&dashboardView.classList.contains('show'))openBookingDetails(button.dataset.pipelineBooking);
+});
+document.querySelectorAll('[data-pipeline-quick]').forEach(btn=>btn.addEventListener('click',()=>{
+  resetBookingFilters();
+  const key=btn.dataset.pipelineQuick;
+  if(key==='Due'||key==='Unscheduled')crmFilter.value=key;
+  else statusFilter.value=key;
+  setBookingView('pipeline');
+}));
+document.getElementById('pipelineAdd').addEventListener('click',()=>{
+  leadPanel.open=true;
+  leadPanel.scrollIntoView({block:'start'});
+  leadForm.elements.fullName.focus();
+});
+
 function renderBookings() {
   renderCrmSummary();
   renderLeadSourceSummary();
@@ -666,8 +779,15 @@ function renderBookings() {
   if(resourcePanel.open)renderResourceList();
   if(selectedBooking())renderAssignmentHint();
   const filtered = currentFilteredBookings();
+  renderPipelineAttention();
+  const showPipeline=bookingView==='pipeline';
+  pipelineEl.hidden=!showPipeline;
+  tableWrap.hidden=showPipeline;
+  pipelineBtn.setAttribute('aria-pressed',String(showPipeline));
+  tableBtn.setAttribute('aria-pressed',String(!showPipeline));
+  if(showPipeline)renderPipeline(filtered);else pipelineEl.replaceChildren();
 
-  rowsEl.innerHTML = filtered.map(item => {
+  rowsEl.innerHTML = (showPipeline?[]:filtered).map(item => {
     const options = STATUSES.map(s => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${s}</option>`).join('');
     const pay = paymentSummary(item);
     const ops = getPlan(item);
@@ -840,7 +960,12 @@ function closeBookingDetails() {
   document.body.style.overflow = '';
   clearNotice(detailNotice);
 
-  const focusTarget = previouslyFocusedElement;
+  let focusTarget = previouslyFocusedElement;
+  // A status/follow-up save re-renders the board; restore focus to the new card.
+  if(focusTarget&&!focusTarget.isConnected&&focusTarget.dataset.pipelineBooking){
+    const id=focusTarget.dataset.pipelineBooking;
+    focusTarget=[...pipelineEl.querySelectorAll('[data-pipeline-booking]')].find(button=>button.dataset.pipelineBooking===id)||pipelineBtn;
+  }
   previouslyFocusedElement = null;
   if (
     focusTarget &&
@@ -1656,12 +1781,7 @@ saveStatusBtn.addEventListener('click', async () => {
   await updateBookingStatus(selectedBookingId, detailStatus.value, saveStatusBtn);
 });
 document.getElementById('clearFilters').addEventListener('click', () => {
-  searchInput.value = '';
-  statusFilter.value = 'All';
-  paymentFilter.value = 'All';
-  opsFilter.value = 'All';
-  crmFilter.value = 'All';
-  leadFilter.value = 'All';
+  resetBookingFilters();
   renderBookings();
 });
 
@@ -1672,6 +1792,11 @@ onAuthStateChanged(auth, async user => {
     logoutBtn.hidden = true;
     adminEmail.textContent = '';
     bookings = [];
+    pipelineEl.replaceChildren();
+    rowsEl.replaceChildren();
+    resetBookingFilters();
+    renderPipelineAttention();
+    renderStats();
     crmFilter.value='All';
     leadFilter.value='All';resetLeadForm();leadPanel.open=false;renderLeadSourceSummary();
     renderCrmSummary();
@@ -1691,6 +1816,10 @@ onAuthStateChanged(auth, async user => {
     if (!adminData || adminData.role !== 'admin' || adminData.active !== true) {
       loginView.style.display = '';
       dashboardView.classList.remove('show');
+      bookings=[];
+      pipelineEl.replaceChildren();
+      rowsEl.replaceChildren();
+      renderPipelineAttention();
       setNotice(loginNotice, `Signed in, but this account does not have active admin access. Confirm admins/${user.uid} has role = admin and active = true.`, 'error');
       return;
     }

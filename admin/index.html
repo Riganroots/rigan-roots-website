@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin.css?v=media-20261222">
-  <link rel="stylesheet" href="/admin-workspace.css?v=20261222">
+  <link rel="stylesheet" href="/admin-workspace.css?v=pipeline-20261228">
 <style>
 .crm-queue{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;margin:12px 0}
 .crm-queue p{margin:4px 0 0}.crm-queue select{width:auto;max-width:100%}
@@ -610,6 +610,15 @@
         <div id="leadNotice" class="notice" role="status"></div>
       </form>
     </details>
+    <section class="card pipeline-attention" aria-label="Enquiry action queue">
+      <div class="pipeline-heading"><div><h2>Needs attention</h2><p class="small">From loaded bookings · Nepal time</p></div><button type="button" id="pipelineAdd" class="btn btn-outline">+ Add enquiry</button></div>
+      <div class="pipeline-quick-grid">
+        <button type="button" data-pipeline-quick="New"><span>New enquiries</span><strong id="pipelineNew">0</strong><small>Make first contact</small></button>
+        <button type="button" data-pipeline-quick="Due"><span>Due or overdue</span><strong id="pipelineDue">0</strong><small>Follow up now</small></button>
+        <button type="button" data-pipeline-quick="Quoted"><span>Awaiting decision</span><strong id="pipelineQuoted">0</strong><small>Review sent quotations</small></button>
+        <button type="button" data-pipeline-quick="Unscheduled"><span>No follow-up date</span><strong id="pipelineUnscheduled">0</strong><small>Schedule the next action</small></button>
+      </div>
+    </section>
     <section class="stats" aria-label="Booking pipeline filters">
       <button class="stat card stat-filter is-active" type="button" data-status="All"><span>Loaded</span><strong id="statTotal">0</strong><small>Bookings in view</small></button>
       <button class="stat card stat-filter" type="button" data-status="New"><span>New</span><strong id="statNew">0</strong><small>Needs first contact</small></button>
@@ -635,8 +644,16 @@
       <div><strong>Customer follow-ups</strong><p id="crmSummary" class="small" aria-live="polite">0 loaded bookings</p></div>
       <select id="crmFilter" aria-label="Filter customer follow-ups"><option value="All">All follow-ups</option><option value="Due">Due today or overdue</option><option>Upcoming</option><option>Unscheduled</option><option>Closed</option></select>
     </section>
-    <section class="table-card card">
-      <div class="table-wrap">
+    <section class="table-card card pipeline-results" aria-label="Loaded booking results">
+      <div class="pipeline-toolbar">
+        <div><h2>Bookings</h2><p class="small">Open a booking to manage its quotation, follow-up, and status.</p></div>
+        <div class="pipeline-toggle" role="group" aria-label="Booking display">
+          <button type="button" class="btn btn-outline" id="pipelineViewBtn" aria-pressed="true">Pipeline</button>
+          <button type="button" class="btn btn-outline" id="tableViewBtn" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div id="bookingPipeline" class="booking-pipeline" aria-label="Bookings grouped by status"></div>
+      <div class="table-wrap" id="bookingTableWrap" hidden>
         <table>
           <thead><tr><th>Reference</th><th>Traveller</th><th>Experience</th><th>Travel</th><th>Contact</th><th>Status</th><th>Payment record</th><th>Trip operations</th><th>Next action</th><th>Created</th><th>Actions</th></tr></thead>
           <tbody id="bookingRows"></tbody>
@@ -902,7 +919,7 @@
   <script type="module" src="/admin-workspace.js?v=marketing-1"></script>
   <script type="module" src="/marketing-admin.js?v=1"></script>
   <script type="module" src="/admin-translations.js"></script>
-  <script type="module" src="/admin.js?v=web-intake-20261223"></script>
+  <script type="module" src="/admin.js?v=pipeline-20261228"></script>
   <script type="module" src="/quote-admin.js?v=leads-20261223"></script>
 </body>
 </html>

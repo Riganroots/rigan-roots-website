@@ -459,3 +459,20 @@ body[data-rigan-page] .rigan-menu-toggle:active {
     color: var(--rigan-gold-light);
   }
 }
+
+/* Compact navigation opens immediately; this optional movement never delays links. */
+@keyframes rigan-menu-arrival {
+  from { translate: 0 -6px; }
+  to { translate: 0 0; }
+}
+@media screen and (max-width:1199px) and (prefers-reduced-motion:no-preference) {
+  body[data-rigan-page] .rigan-menu-toggle[aria-expanded="true"] + .rigan-nav-links {
+    animation: rigan-menu-arrival 180ms ease-out;
+  }
+  body[data-rigan-page] .rigan-nav-links:focus-within {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-rigan-page] .rigan-nav-links { animation: none; }
+}

@@ -367,3 +367,174 @@ body[data-rigan-page="region-detail"] .destination-experience:focus-within { bor
     box-shadow: 0 4px 12px #172d2326;
   }
 }
+
+/* Journey design refinements — CSS only; the CMS, translations and print
+   layout continue to use the existing markup and behaviour. */
+@media screen {
+  body:is([data-rigan-page="detail"],[data-rigan-page="region-detail"]) {
+    --guide-radius:var(--rigan-radius,12px);
+    --guide-radius-lg:var(--rigan-radius-lg,20px);
+  }
+
+  /* A single, legible travel-facts panel. */
+  body[data-rigan-page="detail"] .info-bar,
+  body[data-rigan-page="region-detail"] .destination-facts {
+    background:var(--rigan-paper);
+    border:1px solid var(--rigan-line);
+    border-radius:var(--guide-radius-lg);
+    padding:10px;
+    margin-top:clamp(18px,3vw,32px);
+    gap:6px;
+    box-shadow:var(--rigan-shadow);
+  }
+  body[data-rigan-page="detail"] .info-bar {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+  body[data-rigan-page="detail"] .info-bar .info-box,
+  body[data-rigan-page="region-detail"] .destination-facts > div {
+    min-width:0;
+    background:var(--rigan-cream);
+    border:0;
+    border-radius:var(--guide-radius);
+    padding:18px 14px;
+    overflow-wrap:anywhere;
+  }
+  body[data-rigan-page="detail"] .decision-guide { gap:12px; }
+  body[data-rigan-page="detail"] .decision-card {
+    background:var(--rigan-paper);
+    border:1px solid var(--rigan-line);
+    border-inline-start:3px solid var(--rigan-gold-light);
+    border-radius:var(--guide-radius);
+    padding:16px;
+    min-width:0;
+  }
+  body[data-rigan-page="detail"] .decision-card i {
+    display:block;
+    font-size:1.1rem;
+    margin-bottom:9px;
+    color:var(--rigan-gold);
+  }
+  /* Wrap translated navigation labels instead of clipping them. */
+  body[data-rigan-page="detail"] .trip-quick-nav,
+  body[data-rigan-page="region-detail"] .destination-nav {
+    background:var(--rigan-paper);
+    border:1px solid var(--rigan-line);
+    border-radius:var(--guide-radius);
+    padding:8px 12px;
+    gap:4px 10px;
+    flex-wrap:wrap;
+  }
+  body[data-rigan-page="detail"] .trip-quick-nav a,
+  body[data-rigan-page="region-detail"] .destination-nav a {
+    min-width:0;
+    padding:8px 10px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  body[data-rigan-page="detail"] .trip-quick-nav .trip-nav-quote {
+    padding-inline:18px;
+    justify-content:center;
+    text-align:center;
+  }
+  /* Consistent photo geometry for all gallery sizes, no new image downloads. */
+  body[data-rigan-page="detail"] .gallery-grid {
+    --gallery-height:clamp(260px,30vw,400px);
+    --gallery-gap:12px;
+    gap:var(--gallery-gap);
+  }
+  body[data-rigan-page="detail"] .gallery-grid.single .gallery-main,
+  body[data-rigan-page="detail"] .gallery-grid .gallery-main,
+  body[data-rigan-page="detail"] .gallery-grid.two .gallery-side img {
+    height:var(--gallery-height);
+  }
+  body[data-rigan-page="detail"] .gallery-grid .gallery-side { gap:var(--gallery-gap); }
+  body[data-rigan-page="detail"] .gallery-grid .gallery-side img {
+    height:calc((var(--gallery-height) - var(--gallery-gap))/2);
+  }
+  /* Readable day-by-day sequence; existing buttons manage open/close state. */
+  body[data-rigan-page="detail"] .itinerary-tools {
+    background:var(--rigan-paper);
+    border:1px solid var(--rigan-line);
+    border-radius:var(--guide-radius);
+    padding:14px 16px;
+  }
+  body[data-rigan-page="detail"] .itinerary-day {
+    border-inline-start:3px solid var(--rigan-line);
+    margin-bottom:12px;
+  }
+  body[data-rigan-page="detail"] .itinerary-day.active {
+    border-color:var(--rigan-line);
+    border-inline-start-color:var(--rigan-forest);
+  }
+  body[data-rigan-page="detail"] .itinerary-day.active .day-head {
+    background:#edf1e9;
+    border-radius:calc(var(--guide-radius) - 1px) calc(var(--guide-radius) - 1px) 0 0;
+  }
+  body[data-rigan-page="detail"] .day-label { min-width:0; }
+  body[data-rigan-page="detail"] .day-icon {
+    display:grid;
+    place-items:center;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    background:var(--rigan-cream);
+    color:var(--rigan-forest);
+    line-height:1;
+  }
+  body[data-rigan-page="detail"] .itinerary-day.active .day-icon {
+    background:var(--rigan-forest);
+    color:white;
+  }
+  body[data-rigan-page="detail"] .day-body {
+    padding-top:16px;
+  }
+  body[data-rigan-page="detail"] .day-head:focus-visible {
+    outline-offset:-4px;
+  }
+
+  /* Keep the entire quote form in normal page flow (including on mobile). */
+  body[data-rigan-page="detail"] .booking-card,
+  body[data-rigan-page="region-detail"] .destination-planning {
+    border-radius:var(--guide-radius-lg);
+    border-top-width:4px;
+    box-shadow:var(--rigan-shadow);
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  body[data-rigan-page="detail"] .booking-trust { gap:10px; }
+  body[data-rigan-page="detail"] .inquiry-btn,
+  body[data-rigan-page="region-detail"] .destination-planning .destination-primary {
+    min-height:54px;
+    font-size:1rem;
+  }
+
+  @media (min-width:701px) and (max-width:900px) {
+    body[data-rigan-page="detail"] .info-bar { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    body[data-rigan-page="detail"] .info-bar .info-box:last-child { grid-column:span 2; }
+  }
+  @media (max-width:700px) {
+    body[data-rigan-page="detail"] .info-bar {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      padding:8px;
+    }
+    body[data-rigan-page="detail"] .info-bar .info-box,
+    body[data-rigan-page="region-detail"] .destination-facts > div {
+      padding:14px 12px;
+    }
+    body[data-rigan-page="detail"] .decision-card { padding:14px; }
+    body[data-rigan-page="detail"] .trip-quick-nav,
+    body[data-rigan-page="region-detail"] .destination-nav { gap:2px 6px; }
+    body[data-rigan-page="detail"] .trip-quick-nav .trip-nav-quote {
+      flex:1 1 100%;
+      margin-inline:0;
+      margin-top:5px;
+    }
+    body[data-rigan-page="detail"] .gallery-grid { --gallery-gap:8px; }
+    body[data-rigan-page="detail"] .gallery-grid.single .gallery-main {
+      height:auto!important;
+      aspect-ratio:3/2;
+    }
+    body[data-rigan-page="detail"] .booking-card,
+    body[data-rigan-page="region-detail"] .destination-planning { padding:20px; }
+  }
+}

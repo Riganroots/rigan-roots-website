@@ -151,3 +151,37 @@ li + li { margin-top: 7px; }
   .quote-section, .quote-section.compact, .price-panel, .customer-grid div, .important-note { break-inside: avoid; }
   .document-header h1 { font-size: 34px; }
 }
+
+/* Matching brand presentation in private drafts and the final published quote. */
+[hidden] {display:none!important}
+.document-brand {display:flex;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--border);color:var(--green-dark)}
+.document-brand img {width:52px;height:52px;object-fit:contain;flex:none}
+.document-brand strong,.document-brand span {display:block;overflow-wrap:anywhere}
+.document-brand strong {font-size:17px}
+.document-brand span {font-size:12px;color:var(--muted)}
+.proposal-draft-warning {padding:12px 16px;color:#734716;background:#fff6e5;border:1px solid #e1c99f;border-radius:8px;font-weight:700;margin:0 0 18px}
+.proposal-cover {display:block;width:100%;max-height:310px;aspect-ratio:16/7;object-fit:cover;border-radius:12px;margin:20px 0}
+.quote-document {overflow-wrap:anywhere}
+.quote-section.compact {min-width:0}
+.quote-meta-card {min-width:0}
+.quote-topbar .top-actions {flex-wrap:wrap}
+@media print {
+  @page {size:A4;margin:14mm}
+  html,body {font-size:10.5pt;color:#172019;line-height:1.5}
+  .document-brand {margin-bottom:12pt;padding-bottom:10pt;break-inside:avoid}
+  .document-header {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16pt;break-inside:avoid}
+  .document-header h1 {font-size:24pt}
+  .quote-meta-card {padding:10pt}
+  .customer-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6pt;margin:14pt 0}
+  .customer-grid div,.price-panel div {padding:7pt}
+  .price-panel {background:white!important;color:#12392b;border:1px solid #a8b7aa;grid-template-columns:repeat(2,minmax(0,1fr));padding:8pt;gap:5pt;break-inside:avoid}
+  .price-panel span {color:#465a50}
+  .price-panel .price-main strong {font-size:18pt}
+  .proposal-cover {max-height:145pt;break-inside:avoid}
+  .quote-section,.quote-section.compact,.two-column-section,.itinerary {break-inside:auto}
+  .quote-section h2 {font-size:15pt;break-after:avoid}
+  .two-column-section {display:block;margin-top:14pt}
+  .quote-section.compact {margin-bottom:12pt;background:white;padding:10pt}
+  .multiline {orphans:3;widows:3}
+  .document-footer,.proposal-draft-warning {break-inside:avoid}
+}

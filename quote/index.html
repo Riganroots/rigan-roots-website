@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/quote.css">
+  <link rel="stylesheet" href="/quote.css?v=proposal-print-1">
 </head>
 <body>
   <header class="quote-topbar no-print">
@@ -38,6 +38,7 @@
     </section>
 
     <article class="quote-document" id="quoteDocument" hidden>
+      <div class="document-brand"><img src="/rigan-logo.svg" alt="" width="52" height="52"><div><strong>Rigan Roots &amp; Routes</strong><span>Kathmandu, Nepal · riganrootsroutes.com</span></div></div>
       <header class="document-header">
         <div>
           <p class="eyebrow">Travel Quotation</p>
@@ -52,6 +53,7 @@
         </div>
       </header>
 
+      <img id="publishedProposalCover" class="proposal-cover" alt="Illustrative photograph of the proposed experience" referrerpolicy="no-referrer" hidden>
       <section class="customer-grid">
         <div><span>Prepared for</span><strong id="customerName">—</strong></div>
         <div><span>Preferred travel date</span><strong id="travelDate">—</strong></div>
@@ -69,7 +71,7 @@
       </section>
 
       <section class="quote-section">
-        <h2>Proposed itinerary</h2>
+        <h2>Proposed itinerary &amp; accommodation</h2>
         <div class="multiline itinerary" id="itinerary"></div>
       </section>
 
@@ -134,7 +136,7 @@
     </article>
   </main>
 
-  <script type="module" src="/quote.js"></script>
+  <script type="module" src="/quote.js?v=proposal-print-1"></script>
 </body>
 </html>
 

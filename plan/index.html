@@ -127,7 +127,7 @@
 <div class="selected" aria-live="polite" aria-atomic="true"><div><strong>✨ Selected Experience:</strong> <span id="experienceText"></span></div><div id="regionRow"><strong>📍 Preferred Region:</strong> <span id="regionText"></span></div></div>
 <div class="layout">
 <section class="form-box"><h2 tabindex="-1">Tell us about your Nepal trip</h2><p>A few details are enough to begin. We will help shape the rest.</p>
-<form id="planForm" action="https://formspree.io/f/mbdpwkoz" method="POST"><input type="hidden" name="_subject" value="New Custom Trip Plan — Rigan Roots & Routes"><input type="hidden" id="priceInput" name="estimated_price"><input type="hidden" id="experienceTitleInput" name="experience_title"><input type="hidden" id="regionTitleInput" name="preferred_region_title"><input type="hidden" id="regionSlugInput" name="preferred_region_slug">
+<form data-enquiry-kind="plan" id="planForm" action="https://formspree.io/f/mbdpwkoz" method="POST"><input type="hidden" name="_subject" value="New Custom Trip Plan — Rigan Roots & Routes"><input type="hidden" id="priceInput" name="estimated_price"><input type="hidden" id="experienceTitleInput" name="experience_title"><input type="hidden" id="regionTitleInput" name="preferred_region_title"><input type="hidden" id="regionSlugInput" name="preferred_region_slug">
 
 <p class="form-intro"><strong>Start with the essentials.</strong> We can confirm the remaining details with you directly.</p>
 <fieldset class="enquiry-section"><legend>Trip details</legend>
@@ -250,5 +250,6 @@ document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{experience.value=b.
 const p=new URLSearchParams(location.search),ep=p.get('experience'),rp=p.get('region');region.value=rp&&Object.prototype.hasOwnProperty.call(regionData,rp)?rp:'';if(ep){let existing=[...experience.options].find(o=>o.value===ep);const selected=sharedExp(ep);if(!existing&&selected){const option=document.createElement('option');option.value=ep;option.textContent=selected.name;experience.appendChild(option);existing=option}experience.value=existing?ep:'custom-trip'}else{experience.value='custom-trip'}const initialDuration=experience.value==='custom-trip'?'custom':String(getExp()[4]||'custom');duration.value=[...duration.options].some(o=>o.value===initialDuration)?initialDuration:'custom';const now=new Date();$('date').min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,7);update();
 });
 </script>
+<script type="module" src="/enquiry-web.js?v=1"></script>
 </body></html>
 

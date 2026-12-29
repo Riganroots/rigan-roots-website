@@ -398,10 +398,20 @@ service cloud.firestore {
         && p.revision is int && p.revision >= 1
         && p.createdAt is timestamp && p.updatedAt == request.time;
     }
+    function validWebTradePartner(partnerId) {
+      let p = request.resource.data;
+      return partnerId.matches('^web-[a-f0-9-]{36}$') && validTradePartner()
+        && p.revision == 1 && p.createdAt == request.time
+        && p.source == 'Website enquiry' && p.stage == 'Prospect'
+        && p.contactName != '' && p.email != '' && p.notes != ''
+        && p.phone == '' && p.currency == '' && p.rateNotes == '' && p.bookingRefs == ''
+        && p.interest in ['Tailor-made FIT journeys','Small group tours','Special interest travel','Ground arrangements','General partnership discussion'];
+    }
     match /tradePartners/{partnerId} {
       allow get, list, delete: if isAdmin();
-      allow create: if isAdmin() && validTradePartner()
-        && request.resource.data.revision == 1 && request.resource.data.createdAt == request.time;
+      allow create: if (isAdmin() && validTradePartner()
+        && request.resource.data.revision == 1 && request.resource.data.createdAt == request.time)
+        || (isEnquiryWriter() && validWebTradePartner(partnerId));
       allow update: if isAdmin() && validTradePartner()
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.revision == resource.data.revision + 1;
